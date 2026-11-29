@@ -1,26 +1,17 @@
 import {useState} from 'react';
 
-const DRAWER_KEY = 'dayAsideOpen';
+import {readPreference, writePreference} from '@/services/storage';
+import {StorageKeys} from '@/types/types';
 
-const readDrawerOpen = () => {
-  try {
-    return localStorage.getItem(DRAWER_KEY) !== 'false';
-  } catch {
-    return true;
-  }
-};
+const readDrawerOpen = () => readPreference(StorageKeys.dayDrawerOpen, true) !== false;
 
-// Whether the Day page's details drawer is open, remembered across visits
+// Whether the Day page's Details drawer is open, remembered across visits
 export const useDrawerOpen = () => {
   const [isOpen, setIsOpen] = useState(readDrawerOpen);
 
   const toggleDrawer = () => {
     setIsOpen(prev => {
-      try {
-        localStorage.setItem(DRAWER_KEY, String(!prev));
-      } catch {
-        // storage unavailable: the choice just lasts for this visit
-      }
+      writePreference(StorageKeys.dayDrawerOpen, !prev);
 
       return !prev;
     });

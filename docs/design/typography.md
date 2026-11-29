@@ -1,7 +1,9 @@
 # Typography
 
 Two families with separate jobs, both from Google Fonts (`index.html`). No monospace face and no `text-transform`
-anywhere. Body text defaults to Paragraph M (set on `#root`).
+anywhere. **Decision:** `index.html` also preloads the two latin woff2 files by their `fonts.gstatic.com` URLs, so the
+Headline numerals and body text do not swap in late on a first visit; the URLs are pinned to the font versions, so
+update them when the stylesheet's versions change, or the preload is wasted. Body text defaults to Paragraph M (set on `#root`).
 
 - **Inter Tight** (400/500/600/700, `font-display`, the default): every text size, the Month grid and mini-calendar
   numerals included.

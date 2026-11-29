@@ -1,9 +1,9 @@
 import {Link} from 'react-router';
 
+import {NOTHING_COMING_UP_TEXT} from '@/pages/Day/components/DayBoard/constants';
 import {getEventColor} from '@/services/calendars';
 import {formatDay, formatEventsCount, getDayCellLabel, getDayPath} from '@/services/dateUtils';
 import {calendarColorStyle} from '@/services/styles';
-import {NOTHING_COMING_UP_TEXT} from '@/services/upcomingDays';
 
 import DrawerBlock from '../DrawerBlock';
 import {getRelativeLabel} from '../getRelativeLabel';

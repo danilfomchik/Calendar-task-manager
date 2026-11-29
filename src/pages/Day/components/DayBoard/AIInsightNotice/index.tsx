@@ -9,7 +9,8 @@ import {TAIInsightNoticeProps} from './types';
 
 // The holiday and the "Did you know" fact as a notice. Nothing when the Groq flag is off; one quiet loading line, then
 // the notice (with no header control) or, for a failed request or malformed content, "AI insight unavailable" with
-// Retry (aria-disabled while it runs, so focus stays on it). The block is optional and last, so it moves nothing above it.
+// Retry (aria-disabled while it runs, so focus stays on it). The block is optional and sits below Weather and Coming up,
+// so appearing or going moves nothing above it.
 const AIInsightNotice = ({date}: TAIInsightNoticeProps) => {
   const {isEnabled, insights, isFetching, isUninitialized, isError, refetch} = useAIInsights(date);
   const {isRetrying, retry} = useRetry(refetch);

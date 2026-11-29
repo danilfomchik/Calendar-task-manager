@@ -4,6 +4,7 @@ import {useSelector} from 'react-redux';
 import {addEvent} from '@/redux/events/eventsSlice';
 import {selectActiveCalendars, selectCalendarsList} from '@/redux/myCalendars/selectors';
 import {useAppDispatch} from '@/redux/store';
+import {TDateKey} from '@/services/dateUtils';
 import {createEventObj} from '@/services/eventUtils';
 import {CalendarsNames} from '@/types/types';
 
@@ -17,7 +18,7 @@ const EMPTY_NUDGE_MS = 1600;
 // action, so persistence and the calendar event-count map stay in sync). Default calendar: the single Active
 // calendar, else the last one used with Quick add, else the first calendar. An explicit pick holds only while the
 // Calendar filter it was made under is unchanged.
-export const useBoardQuickAdd = (date: string) => {
+export const useBoardQuickAdd = (date: TDateKey) => {
   const dispatch = useAppDispatch();
   const activeCalendars = useSelector(selectActiveCalendars);
   const calendarsList = useSelector(selectCalendarsList);

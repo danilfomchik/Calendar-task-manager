@@ -2,7 +2,7 @@ import DrawerBlock from '@/pages/Day/components/DayBoard/DrawerBlock';
 import DetailBlock from '@/pages/Day/components/DayBoard/MobileDetails/DetailBlock';
 import {DETAIL_META} from '@/pages/Day/components/DayBoard/MobileDetails/constants';
 import NoteField from '@/pages/Day/components/DayBoard/NoteField';
-import {NOTHING_COMING_UP_TEXT} from '@/services/upcomingDays';
+import {NOTHING_COMING_UP_TEXT} from '@/pages/Day/components/DayBoard/constants';
 
 import {TSheetBlockProps} from './types';
 

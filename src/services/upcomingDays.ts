@@ -56,5 +56,3 @@ export const getUpcomingDays = (
 
   return upcoming;
 };
-
-export const NOTHING_COMING_UP_TEXT = 'Nothing in the next 30 days.';

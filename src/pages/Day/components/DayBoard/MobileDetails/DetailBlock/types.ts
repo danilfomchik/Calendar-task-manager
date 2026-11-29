@@ -1,5 +1,4 @@
+import {TDetailKey} from '@/pages/Day/components/DayBoard/types';
 import {TDateKey} from '@/services/dateUtils';
-
-import {TDetailKey} from '../types';
 
 export type TDetailBlockProps = {date: TDateKey; kind: TDetailKey};

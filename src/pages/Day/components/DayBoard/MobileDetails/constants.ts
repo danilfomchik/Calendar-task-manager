@@ -1,4 +1,4 @@
-import {TDetailKey} from './types';
+import {TDetailKey} from '@/pages/Day/components/DayBoard/types';
 
 // The Quick add bar's height on phones: `pt-2` + 48px input + `pb-[max(0.5rem,safe-area)]` + 1px hairline. The sheets
 // stop above it so the thumb-zone bar stays usable under an open sheet.
@@ -29,8 +29,8 @@ export const DETAIL_META: Record<
   {label: string; shortLabel: string; hasMarker: boolean; isSlimWhenEmpty: boolean}
 > = {
   weather: {label: 'Weather', shortLabel: 'Weather', hasMarker: false, isSlimWhenEmpty: false},
-  coming: {label: 'Coming up', shortLabel: 'Next', hasMarker: false, isSlimWhenEmpty: true},
-  about: {label: 'About', shortLabel: 'About', hasMarker: true, isSlimWhenEmpty: false},
+  comingUp: {label: 'Coming up', shortLabel: 'Next', hasMarker: false, isSlimWhenEmpty: true},
+  aboutThisDay: {label: 'About', shortLabel: 'About', hasMarker: true, isSlimWhenEmpty: false},
   note: {label: 'Note', shortLabel: 'Note', hasMarker: false, isSlimWhenEmpty: false},
 };
 

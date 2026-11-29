@@ -2,10 +2,10 @@ import {useEffect, useRef, useState} from 'react';
 
 import Sheet from '@/components/common/Sheet';
 import SheetHandle from '@/components/common/Sheet/SheetHandle';
+import {TDetailKey} from '@/pages/Day/components/DayBoard/types';
 import {cx} from '@/services/utils';
 
 import {DETAIL_META, SHEET_LAYER_CLASS, SHEET_PEEK, SHEET_TOP_GAP} from '../constants';
-import {TDetailKey} from '../types';
 import SheetBlock from './SheetBlock';
 import {TDetailsSheetProps} from './types';
 
