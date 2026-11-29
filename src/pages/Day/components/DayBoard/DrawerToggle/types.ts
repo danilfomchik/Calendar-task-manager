@@ -1,9 +1,12 @@
-import {Ref} from 'react';
+import {ReactNode, Ref} from 'react';
 
 export type TDrawerToggleProps = {
-  // 'bar' is the "Hide details" bar at the top of the open drawer, 'rail' the full-height strip of the shut one
-  variant: 'bar' | 'rail';
+  // whether this form is the one in view: the bar while the drawer is open, the rail while it is shut
+  isShown: boolean;
   isOpen: boolean;
   onToggle: () => void;
   buttonRef?: Ref<HTMLButtonElement>;
+  // the form's own layout and frame
+  className: string;
+  children: ReactNode;
 };

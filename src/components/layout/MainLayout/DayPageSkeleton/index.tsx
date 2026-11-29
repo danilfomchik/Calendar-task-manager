@@ -2,7 +2,7 @@ import SkeletonLine from '@/components/ui/SkeletonLine';
 import {cx} from '@/services/utils';
 
 // The Day page in outline while its chunk loads (first visit to a day route), as the live page lays it out: the Masthead's
-// controls row and Week strip band at their real heights, then the Day board (same container and grid) with Quick add and its Details toggle over the events board (count heading, rows), and the drawer's four
+// controls row and Week strip band at their real heights, then the Day board (same container and grid) with Quick add over the events board (count heading, rows), the drawer's Hide details bar, and the drawer's three
 // blocks in order (Weather, AI insight, Note; Coming up sits under the events), each a header row over a hairline. Below lg the blocks follow
 // the events, and on phones Quick add is the sticky bottom bar. Every box sits where the real page puts it, so the page
 // fills in place instead of shifting. Lives outside the lazy Day chunk, so it can show before that chunk arrives.
@@ -64,8 +64,9 @@ const DayPageSkeleton = () => (
           </div>
 
           <div className="flex min-w-0 flex-col gap-4 lg:w-80 xl:w-96 2xl:w-md">
-            <div className="ml-auto hidden h-12.5 w-10 items-center justify-center border border-line-strong lg:flex">
+            <div className="ml-auto hidden h-12.5 items-center gap-2 border border-line-strong px-3 lg:flex">
               <SkeletonLine className="size-4" />
+              <SkeletonLine className="h-3 w-24" />
             </div>
             <div className="flex flex-col gap-8 md:grid md:grid-cols-2 md:items-start md:gap-x-8 lg:flex lg:flex-col lg:items-stretch">
               {DRAWER_BLOCKS.map(({key, title, row}) => (
