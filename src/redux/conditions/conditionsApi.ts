@@ -18,28 +18,20 @@ const PLACE_RESULTS = 5;
 // Name for the device position (BigDataCloud, free, no key, CORS). Only the position rounded to ~1 km is sent.
 const REVERSE_GEOCODING_ENDPOINT = 'https://api.bigdatacloud.net/data/reverse-geocode-client';
 
-const COMMON_DAILY = [
-  'weather_code',
-  'temperature_2m_max',
-  'temperature_2m_min',
-  'precipitation_sum',
-  'wind_speed_10m_max',
-  'wind_direction_10m_dominant',
-  'sunrise',
-  'sunset',
-];
+// Weather shows the sky and the day's range only
+const DAILY = 'weather_code,temperature_2m_max,temperature_2m_min';
 
-// Precipitation probability only exists for forecasts
-const DAILY: Record<TConditionsSource, string> = {
-  forecast: [...COMMON_DAILY, 'precipitation_probability_max'].join(','),
-  archive: COMMON_DAILY.join(','),
+// The temperature now only exists on the forecast host; it is read only when the day is today
+const CURRENT: Record<TConditionsSource, string | undefined> = {
+  forecast: 'temperature_2m',
+  archive: undefined,
 };
 
 export const conditionsApi = createApi({
   reducerPath: 'conditionsApi',
   baseQuery: fetchBaseQuery({timeout: 20_000}),
   endpoints: builder => ({
-    // One day of weather + sunrise/sunset for a location. null data = unusable answer (render nothing)
+    // One day of weather for a location (plus the temperature now, from the forecast host). null data = unusable answer
     getDayConditions: builder.query<TDayConditions | null, TConditionsQueryArgs>({
       query: ({date, latitude, longitude, source}) => ({
         url: ENDPOINTS[source],
@@ -48,8 +40,9 @@ export const conditionsApi = createApi({
           longitude,
           start_date: date,
           end_date: date,
-          daily: DAILY[source],
-          timezone: 'auto', // sunrise/sunset and the day boundary in the location's own time zone
+          daily: DAILY,
+          current: CURRENT[source],
+          timezone: 'auto', // the day boundary in the location's own time zone
         },
       }),
       transformResponse: parseConditions,
