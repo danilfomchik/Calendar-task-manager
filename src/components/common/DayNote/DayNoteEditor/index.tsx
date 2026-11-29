@@ -106,7 +106,7 @@ const DayNoteEditor = ({date}: TDayNoteEditorProps) => {
         // top-aligned so the icon and the saved check stay on the first line as the note grows; the left rule is the
         // only frame, and a tight 4px block padding keeps the written note compact
         'group flex items-start gap-2.5 border-l-2 py-1 pr-2 pl-3 transition-colors',
-        isEditing ? 'cursor-text border-action bg-surface-raised' : 'border-line-strong hover:border-text-faint',
+        isEditing ? 'cursor-text border-action bg-surface-raised' : 'border-field-line hover:border-text-faint',
       )}>
       <NoteIcon
         className={cx('mt-0.5 size-4 shrink-0 transition-colors', isEditing ? 'text-action' : 'text-text-faint')}

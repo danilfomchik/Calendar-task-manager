@@ -3,7 +3,7 @@ import {memo} from 'react';
 import DottedEventsList from '@/components/common/DottedEventsList';
 import {useEventsList} from '@/hooks/useEventsList';
 import {useAgendaPanelActions} from '@/pages/Main/AgendaPanelContext';
-import {formatDate, formatEventsCount, getDate} from '@/services/dateUtils';
+import {DAY_LONG_FORMAT, formatDate, formatEventsCount, getDate} from '@/services/dateUtils';
 import {cx} from '@/services/utils';
 
 import DayEventsList from './DayEventsList';
@@ -58,7 +58,7 @@ const Day = ({date, isTabStop, isSelected, isToday, isOutsideMonth, isMobileScre
           data-day={date}
           tabIndex={isTabStop ? 0 : -1}
           aria-current={isToday ? 'date' : undefined}
-          aria-label={`${formatDate(getDate(date), 'dddd D MMMM')}, ${formatEventsCount(events.length)}`}
+          aria-label={`${formatDate(getDate(date), DAY_LONG_FORMAT)}, ${formatEventsCount(events.length)}`}
           onClick={e => {
             e.stopPropagation();
             handleDayClick();

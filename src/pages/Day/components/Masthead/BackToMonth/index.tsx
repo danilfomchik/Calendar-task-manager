@@ -22,7 +22,9 @@ const BackToMonth = ({date, compact = false}: TBackToMonthProps) => {
   const navigate = useNavigate();
   const hasShownMonthGrid = useSelector(selectHasShownMonthGrid);
   const homeMonth = useSelector(selectFullDate);
-  const monthLabel = moment(hasShownMonthGrid ? homeMonth : date).format('MMMM YYYY');
+  const month = moment(hasShownMonthGrid ? homeMonth : date);
+  const monthLabel = month.format('MMMM YYYY');
+  const shortMonthLabel = month.format('MMM YYYY');
 
   const handleClick = () => {
     if (!hasShownMonthGrid) {
@@ -36,7 +38,11 @@ const BackToMonth = ({date, compact = false}: TBackToMonthProps) => {
   return (
     <button type="button" onClick={handleClick} aria-label={`Back to ${monthLabel}`} className={HAIRLINE_CONTROL_CLASS}>
       <ArrowLeft size="size-4" aria-hidden />
-      <span className={cx({'max-md:hidden': compact})}>{monthLabel}</span>
+      {/* the short month name keeps the label on one line on narrow phones (360px), where the full one wrapped */}
+      <span className={cx('whitespace-nowrap', {'max-md:hidden': compact})}>
+        <span className="min-[400px]:hidden">{shortMonthLabel}</span>
+        <span className="hidden min-[400px]:inline">{monthLabel}</span>
+      </span>
     </button>
   );
 };

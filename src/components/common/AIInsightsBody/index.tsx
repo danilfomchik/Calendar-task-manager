@@ -5,7 +5,7 @@ import {TAIInsightsBodyProps} from './types';
 
 // The parsed AI insights answer (holiday name, where it is observed, description, "Did you know" fact) plus the AI footnote.
 // Renders a fragment so it stacks inside the parent's own gap layout.
-const AIInsightsBody = ({insights, variant = 'card'}: TAIInsightsBodyProps) => {
+const AIInsightsBody = ({insights, variant = 'popover'}: TAIInsightsBodyProps) => {
   const {holiday, fact} = insights;
   const {nameClassName, descriptionClassName, footnoteClassName, Fact} = AI_INSIGHTS_VARIANTS[variant];
 

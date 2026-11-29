@@ -1,16 +1,16 @@
 import moment from 'moment';
 
 import SwipeSlide from '@/components/common/SwipeSlide';
+import {getWeekDates, getWeekNumber} from '@/pages/Day/helpers';
 import {getTodayKey, shiftDay} from '@/services/dateUtils';
 import {cx} from '@/services/utils';
 
-import {getWeekDates, getWeekNumber} from '../../helpers';
 import DayCell from './DayCell';
 import StepLink from './StepLink';
 import ViewedDayCell from './ViewedDayCell';
 import {TWeekStripProps} from './types';
 
-// The Viewed day's week, Monday to Sunday. Derived from the date (plus the swipe offset), so navigating to a day in
+// The Viewed day's week, Monday to Sunday, as the first row of the Day board: seven cells between hairlines. Derived from the date (plus the swipe offset), so navigating to a day in
 // another week re-centres the strip on that week. The Viewed day only renders expanded when it is in the shown week.
 const WeekStrip = ({date, weekOffset = 0, onStep, onSwipe}: TWeekStripProps) => {
   const today = getTodayKey();
@@ -29,7 +29,7 @@ const WeekStrip = ({date, weekOffset = 0, onStep, onSwipe}: TWeekStripProps) => 
             key={day}
             aria-current={isViewed ? 'date' : undefined}
             className={cx(
-              'flex min-w-0 transition-[flex-grow] duration-300 ease-out',
+              'flex min-w-0 transition-[flex-grow] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
               isViewed ? 'flex-[2.4] md:flex-[2.6]' : 'flex-1',
               withDivider && 'border-l border-line',
             )}>
@@ -50,7 +50,7 @@ const WeekStrip = ({date, weekOffset = 0, onStep, onSwipe}: TWeekStripProps) => 
   );
 
   return (
-    <nav aria-label={`Week ${getWeekNumber(shownDate)}`} className="flex h-28 border-b border-line">
+    <nav aria-label={`Week ${getWeekNumber(shownDate)}`} className="flex min-h-28 border-b border-line-strong">
       <StepLink side="prev" onClick={() => onStep(-1)} />
 
       {onSwipe ? (

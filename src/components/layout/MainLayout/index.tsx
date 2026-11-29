@@ -16,6 +16,7 @@ import {RouterPaths} from '@/types/types';
 
 import Aside from '../Aside';
 import DataInitWrapper from '../DataInitWrapper';
+import DayPageSkeleton from './DayPageSkeleton';
 import SkipLink from './SkipLink';
 
 const Modal = lazy(() => import('@/components/common/Modal'));
@@ -28,6 +29,7 @@ const MainLayout = () => {
   const isSidebarOpen = useSelector(selectIsSidebarOpen);
   // the skip link's target, the Month grid, exists only on Home
   const isHome = useMatch(RouterPaths.home) !== null;
+  const isDay = useMatch(RouterPaths.day) !== null;
 
   const {ref, isOpen, handleClose: handleModalClose} = useOpeningItem(EVENT_FORM_ID);
 
@@ -59,7 +61,7 @@ const MainLayout = () => {
         className={cx('ml-0 h-full flex-1 overflow-y-auto', {
           'md:ml-60': isSidebarOpen,
         })}>
-        <Suspense fallback={<Loading />}>
+        <Suspense fallback={isDay ? <DayPageSkeleton /> : <Loading />}>
           <Outlet />
         </Suspense>
       </main>

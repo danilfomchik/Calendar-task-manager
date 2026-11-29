@@ -42,6 +42,7 @@ const Sheet = ({
   const dragControls = externalDragControls ?? ownDragControls;
 
   const layerRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLElement>(null);
   const [layerHeight, setLayerHeight] = useState(0);
   const y = useMotionValue(0);
   // mirrors `collapsedY` as a motion value so values derived from `y` never hold a stale range
@@ -64,8 +65,10 @@ const Sheet = ({
     return () => observer.disconnect();
   }, []);
 
-  const sheetHeight = Math.max(layerHeight - topGap, peek + 40);
-  const collapsedY = sheetHeight - peek;
+  const maxSheetHeight = Math.max(layerHeight - topGap, peek + 40);
+  const hasLayer = layerHeight > 0;
+
+  const collapsedY = maxSheetHeight - peek;
 
   const animateTo = useCallback(
     (open: boolean) => {
@@ -75,11 +78,14 @@ const Sheet = ({
     [collapsedY, shouldReduceMotion, y],
   );
 
-  // place without animating on first measure / resize; before paint, so a closed sheet never flashes open
+  // place without animating on first measure / resize; before paint, so a closed sheet never flashes open. An open
+  // sheet is left alone (it is at 0 or springing there), so content that grows while it opens doesn't cut the spring
   useLayoutEffect(() => {
-    animationRef.current?.stop();
     collapsedYValue.set(collapsedY);
-    y.set(settledRef.current ? 0 : collapsedY);
+    if (settledRef.current) return;
+
+    animationRef.current?.stop();
+    y.set(collapsedY);
   }, [collapsedY, collapsedYValue, y]);
 
   // opened or closed from outside (a trigger button, a route change)
@@ -131,7 +137,7 @@ const Sheet = ({
   // (or the keyboard opening) could scroll it and leave the sheet shifted
   return (
     <div ref={layerRef} className={cx('pointer-events-none absolute inset-0 overflow-clip', layerClassName)}>
-      {layerHeight > 0 && (
+      {hasLayer && (
         <>
           {modal && (
             <motion.div
@@ -161,7 +167,8 @@ const Sheet = ({
               else if (info.velocity.y > FLICK_VELOCITY) settle(false);
               else settle(y.get() < collapsedY / 2);
             }}
-            style={{y, height: sheetHeight}}
+            ref={sheetRef}
+            style={{y, height: maxSheetHeight}}
             className={cx(
               'pointer-events-auto absolute inset-x-0 bottom-0 flex flex-col border-t border-line-strong',
               className,

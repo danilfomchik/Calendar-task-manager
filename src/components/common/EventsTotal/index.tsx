@@ -11,7 +11,7 @@ const EventsTotal = ({count, className, emptyLabel}: TEventsTotalProps) => {
   }
 
   return (
-    <p className={cx('font-headline text-figure whitespace-nowrap', className)}>
+    <p className={cx('font-headline text-figure whitespace-nowrap tabular-nums', className)}>
       {count} <span className="font-display text-caption text-text-faint">{eventsNoun(count)}</span>
     </p>
   );

@@ -14,6 +14,7 @@ import {setIsOpenSidebar} from '@/redux/sidebar/sidebarSlice';
 import {useAppDispatch} from '@/redux/store';
 import {
   DATE_KEY_FORMAT,
+  DAY_LONG_FORMAT,
   formatDate,
   formatEventsCount,
   generateDatesArray,
@@ -181,7 +182,7 @@ const MonthSmallCalendar = ({className = ''}: TMonthSmallCalendarProps) => {
               type="button"
               tabIndex={date === tabStopDate ? 0 : -1}
               onClick={() => handleDayClick(date)}
-              aria-label={`${formatDate(getDate(date), 'dddd D MMMM')}, ${formatEventsCount(eventsCount)}${isToday ? ', today' : ''}`}
+              aria-label={`${formatDate(getDate(date), DAY_LONG_FORMAT)}, ${formatEventsCount(eventsCount)}${isToday ? ', today' : ''}`}
               {...(viewedDay ? {'aria-current': isHighlighted ? 'date' : undefined} : {'aria-pressed': isHighlighted})}
               className={cx(
                 'relative flex cursor-pointer flex-col items-center justify-center text-text-muted text-caption font-normal tabular-nums py-1 max-md:min-h-11 transition-colors hover:bg-surface-raised hover:text-text focus-visible:z-10',

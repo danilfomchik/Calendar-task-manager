@@ -8,8 +8,9 @@ import DropdownControl from '@/components/common/formInputs/DropdownControl';
 import InputControl from '@/components/common/formInputs/InputControl';
 import TextareaControl from '@/components/common/formInputs/TextareaControl';
 import CloseIcon from '@/components/ui/icons/CloseIcon';
+import DeleteIcon from '@/components/ui/icons/DeleteIcon';
 import {selectDay, selectMonth, selectYear} from '@/redux/date/selectors';
-import {addEvent, editEvent} from '@/redux/events/eventsSlice';
+import {addEvent, deleteEvent, editEvent} from '@/redux/events/eventsSlice';
 import {useAppDispatch} from '@/redux/store';
 import {EVENT_FORM_TITLE_ID, defaultCalendars} from '@/services/constants';
 import {createDate, formatDate, getDays, getMonthsOptions, getYearsOptions} from '@/services/dateUtils';
@@ -19,7 +20,7 @@ import {cx} from '@/services/utils';
 import {FormActionType} from '@/types/eventFormTypes';
 import {CalendarsNames} from '@/types/types';
 
-import {FIELD_TRIGGER_CLASS} from './constants';
+import {DELETE_ACTION_CLASS, FIELD_TRIGGER_CLASS} from './constants';
 import {validation} from './form';
 import {TEventFormProps, TFormValues} from './types';
 
@@ -95,6 +96,13 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     });
 
     dispatch(editEvent({oldEvent: event!, newEvent: editedEvent}));
+  };
+
+  // Delete lives here rather than on the list rows, so it is never one stray tap away; same action, so persistence and the
+  // calendar counts follow as before
+  const handleDeleteEvent = () => {
+    dispatch(deleteEvent(event!));
+    handleModalClose();
   };
 
   const onSubmit: SubmitHandler<TFormValues> = eventData => {
@@ -209,6 +217,13 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
           </div>
 
           <div className="flex items-center justify-end gap-2 border-t border-line pt-4 max-sm:flex-col-reverse max-sm:items-stretch">
+            {/* far from Save: the left end on desktop, the bottom of the stack on mobile */}
+            {isEdit && event && (
+              <button type="button" onClick={handleDeleteEvent} className={DELETE_ACTION_CLASS}>
+                <DeleteIcon size="size-4" aria-hidden className="size-4" />
+                Delete event
+              </button>
+            )}
             <button type="button" onClick={handleModalClose} className={HAIRLINE_CONTROL_CLASS + ' justify-center'}>
               Cancel
             </button>

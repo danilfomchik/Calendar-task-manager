@@ -28,4 +28,4 @@ export const TEXT_FIELD_GROUP_FOCUS_CLASS =
   'has-[input:not([type=radio]):focus]:border-action has-[input:not([type=radio]):focus]:shadow-[0_0_0_1px_var(--color-action)]';
 
 export const TEXT_FIELD_CLASS =
-  'w-full border border-line-strong bg-surface-sunken px-3 py-2.5 text-para-m text-text placeholder:text-text-faint transition-colors focus:border-action focus:shadow-[0_0_0_1px_var(--color-action)] focus-visible:outline-none! aria-invalid:border-danger md:text-para-s';
+  'w-full border border-field-line bg-surface-sunken px-3 py-2.5 text-para-m text-text placeholder:text-text-faint transition-colors focus:border-action focus:shadow-[0_0_0_1px_var(--color-action)] focus-visible:outline-none! aria-invalid:border-danger md:text-para-s';

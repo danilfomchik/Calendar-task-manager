@@ -1,0 +1,89 @@
+import SkeletonLine from '@/components/ui/SkeletonLine';
+import {cx} from '@/services/utils';
+
+// The Day page in outline while its chunk loads (first visit to a day route), as the live page lays it out: the Masthead's
+// controls row and Week strip band at their real heights, then the Day board (same container and grid) with Quick add and its Details toggle over the events board (count heading, rows), and the drawer's four
+// blocks in order (Weather, AI insight, Note; Coming up sits under the events), each a header row over a hairline. Below lg the blocks follow
+// the events, and on phones Quick add is the sticky bottom bar. Every box sits where the real page puts it, so the page
+// fills in place instead of shifting. Lives outside the lazy Day chunk, so it can show before that chunk arrives.
+
+// Each drawer block's content is one bar at the loaded block's height (Note field 126, AI insight's caption line, three
+// Coming up rows of 65, Weather's reading); every header is 41 tall from md (room for a 32px button)
+const DRAWER_BLOCKS = [
+  {key: 'weather', title: 'w-16', row: 'h-20.5'},
+  {key: 'insight', title: 'w-24', row: 'h-5 w-3/4'},
+  {key: 'note', title: 'w-12', row: 'h-14'},
+];
+
+const DayPageSkeleton = () => (
+  <div role="status" aria-busy className="flex h-full flex-col">
+    <span className="sr-only">Loading day</span>
+    <div aria-hidden className="flex h-16 shrink-0 items-center border-b border-line px-3 md:h-18 md:px-6">
+      <SkeletonLine className="h-9 w-40 md:h-10 md:w-44" />
+      <SkeletonLine className="ml-auto h-9 w-18 md:h-10 md:w-20" />
+    </div>
+    <div aria-hidden className="h-28 shrink-0 border-b border-line-strong" />
+
+    <div aria-hidden className="min-h-0 flex-1 overflow-hidden pointer-fine:scrollbar-gutter-stable">
+      <div className="mx-auto flex min-h-full w-full max-w-384 flex-col px-3 pt-5 pb-0 md:px-8 md:pt-8 md:pb-10 xl:px-12">
+        <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:items-start lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:gap-x-12 2xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+          <div className="flex min-w-0 flex-col gap-4 max-md:contents">
+            <div className="hidden h-12.5 items-stretch gap-3 md:flex">
+              <div className="flex min-w-0 flex-1 items-center border border-line-strong bg-surface-sunken px-3">
+                <SkeletonLine className="h-4 w-48" />
+              </div>
+            </div>
+
+            <div className="flex flex-col">
+              <div className="flex h-10.5 items-end pb-3">
+                <SkeletonLine className="h-7 w-28" />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                {['w-48', 'w-36', 'w-56'].map(width => (
+                  <div key={width} className="flex h-15 items-center border border-line pl-4">
+                    <SkeletonLine className={cx('h-4', width)} />
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 flex flex-col">
+                <div className="flex min-h-11 items-center border-b border-line pb-2 md:min-h-10.25">
+                  <SkeletonLine className="h-3.5 w-24" />
+                </div>
+                <div className="pt-3">
+                  <SkeletonLine className="h-48.75" />
+                </div>
+              </div>
+            </div>
+
+            <div className="sticky bottom-0 z-20 order-last -mx-3 border-t border-line bg-surface-base px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
+              <div className="flex h-12.5 items-center border border-line-strong bg-surface-sunken pl-3">
+                <SkeletonLine className="h-4 w-40" />
+                <span className="ml-auto h-12 w-12 border-l border-line" />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-4 lg:w-80 xl:w-96 2xl:w-md">
+            <div className="ml-auto hidden h-12.5 w-10 items-center justify-center border border-line-strong lg:flex">
+              <SkeletonLine className="size-4" />
+            </div>
+            <div className="flex flex-col gap-8 md:grid md:grid-cols-2 md:items-start md:gap-x-8 lg:flex lg:flex-col lg:items-stretch">
+              {DRAWER_BLOCKS.map(({key, title, row}) => (
+                <div key={key} className="flex flex-col">
+                  <div className="flex min-h-11 items-center border-b border-line pb-2 md:min-h-10.25">
+                    <SkeletonLine className={cx('h-3.5', title)} />
+                  </div>
+                  <div className="flex flex-col gap-3 pt-3">
+                    <SkeletonLine className={row} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+export default DayPageSkeleton;
