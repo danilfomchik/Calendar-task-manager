@@ -39,7 +39,7 @@ export const describeWeatherCode = (code: number): TWeatherDescription => WEATHE
 // Which Sky scene stands for a WMO code; 'night' is the scene for when there is no weather yet
 export type TSkyKind = 'clear' | 'partly' | 'overcast' | 'fog' | 'rain' | 'snow' | 'storm' | 'night';
 
-type TWeatherSkyKind = Exclude<TSkyKind, 'night'>;
+export type TWeatherSkyKind = Exclude<TSkyKind, 'night'>;
 
 const SKY_KIND_CODES: [number[], TWeatherSkyKind][] = [
   [[0, 1], 'clear'],

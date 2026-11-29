@@ -28,7 +28,12 @@ const NoteSection = ({date}: TNoteSectionProps) => {
 
   return (
     <section aria-label="Note" className="flex flex-col gap-1 px-1">
-      <FoldHeading title={note ? 'Note' : 'Note · optional'} className="text-caption tracking-widest text-text-faint" />
+      {/* the label's widened hit area reaches up only: the Note is the drawer's last block, and a target hanging past
+          its foot would make the drawer scroll */}
+      <FoldHeading
+        title={note ? 'Note' : 'Note · optional'}
+        className="text-caption tracking-widest text-text-faint before:bottom-0"
+      />
       <FoldBody
         title="Note"
         label="Day note"
@@ -37,7 +42,7 @@ const NoteSection = ({date}: TNoteSectionProps) => {
         onShowAllChange={onShowAllChange}>
         {isPreview ? (
           // the field's own metrics, so the note keeps its height and the cut stays put
-          <p className="border-b border-field-line px-1 py-2 pr-16 text-para-m wrap-break-word whitespace-pre-wrap text-text-muted md:text-para-s">
+          <p className="border-b border-field-line px-1 py-2 pr-24 text-para-m wrap-break-word whitespace-pre-wrap text-text-muted md:text-para-s">
             {note}
           </p>
         ) : (

@@ -1,4 +1,4 @@
-import {SyntheticEvent, useEffect, useId, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {useEffect, useId, useLayoutEffect, useMemo, useRef, useState} from 'react';
 
 import {DrawerSlotContext, TDrawerSlot} from '../../DrawerSlotContext';
 import {TDrawerSlotProps} from './types';
@@ -14,7 +14,7 @@ const DrawerSlot = ({
   cutLimit,
   reading,
   onToggle,
-  onTouch,
+  onClaim,
   onMeasure,
   children,
 }: TDrawerSlotProps) => {
@@ -84,24 +84,20 @@ const DrawerSlot = ({
       isFolded: isShownFolded,
       isAnimated,
       onToggle: () => onToggle(blockKey),
+      onClaim: () => onClaim(blockKey),
       reading,
       bodyId,
       cutLimit,
       foldRef: setFoldElement,
       contentRef: setContentElement,
     }),
-    [isFoldable, isShownFolded, isAnimated, onToggle, blockKey, reading, bodyId, cutLimit],
+    [isFoldable, isShownFolded, isAnimated, onToggle, onClaim, blockKey, reading, bodyId, cutLimit],
   );
 
-  // The fold button is left out: it sets the active block itself, and touching on its press would unfold the block
-  // before the click, which would then fold it again
-  const touch = (event: SyntheticEvent) => {
-    if (event.target instanceof Element && event.target.closest('[data-fold-toggle]')) return;
-    onTouch(blockKey);
-  };
-
+  // Focusing or pressing a block does not rearrange the drawer: the plan changing under a press would move the block
+  // before the click lands, and focus with it
   return (
-    <div ref={slotRef} className="min-w-0 empty:hidden" onFocusCapture={touch} onPointerDownCapture={touch}>
+    <div ref={slotRef} className="min-w-0 empty:hidden">
       <DrawerSlotContext.Provider value={value}>{children}</DrawerSlotContext.Provider>
     </div>
   );

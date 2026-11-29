@@ -4,23 +4,37 @@ import {useDayConditions} from '@/pages/Day/components/DayBoard/Weather/useDayCo
 import {useAIInsights} from '@/redux/dateHolidaysGenerator/useAIInsights';
 import {selectDayNote} from '@/redux/dayNotes/selectors';
 import {formatTemperatureRange, formatWeatherReading} from '@/services/conditions/conditionsFormat';
-import {formatDay, formatEventsCount, getTodayKey} from '@/services/dateUtils';
-import {NOTHING_COMING_UP_TEXT} from '@/services/upcomingDays';
+import {describeWeatherCode, getSkyKind} from '@/services/conditions/weatherCode';
+import {TDateKey, formatDay, formatEventsCount, getTodayKey} from '@/services/dateUtils';
 
-import {useComingUp} from '../useComingUp';
-import {SUMMARY_TEXT} from './constants';
+import {SUMMARY_TEXT} from './MobileDetails/constants';
+import {NOTHING_COMING_UP_TEXT} from './constants';
 import {TDetailItem, TDetailStatus} from './types';
+import {useComingUp} from './useComingUp';
 
-// The four blocks of the day's details as one-line summaries for the collapsed mobile forms. They read the same queries
-// as the blocks (shared cache), so nothing is fetched twice.
-export const useDetailItems = (date: string): TDetailItem[] => {
+// The four blocks of the day's details as one-line readings, for the phone Details sheet and the folded drawer
+// blocks. They read the same queries as the blocks (shared cache), so nothing is fetched twice.
+export const useDetailItems = (date: TDateKey): TDetailItem[] => {
   const {source, data, isFetching: isWeatherFetching} = useDayConditions(date);
   const upcoming = useComingUp(date);
   const {isEnabled, insights, isError, isFetching: isAIFetching, isUninitialized: isAIIdle} = useAIInsights(date);
   const note = useSelector(selectDayNote(date));
 
-  const temperature = data ? formatTemperatureRange(data) : null;
-  const weatherReading = data ? formatWeatherReading(data, date === getTodayKey()) : null;
+  // no spaces around the slash: "−12°/−5°" must fit a ~70px column at 320px
+  const temperature = data ? formatTemperatureRange(data, '/') : null;
+  const weatherFigures = data ? formatWeatherReading(data, date === getTodayKey()) : null;
+  // the spoken reading keeps the whole day even where the glyph shows only the temperature now: "Overcast, −3° now,
+  // −4° to −1°" today, "Overcast, −4° to −1°" on other days
+  const weatherRange = data ? formatTemperatureRange(data, ' to ') : null;
+  const weatherReading = data
+    ? [
+        describeWeatherCode(data.weatherCode).label,
+        weatherFigures === weatherRange ? null : `${weatherFigures} now`,
+        weatherRange,
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : null;
   const nextDay = upcoming[0];
   const holiday = !isError ? insights?.holiday?.name : undefined;
   const isAILoading = isEnabled && (isAIFetching || isAIIdle);
@@ -53,14 +67,14 @@ export const useDetailItems = (date: string): TDetailItem[] => {
       key: 'weather',
       status: weatherStatus,
       summary: {
-        // no spaces around the slash: "-12°/-5°" must fit a ~70px column at 320px
-        short: temperature ? temperature.replace(' / ', '/') : SUMMARY_TEXT.none,
+        short: temperature ?? SUMMARY_TEXT.none,
         long: weatherReading ?? (weatherStatus === 'loading' ? 'Loading' : 'Unavailable'),
       },
+      glyph: data && weatherFigures ? {sky: getSkyKind(data.weatherCode), figures: weatherFigures} : undefined,
       isShown: source !== null,
     },
     {
-      key: 'coming',
+      key: 'comingUp',
       status: upcoming.length ? 'filled' : 'empty',
       summary: {
         // "3d", the "Next" label gives the context
@@ -73,7 +87,7 @@ export const useDetailItems = (date: string): TDetailItem[] => {
       isShown: true,
     },
     {
-      key: 'about',
+      key: 'aboutThisDay',
       status: aboutStatus,
       summary: {short: aboutShort[aboutStatus], long: aboutLong[aboutStatus]},
       isShown: isEnabled,

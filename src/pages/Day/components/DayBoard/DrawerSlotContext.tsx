@@ -1,4 +1,4 @@
-import {createContext, useContext} from 'react';
+import {ReactNode, createContext, useContext} from 'react';
 
 // What a block in the Details drawer knows about its own folding, given by its DrawerSlot. Outside the drawer (the
 // phone Details sheet) and below lg there is no slot, and a block is simply open.
@@ -8,8 +8,10 @@ export type TDrawerSlot = {
   // folds start animating only after the first measurement, so a page opening on folded blocks does not play them
   isAnimated: boolean;
   onToggle: () => void;
+  // keep this block open while the drawer makes room (the Day note claims it once its text outgrows the room)
+  onClaim: () => void;
   // the one-line reading shown in a folded header
-  reading: string;
+  reading: ReactNode;
   bodyId: string;
   // px the body is cut to (with Show all), or null for the whole body
   cutLimit: number | null;
@@ -25,6 +27,7 @@ const OPEN_BLOCK: TDrawerSlot = {
   isFolded: false,
   isAnimated: false,
   onToggle: noop,
+  onClaim: noop,
   reading: '',
   bodyId: '',
   cutLimit: null,

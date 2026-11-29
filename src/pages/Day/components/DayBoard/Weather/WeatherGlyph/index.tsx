@@ -1,17 +1,20 @@
+import {cx} from '@/services/utils';
+
 import {TWeatherGlyphProps} from './types';
 
 const CLOUD = 'M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 .5 9.5H7Z';
 
-// The day's sky as one stroked pictogram, 40px, in the panel's own colours: the sun is warm, everything else sky blue
-const WeatherGlyph = ({kind}: TWeatherGlyphProps) => (
+// The day's sky as one stroked pictogram, 40px (16px inline in a folded header, drawn a touch heavier so it holds at
+// that size), in the panel's own colours: the sun is warm, everything else sky blue
+const WeatherGlyph = ({kind, size = 'md'}: TWeatherGlyphProps) => (
   <svg
     aria-hidden
     viewBox="0 0 24 24"
     fill="none"
-    strokeWidth={1.5}
+    strokeWidth={size === 'sm' ? 1.75 : 1.5}
     strokeLinecap="round"
     strokeLinejoin="round"
-    className="size-10 shrink-0 text-info">
+    className={cx('shrink-0 text-info', size === 'sm' ? 'size-4' : 'size-10')}>
     {(kind === 'clear' || kind === 'partly') && (
       <g stroke="var(--color-sun)">
         <circle cx={kind === 'clear' ? 12 : 8.5} cy={kind === 'clear' ? 12 : 8} r={kind === 'clear' ? 4 : 3} />

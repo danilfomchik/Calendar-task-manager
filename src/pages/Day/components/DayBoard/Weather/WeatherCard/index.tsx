@@ -11,9 +11,9 @@ import WeatherSkeleton from '../WeatherSkeleton';
 import {TWeatherCardProps} from './types';
 
 // The Viewed day's conditions at the location, kept light: the sky as a glyph and the temperatures. Today leads with
-// the temperature now and sets the high and low beside it; other days show the high and low alone. The header names the
-// place (the city only, with "approx." for a time-zone guess) beside Change; a failed request keeps Change, since a bad
-// location can be the cause.
+// the temperature now and sets the low over the high beside it; other days show the range alone, low first, both
+// figures at one size. The header names the place (the city only, with "approx." for a time-zone guess) beside Change;
+// a failed request keeps Change, since a bad location can be the cause.
 const WeatherCard = ({date, location, source, isApproximate, onChangeLocation, focusChange}: TWeatherCardProps) => {
   const {latitude, longitude} = location;
   const {data, isFetching, isError, refetch} = useGetDayConditionsQuery({date, latitude, longitude, source});
@@ -70,24 +70,24 @@ const WeatherCard = ({date, location, source, isApproximate, onChangeLocation, f
             </span>
             <span className="flex flex-col text-caption text-text-muted tabular-nums">
               <span>
-                High <span className="text-text">{high}</span>
+                Low <span className="text-text">{low}</span>
               </span>
               <span>
-                Low <span className="text-text">{low}</span>
+                High <span className="text-text">{high}</span>
               </span>
             </span>
           </>
         ) : (
-          <span className="flex items-baseline gap-2 font-headline tabular-nums">
-            <span className="text-figure-lg">
-              <span className="sr-only">High </span>
-              {high}
-            </span>
-            <span className="text-h3 text-text-muted">
-              <span className="sr-only">, low </span>
-              <span aria-hidden>/ </span>
+          <span className="flex items-baseline gap-2 text-figure-lg font-headline tabular-nums">
+            <span>
+              <span className="sr-only">Low </span>
               {low}
             </span>
+            <span className="text-text-faint">
+              <span className="sr-only">, high</span>
+              <span aria-hidden>/</span>
+            </span>
+            <span>{high}</span>
           </span>
         )}
       </p>

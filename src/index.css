@@ -25,6 +25,9 @@
      (about surface-overlay on the base surface) */
   --color-chip: color-mix(in srgb, var(--color-text) 6%, transparent);
 
+  /* Motion: ease-out-quart, a confident deceleration for layout moves (the Details drawer opening and closing) */
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
   /* 'Inter Tight Fallback' is Arial resized to Inter Tight's metrics (@font-face below), so the swap doesn't reflow */
   --font-display: 'Inter Tight', 'Inter Tight Fallback', system-ui, sans-serif;
 

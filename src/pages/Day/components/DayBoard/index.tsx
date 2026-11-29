@@ -36,8 +36,12 @@ const DayBoard = ({date}: TDayBoardProps) => {
       <div
         className={cx(
           'flex flex-col gap-4 max-lg:flex-1 md:gap-8 lg:grid lg:items-start',
+          // The drawer's column opens and closes as one move with the board: both tracks are minmax() in both states
+          // so the browser can interpolate them. Closing starts just after the drawer's content begins to fade, and is
+          // quicker than opening.
+          'lg:transition-[grid-template-columns,column-gap] lg:duration-300 lg:ease-out-quart motion-reduce:lg:transition-none',
           !isOpen
-            ? 'lg:grid-cols-[minmax(0,1fr)_2.5rem] lg:gap-x-4'
+            ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,2.5rem)] lg:gap-x-4 lg:delay-75 lg:duration-250'
             : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:gap-x-12 2xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]',
         )}>
         {main}
