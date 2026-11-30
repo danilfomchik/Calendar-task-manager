@@ -8,10 +8,9 @@ import {PEEK_GROW_THRESHOLD, PEEK_OPEN_MARGIN, SHEET_PEEK, SHEET_TOP_GAP} from '
 // so the sheet meets the events board instead of leaving empty space. The sheet's layer is the page scroller plus the
 // strip's band (SHEET_PEEK) under it, so the room is that height less the board's own (its container has no min height
 // on phones). Re-measured whenever the scroller or the board resizes (an added event, the keyboard, a font size).
-// PROTOTYPE (?sheet=): `minPeek` lets a sheet variant with a taller strip reuse it
-export const useGrownPeek = (minPeek = SHEET_PEEK) => {
+export const useGrownPeek = () => {
   const scrollerRef = useDayScroller();
-  const [peek, setPeek] = useState(minPeek);
+  const [peek, setPeek] = useState(SHEET_PEEK);
 
   // the scroller is an earlier sibling of the sheet, so its ref is attached before this layout effect runs
   useLayoutEffect(() => {
@@ -20,9 +19,9 @@ export const useGrownPeek = (minPeek = SHEET_PEEK) => {
     if (!scroller || !(board instanceof HTMLElement)) return;
 
     const measure = () => {
-      const layer = scroller.clientHeight + minPeek;
+      const layer = scroller.clientHeight + SHEET_PEEK;
       const room = Math.min(layer - board.offsetHeight, layer - SHEET_TOP_GAP - PEEK_OPEN_MARGIN);
-      setPeek(room - minPeek >= PEEK_GROW_THRESHOLD ? Math.floor(room) : minPeek);
+      setPeek(room - SHEET_PEEK >= PEEK_GROW_THRESHOLD ? Math.floor(room) : SHEET_PEEK);
     };
     measure();
 
@@ -31,7 +30,7 @@ export const useGrownPeek = (minPeek = SHEET_PEEK) => {
     observer.observe(board);
 
     return () => observer.disconnect();
-  }, [scrollerRef, minPeek]);
+  }, [scrollerRef]);
 
   return peek;
 };

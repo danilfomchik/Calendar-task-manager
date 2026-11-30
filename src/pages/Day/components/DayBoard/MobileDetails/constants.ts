@@ -12,10 +12,10 @@ export const SHEET_TOP_GAP = 16;
 // What the collapsed sheet shows (px). Keep each part in step with its class in DetailsSheet/index.tsx (the Quick add
 // bar's hairline separates the peek from the bar).
 const PEEK_PARTS = {
-  // the grab handle, `h-5` (its 44px hit area, `before:h-11`, overlaps the ticker)
+  // the grab handle, `h-5` (its 44px hit area, `before:h-11`, overlaps the strip)
   handle: 20,
-  // one ticker row, `h-11`
-  tickerRow: 44,
+  // the strip of the lead block and the chips, `h-14`
+  strip: 56,
 };
 
 export const SHEET_PEEK = Object.values(PEEK_PARTS).reduce((sum, part) => sum + part, 0);
@@ -27,25 +27,24 @@ export const PEEK_GROW_THRESHOLD = 48;
 // The grown peek stops this far short of the open sheet, so opening still visibly moves it
 export const PEEK_OPEN_MARGIN = 44;
 
-// What each detail is called and what sets it apart in the sheet, keyed once so no component branches on the key:
-// `label` / `shortLabel` (a quarter of a 390px row), `hasMarker` (a dot in the ticker when filled), `isSlimWhenEmpty`
+// What each detail is called in the sheet, keyed once so no component branches on the key: `label` (the block's name),
+// `leadLabel` (the caption over it when it leads the strip: Coming up leads with what is "Next"), `isSlimWhenEmpty`
 // (the stacked sheet shows one slim row instead of the block)
-export const DETAIL_META: Record<
-  TDetailKey,
-  {label: string; shortLabel: string; hasMarker: boolean; isSlimWhenEmpty: boolean}
-> = {
-  weather: {label: 'Weather', shortLabel: 'Weather', hasMarker: false, isSlimWhenEmpty: false},
-  comingUp: {label: 'Coming up', shortLabel: 'Next', hasMarker: false, isSlimWhenEmpty: true},
-  aboutThisDay: {label: 'About', shortLabel: 'About', hasMarker: true, isSlimWhenEmpty: false},
-  note: {label: 'Note', shortLabel: 'Note', hasMarker: false, isSlimWhenEmpty: false},
+export const DETAIL_META: Record<TDetailKey, {label: string; leadLabel: string; isSlimWhenEmpty: boolean}> = {
+  weather: {label: 'Weather', leadLabel: 'Weather', isSlimWhenEmpty: false},
+  comingUp: {label: 'Coming up', leadLabel: 'Next', isSlimWhenEmpty: true},
+  aboutThisDay: {label: 'About', leadLabel: 'About', isSlimWhenEmpty: false},
+  note: {label: 'Note', leadLabel: 'Note', isSlimWhenEmpty: false},
 };
 
-// Ticker summaries that are not data (weather, counts) but state
+// Readings that are not data (weather, dates) but state: the chips' captions and the words for an empty block
 export const SUMMARY_TEXT = {
   none: '—',
   noUpcoming: 'None',
   holiday: 'Holiday',
-  plainDay: 'Plain day',
-  noteAdded: 'Added',
-  noteEmpty: 'Empty',
+  noHoliday: 'No holiday on this day',
+  about: 'About',
+  aboutLoading: '…',
+  noteAdded: 'Note',
+  noteEmpty: 'Add',
 };

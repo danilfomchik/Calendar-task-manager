@@ -95,7 +95,7 @@ export type TDateKey = string; // a day written in DATE_KEY_FORMAT
 export const DAY_LONG_FORMAT = 'dddd D MMMM'; // Thursday 26 November
 export const DAY_COMPACT_FORMAT = 'ddd D MMM'; // Thu 26 Nov
 export const DAY_MONTH_FORMAT = 'D MMMM'; // 26 November
-// the narrowest day form, for a one-word reading under its own label (the phone Details sheet's Next chip)
+// the narrowest day form, for a one-word reading under its own label (the phone Details sheet's Coming up chip and lead)
 export const DAY_SHORT_FORMAT = 'D MMM'; // 26 Nov
 
 export type TDayForm = 'long' | 'compact';

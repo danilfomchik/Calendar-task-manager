@@ -3,7 +3,7 @@ import {TAIFailure} from '@/redux/dateHolidaysGenerator/aiFailure';
 export type TAIFailureCopy = {
   // the caption line in the open block
   message: string;
-  // the folded drawer band's reading and the phone ticker's full summary
+  // the folded drawer band's reading and the Details sheet's spoken summary
   reading: string;
   // a Retry could change the outcome
   canRetry: boolean;

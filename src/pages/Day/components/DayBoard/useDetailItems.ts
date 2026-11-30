@@ -22,20 +22,15 @@ export const useDetailItems = (date: TDateKey): TDetailItem[] => {
   const {isEnabled, insights, failure, isFetching: isAIFetching, isUninitialized: isAIIdle} = useAIInsights(date);
   const note = useSelector(selectDayNote(date));
 
-  // no spaces around the slash: "−12°/−5°" must fit a ~70px column at 320px
+  // no spaces around the slash: "−12°/−5°" must fit a ~64px chip at 320px
   const temperature = data ? formatTemperatureRange(data, '/') : null;
   const weatherFigures = data ? formatWeatherReading(data, date === getTodayKey()) : null;
   // the spoken reading keeps the whole day even where the glyph shows only the temperature now: "Overcast, −3° now,
   // −4° to −1°" today, "Overcast, −4° to −1°" on other days
   const weatherRange = data ? formatTemperatureRange(data, ' to ') : null;
+  const sky = data ? describeWeatherCode(data.weatherCode).label : null;
   const weatherReading = data
-    ? [
-        describeWeatherCode(data.weatherCode).label,
-        weatherFigures === weatherRange ? null : `${weatherFigures} now`,
-        weatherRange,
-      ]
-        .filter(Boolean)
-        .join(', ')
+    ? [sky, weatherFigures === weatherRange ? null : `${weatherFigures} now`, weatherRange].filter(Boolean).join(', ')
     : null;
   const nextDay = upcoming[0];
   const holiday = !failure ? insights?.holiday?.name : undefined;
@@ -44,19 +39,19 @@ export const useDetailItems = (date: TDateKey): TDetailItem[] => {
 
   const weatherStatus: TDetailStatus = data ? 'filled' : isWeatherFetching ? 'loading' : 'unavailable';
   const aboutStatus: TDetailStatus = isAILoading ? 'loading' : aiFailure ? 'unavailable' : holiday ? 'filled' : 'empty';
+  // a chip's word, not the holiday name, which would clip in a ~64px chip; the chip's Sparkle turns blue for a holiday
   const aboutShort: Record<TDetailStatus, string> = {
-    loading: '',
-    unavailable: SUMMARY_TEXT.none,
-    // a short token, not the holiday name, which would clip in a quarter of a 320px row; DetailsSheet adds a marker
+    loading: SUMMARY_TEXT.aboutLoading,
+    unavailable: SUMMARY_TEXT.about,
     filled: SUMMARY_TEXT.holiday,
-    empty: SUMMARY_TEXT.plainDay,
+    empty: SUMMARY_TEXT.about,
   };
   const aboutLong: Record<TDetailStatus, string> = {
     loading: 'Loading',
     // why: "Couldn’t load", "Unavailable" (a Retry failed too), "Limit reached", "Not set up"
     unavailable: aiFailure?.reading ?? '',
     filled: holiday ?? '',
-    empty: SUMMARY_TEXT.plainDay,
+    empty: SUMMARY_TEXT.noHoliday,
   };
 
   return [
@@ -68,6 +63,7 @@ export const useDetailItems = (date: TDateKey): TDetailItem[] => {
         long: weatherReading ?? (weatherStatus === 'loading' ? 'Loading' : 'Unavailable'),
       },
       glyph: data && weatherFigures ? {sky: getSkyKind(data.weatherCode), figures: weatherFigures} : undefined,
+      figure: data && weatherFigures ? {value: weatherFigures, meaning: sky ?? ''} : undefined,
       isShown: source !== null,
     },
     {
@@ -82,6 +78,12 @@ export const useDetailItems = (date: TDateKey): TDetailItem[] => {
           ? `${formatDay(nextDay.date, 'compact')} · ${formatEventsCount(nextDay.count)}`
           : NOTHING_COMING_UP_TEXT,
       },
+      figure: nextDay
+        ? {
+            value: moment(nextDay.date).format(DAY_SHORT_FORMAT),
+            meaning: `${moment(nextDay.date).format('ddd')} · ${formatEventsCount(nextDay.count)}`,
+          }
+        : undefined,
       isShown: true,
     },
     {
