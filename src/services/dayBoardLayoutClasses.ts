@@ -3,9 +3,10 @@
 // the live page puts every box. Kept outside the Day page so the skeleton (outside the lazy Day chunk) does not reach
 // into page internals.
 
-// the Day board's page container
+// the Day board's page container: from md at least the scroller's height; on phones only its content's, which the
+// Details sheet measures to grow into the room left below it
 export const DAY_BOARD_CONTAINER_CLASS =
-  'mx-auto flex min-h-full w-full max-w-384 flex-col px-3 pt-5 pb-0 md:px-8 md:pt-8 md:pb-10 xl:px-12';
+  'mx-auto flex md:min-h-full w-full max-w-384 flex-col px-3 pt-5 pb-0 md:px-8 md:pt-8 md:pb-10 xl:px-12';
 
 // the column of Quick add over the events board: at most 48rem wide from lg; below md its children join the page flow
 export const DAY_BOARD_MAIN_CLASS = 'flex min-w-0 flex-col gap-4 max-md:contents lg:max-w-3xl';

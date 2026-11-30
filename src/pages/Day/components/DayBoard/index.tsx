@@ -12,21 +12,19 @@ import {cx} from '@/services/utils';
 import BoardEvents from './BoardEvents';
 import BoardQuickAdd from './BoardQuickAdd';
 import DetailsDrawer from './DetailsDrawer';
-import MobileDetails from './MobileDetails';
 import {TDayBoardProps} from './types';
 import {useDrawerOpen} from './useDrawerOpen';
 
 // The Day page body: Quick add and the events board beside the Details drawer (Weather, Coming up, About this day and
 // Note), which stays in view and folds its blocks to fit. The compact Hide details bar at the drawer's top right closes
 // it to a slim Show details rail, which opens it again; the choice is remembered. Below lg the drawer blocks follow the
-// board (two columns from md); on phones they are the Details sheet instead. The h1 is the date for the heading outline, since
-// the Week strip's Viewed day carries it visually.
-const DayBoard = ({date}: TDayBoardProps) => {
+// board (two columns from md); on phones they are the Details sheet instead, which the Day page docks with Quick add
+// at its foot, outside the scroller. The h1 is the date for the heading outline, since the Week strip's Viewed day
+// carries it visually.
+const DayBoard = ({date, isPhone}: TDayBoardProps) => {
   const {isOpen, toggleDrawer} = useDrawerOpen();
   // The drawer only closes from lg, where its toggle exists; below it the saved choice must not hide or disable it
   const isDrawerAvailable = useMediaQuery({size: 'lg', direction: 'from'});
-  // On phones the details are the Details sheet (MobileDetails) instead of blocks in the page's flow
-  const isPhone = useMediaQuery({size: 'sm', direction: 'to'});
 
   const isShut = isDrawerAvailable && !isOpen;
 
@@ -42,9 +40,7 @@ const DayBoard = ({date}: TDayBoardProps) => {
         'lg:transition-[margin] lg:duration-300 lg:ease-out-quart motion-reduce:lg:transition-none',
         isShut && cx(DAY_BOARD_MAIN_SHUT_CLASS, 'lg:delay-75 lg:duration-250'),
       )}>
-      <div className="max-md:contents">
-        <BoardQuickAdd key={date} date={date} />
-      </div>
+      {!isPhone && <BoardQuickAdd key={date} date={date} />}
       <BoardEvents date={date} isComingUpShown={!isPhone && !isShut} />
     </div>
   );
@@ -62,9 +58,7 @@ const DayBoard = ({date}: TDayBoardProps) => {
           !isOpen ? cx(DRAWER_SHUT_GRID_CLASS, 'lg:delay-75 lg:duration-250') : DRAWER_OPEN_GRID_CLASS,
         )}>
         {main}
-        {isPhone ? (
-          <MobileDetails date={date} />
-        ) : (
+        {!isPhone && (
           <DetailsDrawer date={date} isOpen={isOpen} onToggle={toggleDrawer} isDrawerAvailable={isDrawerAvailable} />
         )}
       </div>

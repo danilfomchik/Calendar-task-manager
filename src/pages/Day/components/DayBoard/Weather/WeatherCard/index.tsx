@@ -10,9 +10,9 @@ import WeatherGlyph from '../WeatherGlyph';
 import WeatherSkeleton from '../WeatherSkeleton';
 import {TWeatherCardProps} from './types';
 
-// The Viewed day's conditions at the location, kept light: the sky as a glyph and the temperatures. Today leads with
-// the temperature now and sets the low over the high beside it; other days show the range alone, low first, both
-// figures at one size. The header names the place (the city only, with "approx." for a time-zone guess) beside Change;
+// The Viewed day's conditions at the location, laid out like a phone's weather. Today: the sky glyph beside the
+// temperature now, the sky in words under it, then High and Low. Other days (no temperature now): the glyph beside
+// the sky in words, with High and Low under it. The header names the place (the city only, with "approx." for a time-zone guess) beside Change;
 // a failed request keeps Change, since a bad location can be the cause.
 const WeatherCard = ({date, location, source, isApproximate, onChangeLocation, focusChange}: TWeatherCardProps) => {
   const {latitude, longitude} = location;
@@ -56,41 +56,44 @@ const WeatherCard = ({date, location, source, isApproximate, onChangeLocation, f
   const low = formatTemperature(data.temperatureMin);
   const sky = describeWeatherCode(data.weatherCode).label;
 
+  const range = (
+    <p className="text-para-s text-text-muted tabular-nums">
+      High <span className="text-text">{high}</span>
+      <span aria-hidden className="text-text-faint">
+        {' '}
+        ·{' '}
+      </span>
+      <span className="sr-only">, </span>
+      Low <span className="text-text">{low}</span>
+    </p>
+  );
+
+  // The glyph is decorative; the words name the sky
   return (
     <WeatherFrame place={place} action={change}>
-      {/* the glyph is decorative, so the sky is named for screen readers in the reading itself */}
-      <p className="flex items-center gap-4">
-        <WeatherGlyph kind={getSkyKind(data.weatherCode)} />
-        <span className="sr-only">{sky}, </span>
-        {now ? (
-          <>
+      {now ? (
+        // today, as a phone's weather reads: the glyph beside the temperature now, the sky in words, then the range
+        <div className="flex flex-col">
+          <p className="flex items-center gap-3">
+            <WeatherGlyph kind={getSkyKind(data.weatherCode)} />
             <span className="text-figure-lg font-headline tabular-nums">
               <span className="sr-only">Now </span>
               {now}
             </span>
-            <span className="flex flex-col text-caption text-text-muted tabular-nums">
-              <span>
-                Low <span className="text-text">{low}</span>
-              </span>
-              <span>
-                High <span className="text-text">{high}</span>
-              </span>
-            </span>
-          </>
-        ) : (
-          <span className="flex items-baseline gap-2 text-figure-lg font-headline tabular-nums">
-            <span>
-              <span className="sr-only">Low </span>
-              {low}
-            </span>
-            <span className="text-text-faint">
-              <span className="sr-only">, high</span>
-              <span aria-hidden>/</span>
-            </span>
-            <span>{high}</span>
-          </span>
-        )}
-      </p>
+          </p>
+          <p className="mt-2 text-para-m text-text">{sky}</p>
+          {range}
+        </div>
+      ) : (
+        // other days have no temperature now: the glyph beside the sky in words, with the range under it
+        <div className="flex items-center gap-3">
+          <WeatherGlyph kind={getSkyKind(data.weatherCode)} />
+          <div className="flex min-w-0 flex-col">
+            <p className="text-para-l text-text">{sky}</p>
+            {range}
+          </div>
+        </div>
+      )}
     </WeatherFrame>
   );
 };

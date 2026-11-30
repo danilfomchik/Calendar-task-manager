@@ -8,16 +8,20 @@ import {inertProps} from '@/services/dom';
 import {cx} from '@/services/utils';
 
 import {DETAIL_META, SHEET_LAYER_CLASS, SHEET_PEEK, SHEET_TOP_GAP} from '../constants';
+import {useGrownPeek} from '../useGrownPeek';
 import SheetBlock from './SheetBlock';
 import {TDetailsSheetProps} from './types';
 
-// The phone form of the day's details. A Bottom sheet like Home's, peeking above Quick add with a chip per block (its name over a one-line
-// summary). A chip opens the sheet and scrolls to its block; expanded, the four blocks stack in the sheet and the chips
-// stay as its jump bar.
+// The phone form of the day's details. A Bottom sheet like Home's, peeking above Quick add with a chip per block (its name
+// over a one-line summary). A chip opens the sheet and scrolls to its block; expanded, the four blocks stack in the sheet
+// and the chips stay as its jump bar. On a short day the collapsed sheet grows to meet the events board, previewing the
+// top of its blocks; a tap on the preview opens the sheet at the block tapped, and a drag there drags the sheet.
 const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const pageScrollerRef = useDayScroller();
+  const peek = useGrownPeek();
+  const isGrown = peek > SHEET_PEEK;
 
   const [pendingKey, setPendingKey] = useState<TDetailKey | null>(null);
   const [activeKey, setActiveKey] = useState<TDetailKey | null>(null);
@@ -61,6 +65,13 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
   useLayoutEffect(() => {
     if (isOpen) return;
     if (scrollerRef.current?.contains(document.activeElement)) openerRef.current?.focus({preventScroll: true});
+  }, [isOpen]);
+
+  // collapsed, the blocks scroll back to the top, so a grown peek previews the first block again
+  useEffect(() => {
+    if (isOpen) return;
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollerRef.current?.scrollTo({top: 0, behavior: isReduced ? 'auto' : 'smooth'});
   }, [isOpen]);
 
   // the open sheet is modal, so the page under it holds still: a swipe on Quick add or the backdrop no longer scrolls
@@ -115,14 +126,29 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
   const detailId = (key: TDetailKey) => `day-detail-${key}`;
   const isActive = (key: TDetailKey) => activeKey === key;
 
+  // a tap on the grown peek's preview: open at the block under the finger (the last one starting above it), with that
+  // block's chip as the opener focus returns to
+  const openPreviewAt = (clientY: number) => {
+    const blocks = Array.from(scrollerRef.current?.querySelectorAll<HTMLElement>('[data-detail]') ?? []);
+    const block = blocks.filter(el => el.getBoundingClientRect().top <= clientY).pop() ?? blocks[0];
+    const key = block?.dataset.detail as TDetailKey | undefined;
+    if (!key) return;
+    const chip = document.querySelector<HTMLElement>(`[aria-controls="${detailId(key)}"]`);
+    openerRef.current = chip;
+    chip?.focus({preventScroll: true});
+    jumpTo(key);
+  };
+
   return (
     <>
-      <div aria-hidden style={{height: SHEET_PEEK}} />
+      {/* the collapsed strip's band, below the page scroller, so the board never scrolls under it */}
+      <div aria-hidden style={{height: SHEET_PEEK}} className="shrink-0" />
       <Sheet
         label="Day details"
         isOpen={isOpen}
         onOpenChange={setIsOpen}
-        peek={SHEET_PEEK}
+        peek={peek}
+        isPeekAnimated
         modal
         // Quick add below the sheet stays usable while it is open, so focus isn't contained and it is no dialog
         isDialog={false}
@@ -219,6 +245,21 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
                 </div>
               ))}
             </div>
+
+            {/* The grown peek's preview takes the pointer over the inert blocks (a pointer path only: the chips above
+                are the keyboard and screen-reader way in): a tap opens at the block tapped, a drag drags the sheet */}
+            {!open && isGrown && (
+              <div
+                aria-hidden
+                onPointerDown={startDrag}
+                onClick={e => {
+                  const {clientY} = e;
+                  guardClick(() => openPreviewAt(clientY))();
+                }}
+                style={{top: SHEET_PEEK}}
+                className="absolute inset-x-0 bottom-0 z-1 cursor-pointer touch-none"
+              />
+            )}
           </>
         )}
       </Sheet>

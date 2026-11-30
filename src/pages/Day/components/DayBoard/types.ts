@@ -1,7 +1,11 @@
 import {TWeatherSkyKind} from '@/services/conditions/weatherCode';
 import {TDateKey} from '@/services/dateUtils';
 
-export type TDayBoardProps = {date: TDateKey};
+export type TDayBoardProps = {
+  date: TDateKey;
+  // below md: Quick add and the Details sheet are then the Day page's foot, outside the board
+  isPhone: boolean;
+};
 
 // The day's details, as the Details drawer (lg+) and the Details sheet (phones) both name them
 export type TDetailKey = 'weather' | 'comingUp' | 'aboutThisDay' | 'note';

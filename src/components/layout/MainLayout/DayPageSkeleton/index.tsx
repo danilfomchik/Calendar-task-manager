@@ -15,7 +15,7 @@ import {cx} from '@/services/utils';
 // controls row and Week strip band at their real heights, then the Day board (same container and grid) with Quick add over the events board (count heading, one framed list of
 // 62px rows, each a sunken cap and a title, in the same 48rem column), the drawer's compact Hide details bar, and the drawer's three
 // blocks (or, when the drawer was left shut, its Show details rail alone from lg), in order (Weather, AI insight, Note; Coming up sits under the events), each a header row over a hairline. Below lg the blocks follow
-// the events, and on phones Quick add is the sticky bottom bar. Every box sits where the real page puts it, so the page
+// the events, and on phones Quick add is the page's foot, below the scroller. Every box sits where the real page puts it, so the page
 // fills in place instead of shifting. Lives outside the lazy Day chunk, so it can show before that chunk arrives.
 
 // Each drawer block's content is one bar at the loaded block's height (Note field 126, AI insight's caption line, three
@@ -76,13 +76,6 @@ const DayPageSkeleton = () => {
                   </div>
                 </div>
               </div>
-
-              <div className="sticky bottom-0 z-20 order-last -mx-3 border-t border-line bg-surface-base px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
-                <div className="flex h-12.5 items-center border border-line-strong bg-surface-sunken pl-3">
-                  <SkeletonLine className="h-4 w-40" />
-                  <span className="ml-auto h-12 w-12 border-l border-line" />
-                </div>
-              </div>
             </div>
 
             {!isOpen && (
@@ -110,6 +103,15 @@ const DayPageSkeleton = () => {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div
+        aria-hidden
+        className="shrink-0 border-t border-line bg-surface-raised px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
+        <div className="flex h-12.5 items-center border border-line-strong bg-surface-sunken pl-3">
+          <SkeletonLine className="h-4 w-40" />
+          <span className="ml-auto h-12 w-12 border-l border-line" />
         </div>
       </div>
     </div>

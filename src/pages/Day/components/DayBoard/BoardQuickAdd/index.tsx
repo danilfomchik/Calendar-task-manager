@@ -1,8 +1,5 @@
-import {useCallback, useRef} from 'react';
-
 import EnterIcon from '@/components/ui/icons/EnterIcon';
 import {useMatchMedia} from '@/hooks/useMatchMedia';
-import {useMeasure} from '@/hooks/useMeasure';
 import {getCalendarColor} from '@/services/calendars';
 import {calendarColorStyle} from '@/services/styles';
 import {cx} from '@/services/utils';
@@ -15,9 +12,8 @@ import {TBoardQuickAddProps} from './types';
 // button adds the event to the Viewed day (an empty one nudges the field). A screen-reader-only status line speaks both
 // outcomes: the nudge, or which calendar the event went to (the board itself is the visual confirmation). The calendar
 // picker is the custom CalendarSelect (a listbox popover) at every width; its square carries the calendar's own colour.
-// On phones the line is the thumb-zone bar: sticky to the bottom of the page scroller (so it rides above the keyboard,
-// which resizes the layout), and the last thing in the column so it never covers content. From md it leads the events
-// board as a bordered command line.
+// On phones the line is the thumb-zone bar: the Day page's foot, outside the scroller, under the Details sheet's strip (it
+// rides above the keyboard, which resizes the layout). From md it leads the events board as a bordered command line.
 const BoardQuickAdd = ({date}: TBoardQuickAddProps) => {
   const {inputRef, calendarsList, calendar, title, isEmptyNudge, added, handleSubmit, changeTitle, pickCalendar} =
     useBoardQuickAdd(date);
@@ -25,20 +21,8 @@ const BoardQuickAdd = ({date}: TBoardQuickAddProps) => {
   // under 360px the calendar name no longer fits beside a readable title, so the placeholder drops it
   const isNarrow = useMatchMedia('(max-width: 359px)');
 
-  // the bar's height, on the page scroller, for the phone Details sheet that stops right above it. Found through the
-  // DOM, not the scroller context: on mount this layout effect runs before the scroller's ref is attached
-  const barRef = useRef<HTMLDivElement>(null);
-  const exposeHeight = useCallback((bar: HTMLDivElement) => {
-    bar
-      .closest<HTMLElement>('[data-day-scroller]')
-      ?.style.setProperty('--day-quick-add-height', `${bar.getBoundingClientRect().height}px`);
-  }, []);
-  useMeasure(barRef, exposeHeight);
-
   return (
-    <div
-      ref={barRef}
-      className="max-md:sticky max-md:bottom-0 max-md:mt-auto max-md:z-20 max-md:order-last max-md:-mx-3 max-md:border-t max-md:border-line max-md:bg-surface-raised max-md:px-3 max-md:pt-2 max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div className="max-md:shrink-0 max-md:border-t max-md:border-line max-md:bg-surface-raised max-md:px-3 max-md:pt-2 max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
       <form
         aria-label="Quick add"
         onSubmit={handleSubmit}

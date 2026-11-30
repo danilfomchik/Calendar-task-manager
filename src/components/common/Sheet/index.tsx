@@ -19,6 +19,8 @@ const FLICK_VELOCITY = 250;
 // a click right after a drag is the tail of that same gesture, not a tap
 const CLICK_AFTER_DRAG_WINDOW_MS = 150;
 const SPRING = {type: 'spring', stiffness: 500, damping: 42, mass: 0.8} as const;
+// a closed sheet following its new peek (ease-out-quart)
+const PEEK_TWEEN = {duration: 0.22, ease: [0.25, 1, 0.5, 1]} as const;
 
 // Mobile bottom sheet: a layer filling its positioned ancestor with a sheet that slides between open (flush to the
 // top gap) and closed (`peek` px visible, or hidden). Dragging follows the finger and settles by flick or by half
@@ -29,6 +31,7 @@ const Sheet = ({
   isOpen,
   onOpenChange,
   peek = 0,
+  isPeekAnimated = false,
   modal = false,
   isDialog = true,
   topGap = SHEET_DEFAULT_TOP_GAP,
@@ -52,6 +55,8 @@ const Sheet = ({
   const settledRef = useRef(isOpen);
   const animationRef = useRef<AnimationPlaybackControls | null>(null);
   const lastDragEndRef = useRef(0);
+  // the layer height the sheet was last placed for, to tell a peek change from a resize
+  const placedLayerHeightRef = useRef(0);
 
   useLayoutEffect(() => {
     const el = layerRef.current;
@@ -80,14 +85,21 @@ const Sheet = ({
   );
 
   // place without animating on first measure / resize; before paint, so a closed sheet never flashes open. An open
-  // sheet is left alone (it is at 0 or springing there), so content that grows while it opens doesn't cut the spring
+  // sheet is left alone (it is at 0 or springing there), so content that grows while it opens doesn't cut the spring.
+  // With `isPeekAnimated` a new peek on an unchanged layer slides instead
   useLayoutEffect(() => {
     collapsedYValue.set(collapsedY);
+    const isResize = placedLayerHeightRef.current !== layerHeight;
+    placedLayerHeightRef.current = layerHeight;
     if (settledRef.current) return;
 
     animationRef.current?.stop();
+    if (isPeekAnimated && !isResize && !shouldReduceMotion) {
+      animationRef.current = animate(y, collapsedY, PEEK_TWEEN);
+      return;
+    }
     y.set(collapsedY);
-  }, [collapsedY, collapsedYValue, y]);
+  }, [collapsedY, collapsedYValue, y, layerHeight, isPeekAnimated, shouldReduceMotion]);
 
   // opened or closed from outside (a trigger button, a route change)
   useEffect(() => {
@@ -117,13 +129,15 @@ const Sheet = ({
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [modal, isOpen, isEscapeDisabled, settle]);
 
-  // The backdrop follows the sheet, so it fades with the slide and with the finger
+  // How far open the sheet is, 0 at its peek to 1 open, following the slide and the finger. The backdrop fades with it,
+  // and content can tie its own fades to it (`progress` in the api)
   const backdropOpacity = useTransform([y, collapsedYValue], ([latestY, latestCollapsedY]: number[]) =>
     latestCollapsedY > 0 ? Math.min(1, Math.max(0, 1 - latestY / latestCollapsedY)) : 0,
   );
 
   const api: TSheetApi = {
     isOpen,
+    progress: backdropOpacity,
     toggle: () => settle(!isOpen),
     close: () => settle(false),
     startDrag: e => dragControls.start(e),

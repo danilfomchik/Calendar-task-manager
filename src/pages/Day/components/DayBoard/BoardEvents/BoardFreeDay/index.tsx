@@ -18,7 +18,8 @@ const LIST_HEADING_CLASS = 'mt-6 mb-2 text-caption text-text-muted';
 // points to Quick add (above from md, the bottom bar on phones) as the way to plan the day; a past day only says nothing
 // was planned. Then, as Home's free day does, it leads on to what is coming: the Next event (unlimited range, ignores
 // the Calendar filter) as one board row, and After that, the days with events after it, only while Coming up is off
-// screen (the drawer shut, or phones, where it is in the Details sheet), so the two never list the same days.
+// screen (the drawer shut, or phones, where the Details sheet leaves Coming up out on a free day), so the two never
+// list the same days.
 const BoardFreeDay = ({date, isComingUpShown}: TBoardFreeDayProps) => {
   const nextEvent = useNextEvent(date);
   // the hook can't be skipped, so it reads from the Viewed day when there is no Next event
