@@ -1,9 +1,10 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 
 import Sheet from '@/components/common/Sheet';
 import SheetHandle from '@/components/common/Sheet/SheetHandle';
 import {useDayScroller} from '@/pages/Day/DayScrollerContext';
 import {TDetailKey} from '@/pages/Day/components/DayBoard/types';
+import {inertProps} from '@/services/dom';
 import {cx} from '@/services/utils';
 
 import {DETAIL_META, SHEET_LAYER_CLASS, SHEET_PEEK, SHEET_TOP_GAP} from '../constants';
@@ -55,8 +56,9 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
     return () => cancelAnimationFrame(frame);
   }, [pendingKey, isOpen]);
 
-  // closed (Esc, backdrop, drag) with focus down in a block, which is now off screen: back to the chip that opened it
-  useEffect(() => {
+  // closed (Esc, backdrop, drag) with focus down in a block, which is now off screen and inert: back to the chip that
+  // opened it. A layout effect, so it reads the focus before the browser drops it from the inert blocks.
+  useLayoutEffect(() => {
     if (isOpen) return;
     if (scrollerRef.current?.contains(document.activeElement)) openerRef.current?.focus({preventScroll: true});
   }, [isOpen]);
@@ -122,6 +124,8 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
         onOpenChange={setIsOpen}
         peek={SHEET_PEEK}
         modal
+        // Quick add below the sheet stays usable while it is open, so focus isn't contained and it is no dialog
+        isDialog={false}
         topGap={SHEET_TOP_GAP}
         layerClassName={SHEET_LAYER_CLASS}
         className="bg-surface-base shadow-sheet">
@@ -149,7 +153,7 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
               )}>
               <ul
                 aria-label="Day details summary"
-                className="grid grid-flow-col grid-cols-[minmax(0,1.2fr)_minmax(0,0.75fr)_minmax(0,1.1fr)_minmax(0,0.95fr)] divide-x divide-line/40">
+                className="grid grid-flow-col grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)_minmax(0,1.1fr)_minmax(0,0.85fr)] divide-x divide-line/40">
                 {items.map((item, index) => (
                   <li key={item.key} className="min-w-0">
                     <button
@@ -202,8 +206,11 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
               </ul>
             </div>
 
+            {/* Collapsed, the blocks sit below the screen: inert, so Tab and screen readers skip them while the handle and
+                ticker above stay live. A chip tap opens the sheet first, so the blocks are live again before its jump. */}
             <div
               ref={scrollerRef}
+              {...inertProps(!open)}
               onPointerDown={e => e.stopPropagation()}
               className="relative flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-3 pb-6">
               {items.map(item => (

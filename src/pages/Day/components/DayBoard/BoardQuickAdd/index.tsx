@@ -1,5 +1,8 @@
+import {useCallback, useRef} from 'react';
+
 import EnterIcon from '@/components/ui/icons/EnterIcon';
 import {useMatchMedia} from '@/hooks/useMatchMedia';
+import {useMeasure} from '@/hooks/useMeasure';
 import {getCalendarColor} from '@/services/calendars';
 import {calendarColorStyle} from '@/services/styles';
 import {cx} from '@/services/utils';
@@ -22,8 +25,20 @@ const BoardQuickAdd = ({date}: TBoardQuickAddProps) => {
   // under 360px the calendar name no longer fits beside a readable title, so the placeholder drops it
   const isNarrow = useMatchMedia('(max-width: 359px)');
 
+  // the bar's height, on the page scroller, for the phone Details sheet that stops right above it. Found through the
+  // DOM, not the scroller context: on mount this layout effect runs before the scroller's ref is attached
+  const barRef = useRef<HTMLDivElement>(null);
+  const exposeHeight = useCallback((bar: HTMLDivElement) => {
+    bar
+      .closest<HTMLElement>('[data-day-scroller]')
+      ?.style.setProperty('--day-quick-add-height', `${bar.getBoundingClientRect().height}px`);
+  }, []);
+  useMeasure(barRef, exposeHeight);
+
   return (
-    <div className="max-md:sticky max-md:bottom-0 max-md:mt-auto max-md:z-20 max-md:order-last max-md:-mx-3 max-md:border-t max-md:border-line max-md:bg-surface-raised max-md:px-3 max-md:pt-2 max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <div
+      ref={barRef}
+      className="max-md:sticky max-md:bottom-0 max-md:mt-auto max-md:z-20 max-md:order-last max-md:-mx-3 max-md:border-t max-md:border-line max-md:bg-surface-raised max-md:px-3 max-md:pt-2 max-md:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
       <form
         aria-label="Quick add"
         onSubmit={handleSubmit}

@@ -30,6 +30,7 @@ const Sheet = ({
   onOpenChange,
   peek = 0,
   modal = false,
+  isDialog = true,
   topGap = SHEET_DEFAULT_TOP_GAP,
   isEscapeDisabled = false,
   dragControls: externalDragControls,
@@ -151,7 +152,7 @@ const Sheet = ({
           <motion.section
             id={id}
             // a collapsed peeking sheet is part of the page, not a dialog
-            role={modal && isOpen ? 'dialog' : undefined}
+            role={modal && isDialog && isOpen ? 'dialog' : undefined}
             aria-label={label}
             {...inertProps(modal && !isOpen && peek === 0)}
             drag="y"

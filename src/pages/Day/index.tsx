@@ -15,13 +15,15 @@ const DayPage = () => {
   const viewedDate = date ?? '';
   useDocumentTitle(formatDate(moment(viewedDate), `${DAY_LONG_FORMAT} YYYY`));
 
-  // The scrollbar's width, for the fixed phone Details sheet: it stops at the gutter, as Quick add (inside the scroller)
-  // does, instead of covering the scrollbar
+  // For the fixed phone Details sheet: the scrollbar's width, so it stops at the gutter as Quick add (inside the
+  // scroller) does instead of covering the scrollbar, and the scroller's top, so it starts right under the Masthead.
+  // A taller Masthead shrinks the scroller, so the resize that re-measures also catches a moved top.
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const exposeScrollbarWidth = useCallback((scroller: HTMLDivElement) => {
+  const exposeScrollerGeometry = useCallback((scroller: HTMLDivElement) => {
     scroller.style.setProperty('--day-scrollbar-width', `${scroller.offsetWidth - scroller.clientWidth}px`);
+    scroller.style.setProperty('--day-scroller-top', `${scroller.getBoundingClientRect().top}px`);
   }, []);
-  useMeasure(scrollerRef, exposeScrollbarWidth);
+  useMeasure(scrollerRef, exposeScrollerGeometry);
 
   return (
     <div className="flex h-full flex-col">

@@ -1,3 +1,4 @@
+import moment from 'moment';
 import {useSelector} from 'react-redux';
 
 import {useDayConditions} from '@/pages/Day/components/DayBoard/Weather/useDayConditions';
@@ -5,7 +6,7 @@ import {useAIInsights} from '@/redux/dateHolidaysGenerator/useAIInsights';
 import {selectDayNote} from '@/redux/dayNotes/selectors';
 import {formatTemperatureRange, formatWeatherReading} from '@/services/conditions/conditionsFormat';
 import {describeWeatherCode, getSkyKind} from '@/services/conditions/weatherCode';
-import {TDateKey, formatDay, formatEventsCount, getTodayKey} from '@/services/dateUtils';
+import {DAY_SHORT_FORMAT, TDateKey, formatDay, formatEventsCount, getTodayKey} from '@/services/dateUtils';
 
 import {SUMMARY_TEXT} from './MobileDetails/constants';
 import {NOTHING_COMING_UP_TEXT} from './constants';
@@ -73,8 +74,9 @@ export const useDetailItems = (date: TDateKey): TDetailItem[] => {
       key: 'comingUp',
       status: upcoming.length ? 'filled' : 'empty',
       summary: {
-        // "3d", the "Next" label gives the context
-        short: upcoming.length ? `${upcoming.length}d` : SUMMARY_TEXT.noUpcoming,
+        // the next day with events, "4 Dec": the "Next" label gives the context, and it is the date the long reading
+        // and the Coming up block lead with (a count of days read as "in N days")
+        short: nextDay ? moment(nextDay.date).format(DAY_SHORT_FORMAT) : SUMMARY_TEXT.noUpcoming,
         // the next day with events: "Tue 1 Dec · 4 events"
         long: nextDay
           ? `${formatDay(nextDay.date, 'compact')} · ${formatEventsCount(nextDay.count)}`

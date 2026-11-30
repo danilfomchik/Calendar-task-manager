@@ -1,3 +1,4 @@
+import {useLayoutEffect, useRef} from 'react';
 import {useSelector} from 'react-redux';
 import {Link} from 'react-router';
 
@@ -7,6 +8,7 @@ import {selectIsSidebarOpen} from '@/redux/sidebar/selectors';
 import {onToggleSidebar} from '@/redux/sidebar/sidebarSlice';
 import {useAppDispatch} from '@/redux/store';
 import {APP_TITLE} from '@/services/constants';
+import {inertProps} from '@/services/dom';
 import {cx} from '@/services/utils';
 
 import MyCalendarsList from './components/MyCalendarsList';
@@ -14,6 +16,21 @@ import MyCalendarsList from './components/MyCalendarsList';
 const Aside = () => {
   const dispatch = useAppDispatch();
   const isOpen = useSelector(selectIsSidebarOpen);
+  const asideRef = useRef<HTMLElement>(null);
+
+  // Closed, the sidebar is off canvas at every width, so it is inert: its mini month and calendar list leave the tab
+  // order and the accessibility tree. Closed from its own toggle, focus moves to the page's visible Show sidebar toggle
+  // instead of falling to the body. A layout effect, so it reads the focus before the browser drops it from the inert
+  // subtree.
+  useLayoutEffect(() => {
+    const aside = asideRef.current;
+    if (isOpen || !aside?.contains(document.activeElement)) return;
+
+    const outsideToggle = [...document.querySelectorAll<HTMLElement>('[data-sidebar-toggle]')].find(
+      toggle => !aside.contains(toggle) && toggle.getClientRects().length > 0,
+    );
+    outsideToggle?.focus();
+  }, [isOpen]);
 
   const handleToggle = () => {
     dispatch(onToggleSidebar());
@@ -24,6 +41,8 @@ const Aside = () => {
       {isOpen && <div className="fixed inset-0 bg-surface-sunken/80 z-60 md:hidden" onClick={handleToggle}></div>}
 
       <aside
+        ref={asideRef}
+        {...inertProps(!isOpen)}
         className={cx(
           // Below md the sidebar is an overlay, wide enough for 44px mini-calendar days (7 x 44 + gaps + padding);
           // from md it is the 240px column the page is offset by (md:ml-60)

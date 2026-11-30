@@ -23,6 +23,9 @@ export type TSheetProps = {
   // Adds a backdrop that closes the sheet on tap and on Esc (unless isEscapeDisabled), and makes the
   // open sheet a dialog
   modal?: boolean;
+  // Set false for a modal sheet that deliberately leaves something outside it usable (the Day page's Quick add bar):
+  // without focus containment it is not a dialog, so it stays a labelled region. Default true.
+  isDialog?: boolean;
   // Space (px) left above the open sheet, default SHEET_DEFAULT_TOP_GAP; raise it when the layer also covers something the sheet should
   // stay below (e.g. a header)
   topGap?: number;
