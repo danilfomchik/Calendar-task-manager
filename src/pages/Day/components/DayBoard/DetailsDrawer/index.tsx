@@ -1,5 +1,6 @@
 import {ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 
+import {useTransientFlag} from '@/hooks/useTransientFlag';
 import {cx} from '@/services/utils';
 
 import {DETAILS_DRAWER_CONTENT_ID, DETAIL_ORDER} from '../constants';
@@ -8,6 +9,7 @@ import {DRAWER_GAP} from '../drawerFolds';
 import {TDetailKey} from '../types';
 import {useDetailItems} from '../useDetailItems';
 import {useDrawerFolding} from '../useDrawerFolding';
+import {useStableKeys} from '../useStableKeys';
 import DrawerSlot from './DrawerSlot';
 import FoldedReading from './FoldedReading';
 import HideDetailsBar from './HideDetailsBar';
@@ -17,6 +19,11 @@ import {TDetailsDrawerProps} from './types';
 // The board's padding above and below the drawer at lg (`pt-8`, `pb-10`), px: the drawer sticks at the top one and
 // ends above the bottom one
 const BOARD_PADDING = 32 + 40;
+
+// How long after a toggle the drawer ignores the pointer, ms: a double-click's interval (about 500ms on macOS). The other
+// form of the toggle, and on opening the blocks' own controls (Weather's Change, Retry), arrive where the pressed one
+// was, so the second click of a double-click would otherwise land on them
+const SETTLE_MS = 500;
 
 // The Details drawer: Weather, Coming up, About this day and the Day note beside the events board. From lg it is a
 // column as tall as the page body, stuck in view while the board scrolls; its
@@ -45,14 +52,16 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
   // an empty note is a single "Add a note" line: nothing to fold
   const hasNote = items.some(item => item.key === 'note' && item.status === 'filled');
   const canFold = useMemo(() => ({weather: true, comingUp: true, aboutThisDay: true, note: hasNote}), [hasNote]);
+  // a block with nothing worth its room (AI insight a Retry cannot fix now) starts folded to its one-word reading
+  const quietKeys = useStableKeys(items.filter(item => item.isQuiet).map(item => item.key));
 
   // The plan holds while the drawer is shut (its content is hidden, not gone), so closing does not unfold blocks as the
   // content fades out and opening finds them already settled
-  const {plan, isAnimated, reportSize, setAvailable, claim, toggle} = useDrawerFolding(
-    date,
-    isDrawerAvailable,
+  const {plan, isAnimated, reportSize, setAvailable, keep, toggle} = useDrawerFolding(date, {
+    isEnabled: isDrawerAvailable,
     canFold,
-  );
+    quietKeys,
+  });
 
   // The room: the page body's scroller height less the board's padding, then less the toggle row for the blocks
   useLayoutEffect(() => {
@@ -84,8 +93,11 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
   // The pressed toggle turns inert as the other form takes its place, so focus follows to that one instead of
   // dropping to the page
   const isToggling = useRef(false);
+  // the settle window after a toggle; each toggle restarts it
+  const [isSettling, startSettling] = useTransientFlag(SETTLE_MS);
   const toggleDrawer = () => {
     isToggling.current = true;
+    startSettling();
     onToggle();
   };
   useEffect(() => {
@@ -102,7 +114,8 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
       ref={drawerRef}
       aria-label="Day details"
       style={height !== null ? {height} : undefined}
-      className="relative min-w-0 lg:sticky lg:top-8">
+      // just after a toggle the pointer passes through (keyboard focus still moves): see SETTLE_MS
+      className={cx('relative min-w-0 lg:sticky lg:top-8', isSettling && 'pointer-events-none')}>
       {/* clips the content as the column narrows; the content stays pinned to the drawer's right edge */}
       <div className="lg:flex lg:h-full lg:justify-end lg:overflow-x-clip">
         <div
@@ -138,7 +151,7 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
                   cutLimit={plan.cut?.key === key ? plan.cut.limit : null}
                   reading={readings[key] ?? ''}
                   onToggle={toggle}
-                  onClaim={claim}
+                  onKeep={keep}
                   onMeasure={reportSize}>
                   {/* keyed by date: a day change starts each block afresh (an open Show all popover closes) */}
                   <Block key={date} date={date} />

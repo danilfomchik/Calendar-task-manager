@@ -2,6 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 
 import Sheet from '@/components/common/Sheet';
 import SheetHandle from '@/components/common/Sheet/SheetHandle';
+import {useDayScroller} from '@/pages/Day/DayScrollerContext';
 import {TDetailKey} from '@/pages/Day/components/DayBoard/types';
 import {cx} from '@/services/utils';
 
@@ -15,6 +16,7 @@ import {TDetailsSheetProps} from './types';
 const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const pageScrollerRef = useDayScroller();
 
   const [pendingKey, setPendingKey] = useState<TDetailKey | null>(null);
   const [activeKey, setActiveKey] = useState<TDetailKey | null>(null);
@@ -58,6 +60,17 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
     if (isOpen) return;
     if (scrollerRef.current?.contains(document.activeElement)) openerRef.current?.focus({preventScroll: true});
   }, [isOpen]);
+
+  // the open sheet is modal, so the page under it holds still: a swipe on Quick add or the backdrop no longer scrolls
+  // the board away behind the sheet. `overflow: hidden` keeps the scroll position and Quick add's sticky place
+  useEffect(() => {
+    const pageScroller = pageScrollerRef.current;
+    if (!isOpen || !pageScroller) return;
+    pageScroller.style.overflow = 'hidden';
+    return () => {
+      pageScroller.style.overflow = '';
+    };
+  }, [isOpen, pageScrollerRef]);
 
   // the chip of the block at the top of the scroller is the active one; collapsed, none is
   useEffect(() => {

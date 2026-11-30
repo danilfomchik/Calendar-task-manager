@@ -262,11 +262,21 @@ body,
   [class*='text-para-s'] {
     text-wrap: pretty;
   }
-}
 
-:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
+  /* The app's one focus ring. In base, so a control's own focus-visible:* outline utility wins: inset rings
+     (-outline-offset-2) on cells and rows inside overflow-hidden frames stay drawn inside the control, not clipped. */
+  :focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+  }
+
+  /* Every outline is already the ring's colour before focus arrives, so a control whose transition-colors list
+     includes outline-color shows its ring at once, instead of fading in from the text colour over 150ms */
+  *,
+  ::before,
+  ::after {
+    outline-color: var(--color-action);
+  }
 }
 
 /* Reduced motion: every transition and animation is instant. State changes still land (the Agenda highlight, the

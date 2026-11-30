@@ -193,8 +193,9 @@ const MonthSmallCalendar = ({className = ''}: TMonthSmallCalendarProps) => {
                   'text-text-faint': isOtherMonth,
                   // The Month grid's split: selection is the cell's 2px green frame, today the numeral's blue fill, so a
                   // selected today is frame plus fill, never a ring on the fill. On the Day page the Viewed day, the
-                  // page's subject, also takes full-strength text.
-                  'outline-2 -outline-offset-2 outline-action': isHighlighted,
+                  // page's subject, also takes full-strength text. Keyboard focus moves the frame 2px out, so focus
+                  // still reads apart from selection.
+                  'outline-2 -outline-offset-2 outline-action focus-visible:outline-offset-2': isHighlighted,
                   'text-text': isHighlighted && viewedDay && !isToday,
                 },
               )}>

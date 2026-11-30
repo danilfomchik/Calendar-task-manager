@@ -3,6 +3,7 @@ import {useEffect, useRef} from 'react';
 import {useOpenEventForm} from '@/hooks/useOpenEventForm';
 import {usePrefersReducedMotion} from '@/hooks/usePrefersReducedMotion';
 import {getEventColor} from '@/services/calendars';
+import {formatEventCaption} from '@/services/eventUtils';
 import {calendarColorStyle} from '@/services/styles';
 import {cx} from '@/services/utils';
 
@@ -53,8 +54,7 @@ const AgendaEvent = ({event, isDisabled, isHighlighted = false}: TAgendaEventPro
           {event.title}
         </span>
         <span className="truncate text-caption text-text-faint">
-          {/* an event saved before calendars existed has no calendar name */}
-          {[event.eventCalendar, event.description].filter(Boolean).join(' · ')}
+          {formatEventCaption(event.eventCalendar, event.description)}
         </span>
       </span>
     </button>

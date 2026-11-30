@@ -94,6 +94,7 @@ export type TDateKey = string; // a day written in DATE_KEY_FORMAT
 // (docs/design/overview.md, "Dates"). Long for headings and accessible names, compact where space is tight.
 export const DAY_LONG_FORMAT = 'dddd D MMMM'; // Thursday 26 November
 export const DAY_COMPACT_FORMAT = 'ddd D MMM'; // Thu 26 Nov
+export const DAY_MONTH_FORMAT = 'D MMMM'; // 26 November
 
 export type TDayForm = 'long' | 'compact';
 
@@ -104,6 +105,9 @@ export const formatDay = (date: MomentInput, form: TDayForm = 'long') => {
 
   return day.format(day.isSame(moment(), 'year') ? format : `${format} YYYY`);
 };
+
+// A day as its date and month alone ("26 November")
+export const formatDayMonth = (date: MomentInput) => moment(date).format(DAY_MONTH_FORMAT);
 
 export const getTodayKey = () => formatDate(getDate(new Date()), DATE_KEY_FORMAT);
 

@@ -8,8 +8,8 @@ export type TDrawerSlot = {
   // folds start animating only after the first measurement, so a page opening on folded blocks does not play them
   isAnimated: boolean;
   onToggle: () => void;
-  // keep this block open while the drawer makes room (the Day note claims it once its text outgrows the room)
-  onClaim: () => void;
+  // keep this block open while the drawer makes room (the Day note asks for it once its text outgrows the room)
+  onKeep: () => void;
   // the one-line reading shown in a folded header
   reading: ReactNode;
   bodyId: string;
@@ -27,7 +27,7 @@ const OPEN_BLOCK: TDrawerSlot = {
   isFolded: false,
   isAnimated: false,
   onToggle: noop,
-  onClaim: noop,
+  onKeep: noop,
   reading: '',
   bodyId: '',
   cutLimit: null,
@@ -38,3 +38,14 @@ const OPEN_BLOCK: TDrawerSlot = {
 export const DrawerSlotContext = createContext<TDrawerSlot>(OPEN_BLOCK);
 
 export const useDrawerSlot = () => useContext(DrawerSlotContext);
+
+// An action that first keeps this block open in the drawer (onKeep), so what it opens or retries is not folded away
+// under the user: Weather's Change, AI insight's Retry
+export const useKeepingAction = <TArgs extends unknown[]>(action: (...args: TArgs) => void) => {
+  const {onKeep} = useDrawerSlot();
+
+  return (...args: TArgs) => {
+    onKeep();
+    action(...args);
+  };
+};

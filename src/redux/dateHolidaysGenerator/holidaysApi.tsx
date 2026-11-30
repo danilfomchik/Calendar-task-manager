@@ -1,22 +1,73 @@
-import {createApi, fetchBaseQuery} from '@reduxjs/toolkit/query/react';
+import {
+  BaseQueryApi,
+  BaseQueryFn,
+  EndpointDefinitions,
+  FetchArgs,
+  FetchBaseQueryError,
+  RootState,
+  createApi,
+  fetchBaseQuery,
+} from '@reduxjs/toolkit/query/react';
 
-export interface IAIResponse {
-  choices: {message: {content: string}}[];
-}
+import {TAIQueryError, isAIQueryError} from './aiFailure';
+import {TAIInsights, parseAIContent} from './parseAIContent';
+
+type TAIResponse = {
+  choices?: {message?: {content?: string}}[];
+};
+
+const REDUCER_PATH = 'holidaysApi';
+
+// Groq has no timeout of its own; past this the request fails like a dropped connection (TIMEOUT_ERROR)
+const REQUEST_TIMEOUT_MS = 20_000;
+
+const fetchGroq = fetchBaseQuery({
+  baseUrl: 'https://api.groq.com/openai/v1/',
+  timeout: REQUEST_TIMEOUT_MS,
+  prepareHeaders: headers => {
+    headers.set('Authorization', `Bearer ${import.meta.env.VITE_REACT_APP_GROQ_API_KEY}`);
+    headers.set('Content-Type', 'application/json');
+
+    return headers;
+  },
+});
+
+// How many requests for this cache entry (one date) had already failed in a row, read from the entry's last error in
+// the store: a pending refetch keeps the previous error until it settles and a success deletes it, so the count lives
+// and resets with the store (and the entry's 24h cache) rather than in module state
+const failuresSoFar = ({getState, queryCacheKey}: BaseQueryApi) => {
+  if (!queryCacheKey) return 0;
+
+  const {queries} = (getState() as RootState<EndpointDefinitions, string, typeof REDUCER_PATH>)[REDUCER_PATH];
+  const error = queries[queryCacheKey]?.error;
+
+  return isAIQueryError(error) ? error.attempt : 0;
+};
+
+// The answer parsed once, here: a 200 whose content is not the expected JSON is an error too (PARSING_ERROR), so it
+// counts toward the streak like a dropped connection and a second one reads "Still failing"
+const baseQuery: BaseQueryFn<string | FetchArgs, TAIInsights, TAIQueryError> = async (args, api, extraOptions) => {
+  const result = await fetchGroq(args, api, extraOptions);
+  const content = (result.data as TAIResponse | undefined)?.choices?.[0]?.message?.content;
+  const insights = result.error ? null : parseAIContent(content);
+
+  if (insights) return {data: insights, meta: result.meta};
+
+  const error: FetchBaseQueryError = result.error ?? {
+    status: 'PARSING_ERROR',
+    originalStatus: result.meta?.response?.status ?? 200,
+    data: content ?? '',
+    error: 'AI answer could not be read',
+  };
+
+  return {error: {...error, attempt: failuresSoFar(api) + 1}, meta: result.meta};
+};
 
 export const holidaysApi = createApi({
-  reducerPath: 'holidaysApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: 'https://api.groq.com/openai/v1/',
-    prepareHeaders: headers => {
-      headers.set('Authorization', `Bearer ${import.meta.env.VITE_REACT_APP_GROQ_API_KEY}`);
-      headers.set('Content-Type', 'application/json');
-
-      return headers;
-    },
-  }),
+  reducerPath: REDUCER_PATH,
+  baseQuery,
   endpoints: builder => ({
-    getDayHolidaysInfo: builder.query<IAIResponse, string | undefined>({
+    getDayHolidaysInfo: builder.query<TAIInsights, string | undefined>({
       query: (date: string | undefined) => ({
         url: 'chat/completions',
         method: 'POST',

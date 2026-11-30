@@ -1,4 +1,5 @@
-import WeatherGlyph from '../../Weather/WeatherGlyph';
+import WeatherGlyph from '@/pages/Day/components/DayBoard/Weather/WeatherGlyph';
+
 import {TFoldedReadingProps} from './types';
 
 // A folded block's one-line reading. Weather draws its sky as a small glyph beside the figures, and names it only for

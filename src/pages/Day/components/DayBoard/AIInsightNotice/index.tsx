@@ -4,21 +4,29 @@ import {useAIInsights} from '@/redux/dateHolidaysGenerator/useAIInsights';
 
 import DrawerBlock from '../DrawerBlock';
 import BlockAction from '../DrawerBlock/BlockAction';
+import {useKeepingAction} from '../DrawerSlotContext';
+import {describeAIFailure} from '../describeAIFailure';
 import {useRetry} from '../useRetry';
 import {TAIInsightNoticeProps} from './types';
 
-// The holiday and the "Did you know" fact as a notice. Nothing when the Groq flag is off; one quiet loading line, then
-// the notice (with no header control) or, for a failed request or malformed content, "AI insight unavailable" with
-// Retry (aria-disabled while it runs, so focus stays on it). The block is optional and sits below Weather and Coming up,
-// so appearing or going moves nothing above it.
+// The holiday and the "Did you know" fact as a notice. Nothing when AI insights are off (no flag or no key); one quiet
+// loading line, then the notice (with no header control) or one caption line saying why there is none
+// (describeAIFailure), with Retry where it could help (aria-disabled while it runs, so focus stays on it). Failures a
+// Retry cannot fix now fold the block in the drawer (useDetailItems marks them quiet). The block is optional and sits
+// below Weather and Coming up, so appearing or going moves nothing above it.
 const AIInsightNotice = ({date}: TAIInsightNoticeProps) => {
-  const {isEnabled, insights, isFetching, isUninitialized, isError, refetch} = useAIInsights(date);
+  const {isEnabled, insights, isFetching, isUninitialized, failure, refetch} = useAIInsights(date);
   const {isRetrying, retry} = useRetry(refetch);
+  // a pressed Retry keeps the block open even if it fails again (a quiet failure would otherwise fold it, and the
+  // focused Retry with it)
+  const keepAndRetry = useKeepingAction(retry);
 
   if (!isEnabled) return null;
 
   const isBusy = isRetrying || isFetching || isUninitialized;
-  const hasInsights = Boolean(insights) && !isError;
+  const failureCopy = failure ? describeAIFailure(failure) : null;
+  // "Thinking…" while a request runs (so focus stays on a pressed Retry), then Retry only where it could help
+  const hasRetry = isBusy || Boolean(failureCopy?.canRetry);
 
   return (
     <DrawerBlock
@@ -32,14 +40,14 @@ const AIInsightNotice = ({date}: TAIInsightNoticeProps) => {
         </>
       }
       action={
-        // no control once the answer is in: asking again only rerolls the same day
-        !hasInsights || isBusy ? (
-          <BlockAction onClick={retry} isDisabled={isBusy}>
+        // no control once the answer is in (asking again only rerolls the same day), nor when a Retry cannot help
+        hasRetry ? (
+          <BlockAction onClick={keepAndRetry} isDisabled={isBusy}>
             {isBusy ? 'Thinking…' : 'Retry'}
           </BlockAction>
         ) : undefined
       }>
-      {isBusy || !insights || isError ? (
+      {isBusy || failureCopy || !insights ? (
         // One caption-height line for loading and failure alike (same height, so nothing jumps); a status region, so
         // the failure is announced politely. Retry lives in the header band.
         <div
@@ -51,7 +59,7 @@ const AIInsightNotice = ({date}: TAIInsightNoticeProps) => {
               <span aria-hidden>Looking up this day…</span>
             </>
           ) : (
-            <span>AI insight unavailable. Try again in a moment.</span>
+            <span>{failureCopy?.message}</span>
           )}
         </div>
       ) : (

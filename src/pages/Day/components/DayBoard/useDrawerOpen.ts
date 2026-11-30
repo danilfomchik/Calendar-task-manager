@@ -1,9 +1,6 @@
 import {useState} from 'react';
 
-import {readPreference, writePreference} from '@/services/storage';
-import {StorageKeys} from '@/types/types';
-
-const readDrawerOpen = () => readPreference(StorageKeys.dayDrawerOpen, true) !== false;
+import {readDrawerOpen, writeDrawerOpen} from '@/services/dayDrawerPreference';
 
 // Whether the Day page's Details drawer is open, remembered across visits
 export const useDrawerOpen = () => {
@@ -11,7 +8,7 @@ export const useDrawerOpen = () => {
 
   const toggleDrawer = () => {
     setIsOpen(prev => {
-      writePreference(StorageKeys.dayDrawerOpen, !prev);
+      writeDrawerOpen(!prev);
 
       return !prev;
     });

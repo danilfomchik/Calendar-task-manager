@@ -9,13 +9,14 @@ import CalendarSelect from './CalendarSelect';
 import {TBoardQuickAddProps} from './types';
 
 // Quick add as the board's command line: a prompt, a title, a calendar to pick and Enter. Enter or the trailing
-// button adds the event to the Viewed day (an empty one nudges the field, and a status line says so). The calendar
+// button adds the event to the Viewed day (an empty one nudges the field). A screen-reader-only status line speaks both
+// outcomes: the nudge, or which calendar the event went to (the board itself is the visual confirmation). The calendar
 // picker is the custom CalendarSelect (a listbox popover) at every width; its square carries the calendar's own colour.
 // On phones the line is the thumb-zone bar: sticky to the bottom of the page scroller (so it rides above the keyboard,
 // which resizes the layout), and the last thing in the column so it never covers content. From md it leads the events
 // board as a bordered command line.
 const BoardQuickAdd = ({date}: TBoardQuickAddProps) => {
-  const {inputRef, calendarsList, calendar, title, isEmptyNudge, handleSubmit, changeTitle, pickCalendar} =
+  const {inputRef, calendarsList, calendar, title, isEmptyNudge, added, handleSubmit, changeTitle, pickCalendar} =
     useBoardQuickAdd(date);
 
   // under 360px the calendar name no longer fits beside a readable title, so the placeholder drops it
@@ -63,7 +64,7 @@ const BoardQuickAdd = ({date}: TBoardQuickAddProps) => {
         </div>
 
         <span role="status" className="sr-only">
-          {isEmptyNudge ? 'Type a title first' : ''}
+          {isEmptyNudge ? 'Type a title first' : added && <span key={added.id}>{added.message}</span>}
         </span>
       </form>
     </div>

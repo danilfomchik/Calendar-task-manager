@@ -15,7 +15,7 @@ const DrawerToggle = ({isShown, isOpen, onToggle, buttonRef, className, children
     inert={isShown ? undefined : ''}
     onClick={onToggle}
     className={cx(
-      'group hidden cursor-pointer text-text-muted hover:text-text lg:flex',
+      'group hidden cursor-pointer text-text-muted select-none hover:text-text lg:flex',
       // Leaving goes first and fast (at once under reduced motion, so it never shares the strip with what arrives);
       // arriving waits 150ms: the bar fades in with the drawer's content, the rail while the column is still closing
       // on it, so the drawer's edge is never empty. Visibility is transitioned only on the way out: arriving, the form

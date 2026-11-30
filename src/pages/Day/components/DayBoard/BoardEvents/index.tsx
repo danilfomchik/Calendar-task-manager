@@ -1,17 +1,18 @@
 import CalendarMix from '@/components/common/CalendarMix';
-import {useOpenEventForm} from '@/hooks/useOpenEventForm';
-import AgendaEvent from '@/pages/Main/components/AgendaPanel/AgendaEvent';
 import {eventsNoun} from '@/services/dateUtils';
+import {BOARD_FRAME_CLASS, BOARD_ITEM_CLASS} from '@/services/dayBoardRowClasses';
 
 import {useBoardEvents} from '../useBoardEvents';
+import BoardEventRow from './BoardEventRow';
+import BoardFreeDay from './BoardFreeDay';
 import {TBoardEventsProps} from './types';
 
-// The events board: the count heading over the same event rows as Home's Agenda panel (a Dimmed event stays as a
-// disabled row), or for a free day a hairline and one plain line. The Calendar mix of the Viewed day heads the board on
+// The events board: the count heading over one framed list of event rows, numbered in stored order once there are two
+// or more (a lone "1" would only repeat the heading's "1 event"; a Dimmed event stays as a disabled row), or for a
+// free day its empty slot and what comes next (BoardFreeDay). The Calendar mix of the Viewed day heads the board on
 // mobile, where the Week strip's Viewed day hides its own.
-const BoardEvents = ({date}: TBoardEventsProps) => {
+const BoardEvents = ({date, isComingUpShown}: TBoardEventsProps) => {
   const events = useBoardEvents(date);
-  const {openCreate} = useOpenEventForm();
 
   return (
     <section key={date} aria-labelledby="board-events-heading" className="animate-fade-in flex flex-col max-md:mb-4">
@@ -22,23 +23,15 @@ const BoardEvents = ({date}: TBoardEventsProps) => {
       </div>
       <CalendarMix date={date} className="mb-3 md:hidden" />
       {events.length === 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-b border-line px-1 py-4 md:px-2">
-          <p className="text-para-m text-text-muted">Nothing is planned yet.</p>
-          <button
-            type="button"
-            onClick={() => openCreate(date)}
-            className="h-11 cursor-pointer text-para-s text-action underline underline-offset-4 transition-colors hover:text-text md:h-9">
-            Add the first event
-          </button>
-        </div>
+        <BoardFreeDay date={date} isComingUpShown={isComingUpShown} />
       ) : (
-        <ul aria-label="Events" className="flex flex-col gap-1.5">
-          {events.map(({event, isDimmed}) => (
-            <li key={event.id}>
-              <AgendaEvent event={event} isDisabled={isDimmed} />
+        <ol aria-label="Events" className={BOARD_FRAME_CLASS}>
+          {events.map(({event, isDimmed}, i) => (
+            <li key={event.id} className={BOARD_ITEM_CLASS}>
+              <BoardEventRow event={event} position={events.length > 1 ? i + 1 : null} isDimmed={isDimmed} />
             </li>
           ))}
-        </ul>
+        </ol>
       )}
     </section>
   );

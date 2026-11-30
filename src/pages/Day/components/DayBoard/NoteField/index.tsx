@@ -14,14 +14,14 @@ import {TNoteFieldProps} from './types';
 // one click, as on Home, and focus moves to "Add a note" in its place. An emptied note closes again and is deleted by
 // the slice. Mount it keyed by date, so a draft belongs to one day. In the lg drawer, while it is written, it stops
 // growing at the room the drawer has left (the slot's cut limit) and scrolls instead. Focusing it changes nothing in the
-// drawer; only once the text makes the field grow does it claim the room, so the other blocks give way to it.
+// drawer; only once the text makes the field grow does it keep its block open, so the other blocks give way to it.
 const NoteField = ({date, isInPopover = false, onWritingChange}: TNoteFieldProps) => {
   const {draft, isSaved, change, flush, remove} = useDayNoteDraft(date);
   const [isOpen, setIsOpen] = useState(false);
   const [isWriting, setIsWriting] = useState(false);
-  const {cutLimit, onClaim} = useDrawerSlot();
+  const {cutLimit, onKeep} = useDrawerSlot();
   const fieldRef = useRef<HTMLTextAreaElement>(null);
-  // the text's height when writing started, so a claim waits for the note to actually grow
+  // the text's height when writing started, so keeping waits for the note to actually grow
   const startHeight = useRef(0);
   const addRef = useRef<HTMLButtonElement>(null);
   // set by removeNote(): focus "Add a note" once it replaces the field
@@ -89,7 +89,7 @@ const NoteField = ({date, isInPopover = false, onWritingChange}: TNoteFieldProps
         value={draft}
         onChange={e => {
           change(e.target.value);
-          if (!isInPopover && e.target.scrollHeight > startHeight.current) onClaim();
+          if (!isInPopover && e.target.scrollHeight > startHeight.current) onKeep();
         }}
         onFocus={e => {
           startHeight.current = e.target.scrollHeight;

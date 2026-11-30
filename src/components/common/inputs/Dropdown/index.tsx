@@ -132,7 +132,7 @@ const Dropdown = ({
     <div ref={wrapperRef} className={cx('w-full relative', wrapperClassName)}>
       <Button
         className={cx(
-          'py-2 w-full h-full text-left rounded-none border-line-strong z-30 outline-none focus:border-action',
+          'py-2 w-full h-full text-left rounded-none border-line-strong z-30 focus:border-action',
           {
             'border-action text-action': isOpen,
           },
@@ -193,7 +193,7 @@ const Dropdown = ({
                     {
                       'bg-surface-overlay': currentValue === option,
                     },
-                    'transition-colors flex items-center justify-between gap-1 cursor-pointer text-text select-none relative py-2 px-3 hover:bg-surface-overlay focus:bg-surface-overlay outline-none',
+                    'transition-colors flex items-center justify-between gap-1 cursor-pointer text-text select-none relative py-2 px-3 hover:bg-surface-overlay focus:bg-surface-overlay focus-visible:-outline-offset-2',
                   )}
                   onClick={() => handleChange(option)}>
                   {customOption ? customOption(option) : <span className="font-normal block truncate">{option}</span>}

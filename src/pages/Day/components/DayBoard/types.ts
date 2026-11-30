@@ -21,4 +21,6 @@ export type TDetailItem = {
   // Weather's folded drawer reading, drawn as the sky glyph beside the figures; `summary.long` is its spoken form
   glyph?: {sky: TWeatherSkyKind; figures: string};
   isShown: boolean;
+  // nothing worth its room (AI insight a Retry cannot fix now): the drawer folds it to its band until opened by hand
+  isQuiet?: boolean;
 };

@@ -1,6 +1,8 @@
-import {FormEvent, useEffect, useRef, useState} from 'react';
+import {FormEvent, useRef, useState} from 'react';
 import {useSelector} from 'react-redux';
 
+import {useTransientFlag} from '@/hooks/useTransientFlag';
+import {useTransientValue} from '@/hooks/useTransientValue';
 import {addEvent} from '@/redux/events/eventsSlice';
 import {selectActiveCalendars, selectCalendarsList} from '@/redux/myCalendars/selectors';
 import {useAppDispatch} from '@/redux/store';
@@ -14,6 +16,9 @@ let lastUsedCalendar: CalendarsNames | null = null;
 // How long an empty submission keeps the field in its invalid state
 const EMPTY_NUDGE_MS = 1600;
 
+// How long the screen-reader confirmation of an add stays in the status line before it clears
+const ADDED_STATUS_MS = 4000;
+
 // Quick add's state: a title plus a calendar choice, added on the Viewed day through `addEvent` (the full form's own
 // action, so persistence and the calendar event-count map stay in sync). Default calendar: the single Active
 // calendar, else the last one used with Quick add, else the first calendar. An explicit pick holds only while the
@@ -24,17 +29,12 @@ export const useBoardQuickAdd = (date: TDateKey) => {
   const calendarsList = useSelector(selectCalendarsList);
   const inputRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState('');
-  const [isEmptyNudge, setIsEmptyNudge] = useState(false);
+  // An empty submission keeps the field in its invalid state for a moment
+  const [isEmptyNudge, nudgeEmpty, clearEmptyNudge] = useTransientFlag(EMPTY_NUDGE_MS);
+  // The last add, for the polite status line; `id` re-mounts the message so two identical adds both announce
+  const [added, setAdded] = useTransientValue<{id: number; message: string}>(ADDED_STATUS_MS);
   const filterKey = activeCalendars.join('|');
   const [picked, setPicked] = useState<{calendar: CalendarsNames; filterKey: string} | null>(null);
-
-  useEffect(() => {
-    if (!isEmptyNudge) return;
-
-    const timer = setTimeout(() => setIsEmptyNudge(false), EMPTY_NUDGE_MS);
-
-    return () => clearTimeout(timer);
-  }, [isEmptyNudge]);
 
   const defaultCalendar =
     activeCalendars.length === 1 ? activeCalendars[0] : (lastUsedCalendar ?? calendarsList[0].name);
@@ -45,13 +45,15 @@ export const useBoardQuickAdd = (date: TDateKey) => {
     inputRef.current?.focus();
 
     if (!title.trim()) {
-      setIsEmptyNudge(true);
+      setAdded(null);
+      nudgeEmpty();
 
       return;
     }
 
     dispatch(addEvent(createEventObj({title, date, eventCalendar: calendar})));
     lastUsedCalendar = calendar;
+    setAdded(prev => ({id: (prev?.id ?? 0) + 1, message: `Added “${title.trim()}” to ${calendar}`}));
     setTitle('');
   };
 
@@ -61,10 +63,11 @@ export const useBoardQuickAdd = (date: TDateKey) => {
     calendar,
     title,
     isEmptyNudge,
+    added,
     handleSubmit,
     changeTitle: (value: string) => {
       setTitle(value);
-      setIsEmptyNudge(false);
+      clearEmptyNudge();
     },
     pickCalendar: (name: CalendarsNames) => setPicked({calendar: name, filterKey}),
   };

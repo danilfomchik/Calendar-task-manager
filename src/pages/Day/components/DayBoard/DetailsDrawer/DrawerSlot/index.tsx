@@ -1,6 +1,7 @@
 import {useEffect, useId, useLayoutEffect, useMemo, useRef, useState} from 'react';
 
-import {DrawerSlotContext, TDrawerSlot} from '../../DrawerSlotContext';
+import {DrawerSlotContext, TDrawerSlot} from '@/pages/Day/components/DayBoard/DrawerSlotContext';
+
 import {TDrawerSlotProps} from './types';
 
 // One block's place in the Details drawer. It gives the block its folding state through context and measures it for
@@ -14,7 +15,7 @@ const DrawerSlot = ({
   cutLimit,
   reading,
   onToggle,
-  onClaim,
+  onKeep,
   onMeasure,
   children,
 }: TDrawerSlotProps) => {
@@ -84,14 +85,14 @@ const DrawerSlot = ({
       isFolded: isShownFolded,
       isAnimated,
       onToggle: () => onToggle(blockKey),
-      onClaim: () => onClaim(blockKey),
+      onKeep: () => onKeep(blockKey),
       reading,
       bodyId,
       cutLimit,
       foldRef: setFoldElement,
       contentRef: setContentElement,
     }),
-    [isFoldable, isShownFolded, isAnimated, onToggle, onClaim, blockKey, reading, bodyId, cutLimit],
+    [isFoldable, isShownFolded, isAnimated, onToggle, onKeep, blockKey, reading, bodyId, cutLimit],
   );
 
   // Focusing or pressing a block does not rearrange the drawer: the plan changing under a press would move the block

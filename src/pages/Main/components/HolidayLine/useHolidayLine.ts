@@ -28,7 +28,7 @@ export const useHolidayLine = (date: string): THolidayLineState => {
   const settled = useSettledDate(date);
   const isSettled = settled === date;
 
-  const {isEnabled, insights, isFetching, isError, refetch} = useAIInsights(settled, {skip: !isSettled});
+  const {isEnabled, insights, isFetching, failure, refetch} = useAIInsights(settled, {skip: !isSettled});
 
   // The date whose Retry is in flight; keyed by date so a retry that outlives a date change never marks another day
   const [retryingDate, setRetryingDate] = useState<string | null>(null);
@@ -77,7 +77,7 @@ export const useHolidayLine = (date: string): THolidayLineState => {
   if (!isSettled) return without('loading');
   // keep the error row (spinner on) while retrying instead of swapping to the skeleton and back; a request that ran
   // too long shows the same row
-  if (isRetrying || isError || isTimedOut) return without('error');
+  if (isRetrying || failure || isTimedOut) return without('error');
   if (isFetching) return without('loading');
 
   const name = insights?.holiday?.name;

@@ -9,6 +9,7 @@ import {TDateKey, formatDay, formatEventsCount, getTodayKey} from '@/services/da
 
 import {SUMMARY_TEXT} from './MobileDetails/constants';
 import {NOTHING_COMING_UP_TEXT} from './constants';
+import {describeAIFailure} from './describeAIFailure';
 import {TDetailItem, TDetailStatus} from './types';
 import {useComingUp} from './useComingUp';
 
@@ -17,7 +18,7 @@ import {useComingUp} from './useComingUp';
 export const useDetailItems = (date: TDateKey): TDetailItem[] => {
   const {source, data, isFetching: isWeatherFetching} = useDayConditions(date);
   const upcoming = useComingUp(date);
-  const {isEnabled, insights, isError, isFetching: isAIFetching, isUninitialized: isAIIdle} = useAIInsights(date);
+  const {isEnabled, insights, failure, isFetching: isAIFetching, isUninitialized: isAIIdle} = useAIInsights(date);
   const note = useSelector(selectDayNote(date));
 
   // no spaces around the slash: "−12°/−5°" must fit a ~70px column at 320px
@@ -36,18 +37,12 @@ export const useDetailItems = (date: TDateKey): TDetailItem[] => {
         .join(', ')
     : null;
   const nextDay = upcoming[0];
-  const holiday = !isError ? insights?.holiday?.name : undefined;
+  const holiday = !failure ? insights?.holiday?.name : undefined;
   const isAILoading = isEnabled && (isAIFetching || isAIIdle);
-  const isAIFailed = !isAILoading && (isError || !insights);
+  const aiFailure = !isAILoading && failure ? describeAIFailure(failure) : null;
 
   const weatherStatus: TDetailStatus = data ? 'filled' : isWeatherFetching ? 'loading' : 'unavailable';
-  const aboutStatus: TDetailStatus = isAILoading
-    ? 'loading'
-    : isAIFailed
-      ? 'unavailable'
-      : holiday
-        ? 'filled'
-        : 'empty';
+  const aboutStatus: TDetailStatus = isAILoading ? 'loading' : aiFailure ? 'unavailable' : holiday ? 'filled' : 'empty';
   const aboutShort: Record<TDetailStatus, string> = {
     loading: '',
     unavailable: SUMMARY_TEXT.none,
@@ -57,7 +52,8 @@ export const useDetailItems = (date: TDateKey): TDetailItem[] => {
   };
   const aboutLong: Record<TDetailStatus, string> = {
     loading: 'Loading',
-    unavailable: 'AI insight unavailable',
+    // why: "Couldn’t load", "Unavailable" (a Retry failed too), "Limit reached", "Not set up"
+    unavailable: aiFailure?.reading ?? '',
     filled: holiday ?? '',
     empty: SUMMARY_TEXT.plainDay,
   };
@@ -91,6 +87,7 @@ export const useDetailItems = (date: TDateKey): TDetailItem[] => {
       status: aboutStatus,
       summary: {short: aboutShort[aboutStatus], long: aboutLong[aboutStatus]},
       isShown: isEnabled,
+      isQuiet: Boolean(aiFailure?.isQuiet),
     },
     {
       key: 'note',

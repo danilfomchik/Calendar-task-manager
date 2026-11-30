@@ -5,8 +5,13 @@ import {readPreference, writePreference} from '@/services/storage';
 import {StorageKeys} from '@/types/types';
 
 import {DETAIL_ORDER} from './constants';
-import {EMPTY_PLAN, TBlockSize, planFolds} from './drawerFolds';
+import {EMPTY_PLAN, TBlockSize, TFoldPlanInput, planFolds} from './drawerFolds';
 import {TDetailKey} from './types';
+
+type TDrawerFoldingOptions = Pick<TFoldPlanInput, 'canFold' | 'quietKeys'> & {
+  // folding runs only where the drawer exists (lg and up)
+  isEnabled: boolean;
+};
 
 const readFolded = (): TDetailKey[] => {
   const stored = readPreference(StorageKeys.dayDrawerFolded, []);
@@ -14,25 +19,34 @@ const readFolded = (): TDetailKey[] => {
   return Array.isArray(stored) ? DETAIL_ORDER.filter(key => stored.includes(key)) : [];
 };
 
+type TKeptByDay = {date: TDateKey; keys: TDetailKey[]};
+
+// the kept blocks for `date`: a record from another day keeps none
+const keptOn = (keptByDay: TKeptByDay, date: TDateKey) => (keptByDay.date === date ? keptByDay.keys : []);
+
 const isSameSize = (a?: TBlockSize | null, b?: TBlockSize | null) =>
   a === b || (!!a && !!b && a.chrome === b.chrome && a.body === b.body);
 
 // The Details drawer's smart folding (lg and up). Blocks report their sizes and the drawer its room; the plan says
 // which blocks fold and which one is cut short. Hand folds are remembered across days and visits; automatic folds never
-// are. The active block, never folded for the user, is the one last unfolded by hand or the Day note once its text
-// outgrows the room (`claim`); focusing or pressing a block does not change it, so nothing moves under a click. A new
-// day starts with none.
-export const useDrawerFolding = (date: TDateKey, isEnabled: boolean, canFold: Record<TDetailKey, boolean>) => {
+// are. The kept blocks, never folded for the user, are the ones they unfolded by hand on this day and the ones they used
+// (`keep`: Weather's Change, AI insight's Retry, a Day note whose text outgrows the room), so opening or using a second
+// block never folds the first. Focusing or pressing a block does not keep it on its own, so nothing moves under a
+// click. A new day starts with none.
+export const useDrawerFolding = (date: TDateKey, {isEnabled, canFold, quietKeys}: TDrawerFoldingOptions) => {
   const [manualFolded, setManualFolded] = useState(readFolded);
-  const [claimed, setClaimed] = useState<{date: TDateKey; key: TDetailKey} | null>(null);
-  const active = claimed?.date === date ? claimed.key : null;
+  const [keptByDay, setKeptByDay] = useState<TKeptByDay>({date, keys: []});
+  const kept = useMemo(() => keptOn(keptByDay, date), [keptByDay, date]);
   const [sizes, setSizes] = useState<Partial<Record<TDetailKey, TBlockSize>>>({});
   const [available, setAvailable] = useState<number | null>(null);
   const [isAnimated, setIsAnimated] = useState(false);
 
   const plan = useMemo(
-    () => (isEnabled && available !== null ? planFolds({sizes, canFold, available, manualFolded, active}) : EMPTY_PLAN),
-    [isEnabled, available, sizes, canFold, manualFolded, active],
+    () =>
+      isEnabled && available !== null
+        ? planFolds({sizes, canFold, available, manualFolded, quietKeys, kept})
+        : EMPTY_PLAN,
+    [isEnabled, available, sizes, canFold, manualFolded, quietKeys, kept],
   );
 
   // let the first plan settle unanimated, then animate every later fold
@@ -57,20 +71,43 @@ export const useDrawerFolding = (date: TDateKey, isEnabled: boolean, canFold: Re
     });
   }, []);
 
-  const claim = useCallback(
-    (key: TDetailKey) => setClaimed(prev => (prev?.date === date && prev.key === key ? prev : {date, key})),
+  // keeps a block for this day, as the most recent (moved to the end)
+  const keep = useCallback(
+    (key: TDetailKey) =>
+      setKeptByDay(prev => {
+        const keys = keptOn(prev, date);
+        if (prev.date === date && keys[keys.length - 1] === key) return prev;
+
+        return {date, keys: [...keys.filter(kept => kept !== key), key]};
+      }),
     [date],
   );
 
-  const toggle = (key: TDetailKey) => {
-    const isFolded = plan.folded.includes(key);
-    const next = isFolded ? manualFolded.filter(folded => folded !== key) : [...manualFolded, key];
+  // lets a kept block go: it may fold for the user again
+  const release = useCallback(
+    (key: TDetailKey) => setKeptByDay(prev => ({date, keys: keptOn(prev, date).filter(kept => kept !== key)})),
+    [date],
+  );
 
+  const setFolded = (next: TDetailKey[]) => {
     setManualFolded(next);
     writePreference(StorageKeys.dayDrawerFolded, next);
-    // unfolding claims the room: the others fold around it
-    if (isFolded) setClaimed({date, key});
   };
 
-  return {plan, isAnimated, reportSize, setAvailable, claim, toggle};
+  // Unfolding keeps the block open while the others make room; folding it by hand lets it go. A quiet block folded
+  // again just falls back to its quiet fold: that is not a hand fold, so it is not remembered for other days and does
+  // not stop the other blocks folding
+  const toggle = (key: TDetailKey) => {
+    if (plan.folded.includes(key)) {
+      if (manualFolded.includes(key)) setFolded(manualFolded.filter(folded => folded !== key));
+      keep(key);
+
+      return;
+    }
+
+    if (!quietKeys.includes(key)) setFolded([...manualFolded, key]);
+    release(key);
+  };
+
+  return {plan, isAnimated, reportSize, setAvailable, keep, toggle};
 };

@@ -29,8 +29,11 @@ export type TFoldPlanInput = {
   available: number;
   // folded by hand
   manualFolded: TDetailKey[];
-  // the block last touched, never folded for the user while anything else can give way
-  active: TDetailKey | null;
+  // blocks with nothing worth their room (AI insight a Retry cannot fix now): folded from the start, like a hand fold
+  // that is not remembered, until the user opens or uses one (which keeps it)
+  quietKeys: TDetailKey[];
+  // the blocks the user opened by hand or used on this day, the most recent last: never folded for them
+  kept: TDetailKey[];
 };
 
 export type TFoldPlan = {
@@ -41,34 +44,38 @@ export type TFoldPlan = {
 
 export const EMPTY_PLAN: TFoldPlan = {folded: [], cut: null};
 
-// What to fold so the drawer fits without scrolling. Hand-folded blocks stay folded, and once the user has folded any
+// What to fold so the drawer fits without scrolling. Hand-folded and quiet blocks stay folded, and once the user has folded any
 // block by hand nothing else folds for them: they chose what to hide, so the overflow goes straight to a cut. Otherwise
-// blocks fold in FOLD_PRIORITY order, skipping the active one, until everything fits, but the last open block with
-// content never folds (a drawer of bare headers says nothing). Blocks that no longer need folding reopen. If it still
-// does not fit, the open block that matters most (the active one, else the tallest that can show all) is cut short.
-// When even the shortest cut is not enough, the remaining blocks other than the cut one fold too, the active one
-// included (again, only when nothing is folded by hand; then the drawer scrolls instead). Works from natural heights,
-// so the answer does not change because of its own effect.
-export const planFolds = ({sizes, canFold, available, manualFolded, active}: TFoldPlanInput): TFoldPlan => {
+// blocks fold in FOLD_PRIORITY order, skipping the kept ones (opened or used by the user), until everything fits, but the
+// last open block with content never folds (a drawer of bare headers says nothing). Blocks that no longer need folding
+// reopen. If it still does not fit, one open block is cut short with Show all: the most recently kept one whose cut
+// makes it fit, else the tallest whose cut does. When no cut is enough, the other blocks that are not kept fold too,
+// and as a last resort the kept ones opened longest ago (never the latest, never the cut). Only with hand folds, or
+// when the latest kept block and the cut alone outgrow the room, does the drawer scroll. Works from natural heights, so the answer does not
+// change because of its own effect.
+export const planFolds = ({sizes, canFold, available, manualFolded, quietKeys, kept}: TFoldPlanInput): TFoldPlan => {
   const present = DETAIL_ORDER.filter(key => sizes[key]);
 
   if (present.length === 0) return EMPTY_PLAN;
 
   const size = (key: TDetailKey) => sizes[key] as TBlockSize;
   const folded = new Set(present.filter(key => canFold[key] && manualFolded.includes(key)));
+  // read before quiet blocks join: they are not the user's choice, so the rest of the drawer still folds for them
+  const isHandFolded = folded.size > 0;
+  present.filter(key => canFold[key] && quietKeys.includes(key) && !kept.includes(key)).forEach(key => folded.add(key));
   const isOpenWithContent = (key: TDetailKey) => canFold[key] && !folded.has(key);
 
   let total =
     present.reduce((sum, key) => sum + size(key).chrome + (folded.has(key) ? 0 : size(key).body), 0) +
     DRAWER_GAP * (present.length - 1);
 
-  // Folds blocks in priority order, except `kept`, until the drawer fits; returns those it folded
-  const foldUntilFits = (kept: TDetailKey | null) => {
+  // Folds blocks in priority order, except the kept ones and `spared`, until the drawer fits; returns those it folded
+  const foldUntilFits = (spared: TDetailKey | null) => {
     const newlyFolded: TDetailKey[] = [];
 
     for (const key of FOLD_PRIORITY) {
       if (total <= available) break;
-      if (!present.includes(key) || !isOpenWithContent(key) || key === kept) continue;
+      if (!present.includes(key) || !isOpenWithContent(key) || kept.includes(key) || key === spared) continue;
       if (present.filter(isOpenWithContent).length === 1) break;
 
       folded.add(key);
@@ -79,8 +86,7 @@ export const planFolds = ({sizes, canFold, available, manualFolded, active}: TFo
     return newlyFolded;
   };
 
-  const isHandFolded = folded.size > 0;
-  const autoFolded = isHandFolded ? [] : foldUntilFits(active);
+  const autoFolded = isHandFolded ? [] : foldUntilFits(null);
 
   // a big block folding late can free room for small ones folded before it: reopen those that fit, the most
   // important first
@@ -93,24 +99,43 @@ export const planFolds = ({sizes, canFold, available, manualFolded, active}: TFo
 
   if (total <= available) return {folded: DETAIL_ORDER.filter(key => folded.has(key)), cut: null};
 
-  const pickCutTarget = () => {
-    const open = present.filter(key => isOpenWithContent(key) && SHOW_ALL_BLOCKS.includes(key));
-
-    if (active && open.includes(active)) return active;
-
-    return open.reduce<TDetailKey | null>(
-      (tallest, key) => (!tallest || size(key).body > size(tallest).body ? key : tallest),
-      null,
-    );
-  };
   // the body height that makes the drawer fit, with the Show all row under it
   const fittingCut = (key: TDetailKey) => size(key).body - (total - available) - SHOW_ALL_ROW;
 
-  let target = pickCutTarget();
+  // The most recently kept block whose cut makes the drawer fit, else the tallest whose cut does (a short block cut
+  // to its minimum may free too little, e.g. an AI answer that arrived after its block was opened beside a long
+  // Coming up), else the tallest
+  const pickCutTarget = () => {
+    const open = present.filter(key => isOpenWithContent(key) && SHOW_ALL_BLOCKS.includes(key));
+    const byHeight = [...open].sort((a, b) => size(b).body - size(a).body);
+    const fits = (key: TDetailKey) => fittingCut(key) >= MIN_CUT;
+
+    return (
+      [...kept].reverse().find(key => open.includes(key) && fits(key)) ?? byHeight.find(fits) ?? byHeight[0] ?? null
+    );
+  };
+
+  let target: TDetailKey | null = pickCutTarget();
 
   if (!isHandFolded && (!target || fittingCut(target) < MIN_CUT)) {
     foldUntilFits(target);
-    target = total > available ? (target ?? pickCutTarget()) : null;
+    target = total > available ? pickCutTarget() : null;
+  }
+
+  // Last resort, when the user opened (kept) more than the room can hold even with a cut: the blocks they opened
+  // longest ago fold, never the latest one or the cut, so the drawer still does not scroll
+  if (!isHandFolded && target && fittingCut(target) < MIN_CUT) {
+    const latest = [...kept].reverse().find(isOpenWithContent);
+
+    for (const key of kept) {
+      if (fittingCut(target) >= MIN_CUT) break;
+      if (key === latest || key === target || !isOpenWithContent(key)) continue;
+
+      folded.add(key);
+      total -= size(key).body;
+    }
+
+    if (total <= available) target = null;
   }
 
   const cut = target ? {key: target, limit: Math.max(MIN_CUT, fittingCut(target))} : null;

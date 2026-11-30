@@ -1,13 +1,13 @@
-import moment from 'moment';
 import {useSelector} from 'react-redux';
 
+import NothingPlannedAfter from '@/components/common/NothingPlannedAfter';
+import {useNextEvent} from '@/hooks/useNextEvent';
 import {selectHasAnyEvents} from '@/redux/events/selectors';
 
 import AfterThat from './AfterThat';
 import FirstRun from './FirstRun';
 import NextEventLink from './NextEventLink';
 import {TAgendaEmptyProps} from './types';
-import {useNextEvent} from './useNextEvent';
 
 // The Agenda panel / Bottom sheet body for a day with no events. The header above already reads "Free day", so the
 // body never repeats it: on first run (no events anywhere) it is the one first-run state (FirstRun); otherwise it
@@ -19,9 +19,7 @@ const AgendaEmpty = ({date, placement}: TAgendaEmptyProps) => {
 
   if (!hasAnyEvents) return <FirstRun date={date} placement={placement} />;
 
-  if (!nextEvent) {
-    return <p className="text-para-s text-text-muted">Nothing planned after {moment(date).format('D MMMM')}.</p>;
-  }
+  if (!nextEvent) return <NothingPlannedAfter date={date} className="text-text-muted" />;
 
   return (
     <div className="flex flex-col gap-6">

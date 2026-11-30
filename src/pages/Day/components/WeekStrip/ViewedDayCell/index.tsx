@@ -7,8 +7,9 @@ import {getDayCellLabel} from '@/services/dateUtils';
 import {TViewedDayCellProps} from './types';
 
 // The Viewed day, the board's lit cell, expanded in place: display numeral, weekday, "Month YYYY" and a Today label.
-// Selection is the cell's green frame, a raised fill and the numeral in the action colour (no entrance replay: the
-// cell's wider width and frame already say which day opened, and the strip glides to it); today is the blue Today label beside it, in plain text too. The cell is a size container:
+// Selection is the cell's green frame, a raised fill and the numeral in the info colour, since it informs rather than
+// acts (no entrance replay: the cell's wider width and frame already say which day opened, and the strip glides to it);
+// today is the blue Today label beside it, in plain text too. The cell is a size container:
 // below 15rem of content width (a tablet-width strip, or 1024px with the sidebar open) the text column takes the
 // mobile pattern, short weekday and "Nov 2026" or "Today", instead of truncating "Thursday" beside the numeral.
 const ViewedDayCell = ({date, isToday}: TViewedDayCellProps) => {
@@ -26,7 +27,7 @@ const ViewedDayCell = ({date, isToday}: TViewedDayCellProps) => {
         {/* mobile: the strip is 112px high, so the weekday is set solid and the line under the numeral is only
             "Today" when it is today; the month is in Back to month and the sr-only label */}
         <span className="text-caption leading-none whitespace-nowrap md:hidden">{day.format('dddd')}</span>
-        <time dateTime={date} className="font-headline text-numeral-s text-action md:text-numeral-l">
+        <time dateTime={date} className="font-headline text-numeral-s text-info md:text-numeral-l">
           {day.format('D')}
         </time>
 

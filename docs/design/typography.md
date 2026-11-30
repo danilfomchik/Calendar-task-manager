@@ -8,10 +8,12 @@ update them when the stylesheet's versions change, or the preload is wasted. Bod
 - **Inter Tight** (400/500/600/700, `font-display`, the default): every text size, the Month grid and mini-calendar
   numerals included.
 - **Big Shoulders Display** (500/800, `font-headline`): the Headline voice, a condensed signage grotesk with the figures
-  of a tear-off wall calendar. Only at display sizes, 32px and up, and only for the month title, the hero day numerals,
-  the events total, the event-group counts and the Free day poster's date leaf on the Day page (weekday 800 over the date 500, both muted,
-  numeral-xl that shrinks with the column). Nothing at text sizes uses it. The one step below 32px is the month title on narrow phones,
-  which scales down to 26px so it fits beside the month controls (see `text-title`).
+  of a tear-off wall calendar. Only at display sizes, 32px and up, and only for the month title, the hero day numerals
+  and the events total. Nothing at text sizes uses it, with two exceptions: the month title on narrow phones, which
+  scales down to 26px so it fits beside the month controls (see `text-title`), and the Day board's **cap figures** at
+  `text-h3` (24px): each event row's place in the day, the Next event row's day numeral, and the compact dates of Coming
+  up and After that. They are the departures-board look's numerals (see `day-redesign.md`), set in the board's
+  62px rows where a 32px figure would not fit.
 
 Each style is a Tailwind font-size token in `src/index.css` (`--text-<style>` plus `--line-height`, `--font-weight`
 and `--letter-spacing`), so one class (`text-h4`, `text-caption`) sets all four. A `leading-*`, `tracking-*` or
@@ -32,10 +34,10 @@ Text inputs are `text-para-m md:text-para-s` at the smallest: iOS Safari zooms t
 | `text-h2`      | 28   | 34          | 700    | -0.28px        | featured title (AI insight hero), temperature                                         |
 | `text-h3`      | 24   | 30          | 600    | -0.12px        | section header                                                                        |
 | `text-h4`      | 20   | 26          | 600    | 0              | secondary header (weekday in Day heading, app name, event-group name on the Day page) |
-| `text-h5`      | 18   | 24          | 600    | 0              | event title in the Agenda panel, form title                                           |
+| `text-h5`      | 18   | 24          | 600    | 0              | event title in the Agenda panel and the Day board rows, form title                    |
 | `text-h6`      | 16   | 22          | 600    | +0.08px        | date numbers (week strip, month grid), small heads                                    |
 | `text-para-l`  | 18   | 28          | 400    | +0.09px        | summary / pull quote                                                                  |
-| `text-para-m`  | 16   | 24          | 400    | +0.16px        | default body, inputs; Day event titles at `font-medium`                               |
+| `text-para-m`  | 16   | 24          | 400    | +0.16px        | default body, inputs                                                                  |
 | `text-para-s`  | 14   | 20          | 400    | +0.21px        | times, button labels, secondary lines                                                 |
 | `text-caption` | 12   | 16          | 500    | +0.36px        | weekday labels, event meta, block eyebrows, badges                                    |
 
@@ -67,10 +69,9 @@ keep the line boxes of the Inter Tight numerals they replaced (and the figure ke
 sheet's peek budget and the Week strip's height are unchanged. Big Shoulders has no tabular figures; its digits are
 near-equal width apart from 1 and 7, so the weekday beside a numeral barely moves between days.
 
-On the Day page the events list inverts nothing: the group header (calendar square, `text-h4` name, the group's count as a
-500-weight muted figure at the end, over the calendar-colour rule) leads, and the rows under it are body size
-(`text-para-m font-medium` title in sentence case as typed, wrapping to two lines; `text-para-s` muted description), so the list scans calendar by calendar. The
-calendar colour stays on the marks (square and rule), never on the type.
+On the Day page the events board is one framed list: each row's sunken cap holds its cap figure (Headline, `text-h3`)
+over the calendar's bar, then the title at `text-h5` in sentence case as typed, cut to one line, over a faint
+`text-caption` "Calendar · description" line. The calendar colour stays on the marks (the bar), never on the type.
 
 Tracking is 0 on every Headline class except `text-figure`, which is +0.005em.
 
