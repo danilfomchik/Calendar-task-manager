@@ -42,9 +42,11 @@ const ChangeMonthControl = () => {
         aria-disabled={isAtToday || undefined}
         className={cx(
           SEGMENT_CLASS,
-          'flex px-2 text-para-s md:px-3 aria-disabled:cursor-default aria-disabled:text-text-faint aria-disabled:hover:bg-transparent aria-disabled:hover:text-text-faint',
+          // at today it reads as the current state, as the Day masthead's Today does: faint text after today's blue mark
+          'flex gap-2 px-2 text-para-s md:px-3 aria-disabled:cursor-default aria-disabled:text-text-faint aria-disabled:hover:bg-transparent aria-disabled:hover:text-text-faint',
         )}
         onClick={isAtToday ? undefined : goToToday}>
+        {isAtToday && <span aria-hidden className="size-1.5 shrink-0 bg-info" />}
         Today
       </button>
       <button

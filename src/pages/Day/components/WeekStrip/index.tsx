@@ -1,7 +1,8 @@
 import moment from 'moment';
+import {useState} from 'react';
 
 import SwipeSlide from '@/components/common/SwipeSlide';
-import {getWeekDates, getWeekNumber} from '@/pages/Day/helpers';
+import {getWeekDates, getWeekMonths, getWeekNumber} from '@/pages/Day/helpers';
 import {getTodayKey, shiftDay} from '@/services/dateUtils';
 import {cx} from '@/services/utils';
 
@@ -16,6 +17,17 @@ const WeekStrip = ({date, weekOffset = 0, onStep, onSwipe}: TWeekStripProps) => 
   const today = getTodayKey();
   const shownDate = shiftDay(date, weekOffset * 7);
   const weekDates = getWeekDates(shownDate);
+  const shownMonths = getWeekMonths(weekDates, 'long');
+  const weekLabel = `Week ${getWeekNumber(shownDate)}, ${shownMonths.months} ${shownMonths.year}`;
+
+  // Browsing (chevrons, swipe, Back to {day}) changes the shown week without moving focus, so the week it lands on is
+  // spoken once, politely. A new Viewed day says nothing here: the page's heading and title already name it.
+  const [announcement, setAnnouncement] = useState('');
+  const [spoken, setSpoken] = useState({date, weekOffset});
+  if (spoken.date !== date || spoken.weekOffset !== weekOffset) {
+    setSpoken({date, weekOffset});
+    setAnnouncement(spoken.date === date ? weekLabel : '');
+  }
 
   const days = (
     <ol className="flex min-w-0 flex-1">
@@ -50,7 +62,10 @@ const WeekStrip = ({date, weekOffset = 0, onStep, onSwipe}: TWeekStripProps) => 
   );
 
   return (
-    <nav aria-label={`Week ${getWeekNumber(shownDate)}`} className="flex min-h-28 border-b border-line-strong">
+    <nav aria-label={weekLabel} className="flex min-h-28 border-b border-line-strong">
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
       <StepLink side="prev" onClick={() => onStep(-1)} />
 
       {onSwipe ? (

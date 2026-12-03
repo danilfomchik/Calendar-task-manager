@@ -44,11 +44,14 @@ const failuresSoFar = ({getState, queryCacheKey}: BaseQueryApi) => {
   return isAIQueryError(error) ? error.attempt : 0;
 };
 
+// The text of the chat completion's first choice, if the response has one
+const answerContent = (response: TAIResponse | undefined) => response?.choices?.[0]?.message?.content;
+
 // The answer parsed once, here: a 200 whose content is not the expected JSON is an error too (PARSING_ERROR), so it
 // counts toward the streak like a dropped connection and a second one reads "Still failing"
 const baseQuery: BaseQueryFn<string | FetchArgs, TAIInsights, TAIQueryError> = async (args, api, extraOptions) => {
   const result = await fetchGroq(args, api, extraOptions);
-  const content = (result.data as TAIResponse | undefined)?.choices?.[0]?.message?.content;
+  const content = answerContent(result.data as TAIResponse | undefined);
   const insights = result.error ? null : parseAIContent(content);
 
   if (insights) return {data: insights, meta: result.meta};

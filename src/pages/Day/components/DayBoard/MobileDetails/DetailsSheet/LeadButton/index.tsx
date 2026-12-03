@@ -8,6 +8,7 @@ import {TLeadButtonProps} from './types';
 const LeadButton = ({item, controlsId, onOpen}: TLeadButtonProps) => (
   <button
     type="button"
+    data-opener={item.key}
     aria-label={`${DETAIL_META[item.key].label}: ${item.summary.long}`}
     aria-controls={controlsId}
     onClick={e => onOpen(e.currentTarget)}

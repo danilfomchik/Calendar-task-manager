@@ -6,7 +6,6 @@ import {TGeolocationFailure} from '@/redux/location/types';
 import {useAppDispatch} from '@/redux/store';
 import {getConditionsSourceForToday} from '@/services/conditions/conditionsRange';
 
-import {useKeepingAction} from '../DrawerSlotContext';
 import LocationSearch from './LocationSearch';
 import SetLocationPrompt from './SetLocationPrompt';
 import WeatherCard from './WeatherCard';
@@ -30,8 +29,7 @@ const Weather = ({date}: TWeatherProps) => {
     source !== null && !location && (geolocationStatus === 'pending' || geolocationStatus === 'idle');
   const hasWaitedTooLong = useDeviceLocationWait(isWaitingForDevice);
 
-  // the search is taller than the card: opening it keeps Weather open in the drawer, the other blocks make room
-  const openSearch = useKeepingAction(() => setIsSearching(true));
+  const openSearch = () => setIsSearching(true);
   const closeSearch = () => {
     setIsSearching(false);
     setHasSearched(true);

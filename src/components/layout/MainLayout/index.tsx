@@ -29,7 +29,8 @@ const MainLayout = () => {
   const isSidebarOpen = useSelector(selectIsSidebarOpen);
   // the skip link's target, the Month grid, exists only on Home
   const isHome = useMatch(RouterPaths.home) !== null;
-  const isDay = useMatch(RouterPaths.day) !== null;
+  const dayMatch = useMatch(RouterPaths.day);
+  const isDay = dayMatch !== null;
 
   const {ref, isOpen, handleClose: handleModalClose} = useOpeningItem(EVENT_FORM_ID);
 
@@ -61,7 +62,7 @@ const MainLayout = () => {
         className={cx('ml-0 h-full flex-1 overflow-y-auto', {
           'md:ml-60': isSidebarOpen,
         })}>
-        <Suspense fallback={isDay ? <DayPageSkeleton /> : <Loading />}>
+        <Suspense fallback={isDay ? <DayPageSkeleton date={dayMatch?.params.date} /> : <Loading />}>
           <Outlet />
         </Suspense>
       </main>

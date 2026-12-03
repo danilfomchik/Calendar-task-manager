@@ -1,4 +1,7 @@
+import {useSelector} from 'react-redux';
+
 import SkeletonLine from '@/components/ui/SkeletonLine';
+import {selectAllEventsByDate} from '@/redux/events/selectors';
 import {
   DAY_BOARD_CONTAINER_CLASS,
   DAY_BOARD_MAIN_CLASS,
@@ -11,22 +14,31 @@ import {BOARD_CAP_CLASS, BOARD_FRAME_CLASS, BOARD_ITEM_CLASS} from '@/services/d
 import {readDrawerOpen} from '@/services/dayDrawerPreference';
 import {cx} from '@/services/utils';
 
-// The Day page in outline while its chunk loads (first visit to a day route), as the live page lays it out: the Masthead's
-// controls row and Week strip band at their real heights, then the Day board (same container and grid) with Quick add over the events board (count heading, one framed list of
-// 62px rows, each a sunken cap and a title, in the same 48rem column), the drawer's compact Hide details bar, and the drawer's three
-// blocks (or, when the drawer was left shut, its Show details rail alone from lg), in order (Weather, AI insight, Note; Coming up sits under the events), each a header row over a hairline. Below lg the blocks follow
-// the events, and on phones Quick add is the page's foot, below the scroller. Every box sits where the real page puts it, so the page
-// fills in place instead of shifting. Lives outside the lazy Day chunk, so it can show before that chunk arrives.
+import {TDayPageSkeletonProps} from './types';
+
+// The Day page in outline while its chunk loads (first visit to a day route), as the live page lays it out: the
+// Masthead's controls row and Week strip band at their real heights, then the Day board (same container and grid) with
+// Quick add over the events board (count heading, one framed list of 62px rows, each a sunken cap and a title, in the
+// same 48rem column), the drawer's compact Hide details bar, and the drawer's four blocks in order (Weather, Coming up,
+// About this day, Note), each a header row over a hairline (or, when the drawer was left shut, its Show details rail
+// alone from lg). From md to lg the blocks follow the events in two columns. On phones the blocks are the Details sheet
+// instead: its collapsed strip and Quick add are the page's foot, below the scroller. Every box sits where the real page
+// puts it, so the page fills in place instead of shifting. Lives outside the lazy Day chunk, so it can show before that
+// chunk arrives.
 
 // Each drawer block's content is one bar at the loaded block's height (Note field 126, AI insight's caption line, three
 // Coming up rows of 65, Weather's reading); every header is 41 tall from md (room for a 32px button)
 const DRAWER_BLOCKS = [
   {key: 'weather', title: 'w-16', row: 'h-20.5'},
+  // only on a day with events, as the live drawer leaves it out on a free day
+  {key: 'comingUp', title: 'w-20', row: 'h-48.75', isOnBusyDayOnly: true},
   {key: 'insight', title: 'w-24', row: 'h-5 w-3/4'},
   {key: 'note', title: 'w-12', row: 'h-14'},
 ];
 
-const DayPageSkeleton = () => {
+const DayPageSkeleton = ({date}: TDayPageSkeletonProps) => {
+  // a day without events lays its drawer out without Coming up (the events are stored before the Day chunk loads)
+  const hasEvents = Boolean(useSelector(selectAllEventsByDate)[date ?? '']?.length);
   // the drawer as the page will open it, so a drawer left shut does not jump from open to shut on load
   const isOpen = readDrawerOpen();
 
@@ -67,14 +79,6 @@ const DayPageSkeleton = () => {
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 flex flex-col">
-                  <div className="flex min-h-11 items-center border-b border-line pb-2 md:min-h-10.25">
-                    <SkeletonLine className="h-3.5 w-24" />
-                  </div>
-                  <div className="pt-3">
-                    <SkeletonLine className="h-48.75" />
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -84,13 +88,17 @@ const DayPageSkeleton = () => {
                 <SkeletonLine className="h-20 w-3" />
               </div>
             )}
-            <div className={cx('flex min-w-0 flex-col gap-4 lg:w-80 xl:w-96 2xl:w-md', !isOpen && 'lg:hidden')}>
+            <div
+              className={cx(
+                'flex min-w-0 flex-col gap-4 max-md:hidden lg:w-80 xl:w-96 2xl:w-md',
+                !isOpen && 'lg:hidden',
+              )}>
               <div className={cx(HIDE_DETAILS_BAR_FRAME_CLASS, 'hidden lg:flex')}>
                 <SkeletonLine className="size-4" />
                 <SkeletonLine className="h-3 w-20" />
               </div>
               <div className="flex flex-col gap-8 md:grid md:grid-cols-2 md:items-start md:gap-x-8 lg:flex lg:flex-col lg:items-stretch">
-                {DRAWER_BLOCKS.map(({key, title, row}) => (
+                {DRAWER_BLOCKS.filter(block => hasEvents || !block.isOnBusyDayOnly).map(({key, title, row}) => (
                   <div key={key} className="flex flex-col">
                     <div className="flex min-h-11 items-center border-b border-line pb-2 md:min-h-10.25">
                       <SkeletonLine className={cx('h-3.5', title)} />
@@ -103,6 +111,22 @@ const DayPageSkeleton = () => {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* the Details sheet's collapsed strip on phones, SHEET_PEEK (76) tall: the grab handle band (20) over the strip of
+          the lead block and the chips (56) */}
+      <div aria-hidden className="flex h-19 shrink-0 flex-col border-t border-line-strong bg-surface-overlay md:hidden">
+        <div className="flex h-5 shrink-0 items-center justify-center">
+          <span className="h-1 w-10 bg-line-strong" />
+        </div>
+        {/* Quick add's top hairline rules it off below, as on the live page */}
+        <div className="flex min-h-0 flex-1 items-stretch">
+          <div className="flex flex-1 flex-col justify-center gap-1 pr-3 pl-4">
+            <SkeletonLine className="h-3 w-12" />
+            <SkeletonLine className="h-6 w-32" />
+          </div>
+          <div className="w-39 border-l border-line-strong/70" />
         </div>
       </div>
 

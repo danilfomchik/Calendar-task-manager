@@ -31,11 +31,12 @@ const DayPage = () => {
         <div className="relative flex min-h-0 flex-1 flex-col">
           {/* One scroller for the page body, so its scrollbar sits at the window edge. Where scrollbars take layout
               space its gutter is always reserved, so the board's edge stays put between a long day and a short one.
-              The Details drawer sizes itself from it (data-day-scroller) */}
+              Quick add sticks to its top from lg, so from lg the scroller keeps its band's height (about 82px) as
+              scroll padding: a row reached by Shift-Tab, or anything scrolled into view, stops below the band instead
+              of under it */}
           <div
             ref={scrollerRef}
-            data-day-scroller
-            className="min-h-0 flex-1 overflow-auto pointer-fine:scrollbar-gutter-stable">
+            className="min-h-0 flex-1 overflow-auto pointer-fine:scrollbar-gutter-stable lg:scroll-pt-24">
             <DayBoard date={viewedDate} isPhone={isPhone} />
           </div>
           {isPhone && <MobileDetails date={viewedDate} />}

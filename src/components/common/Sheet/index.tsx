@@ -46,7 +46,6 @@ const Sheet = ({
   const dragControls = externalDragControls ?? ownDragControls;
 
   const layerRef = useRef<HTMLDivElement>(null);
-  const sheetRef = useRef<HTMLElement>(null);
   const [layerHeight, setLayerHeight] = useState(0);
   const y = useMotionValue(0);
   // mirrors `collapsedY` as a motion value so values derived from `y` never hold a stale range
@@ -182,7 +181,6 @@ const Sheet = ({
               else if (info.velocity.y > FLICK_VELOCITY) settle(false);
               else settle(y.get() < collapsedY / 2);
             }}
-            ref={sheetRef}
             style={{y, height: maxSheetHeight}}
             className={cx(
               'pointer-events-auto absolute inset-x-0 bottom-0 flex flex-col border-t border-line-strong',

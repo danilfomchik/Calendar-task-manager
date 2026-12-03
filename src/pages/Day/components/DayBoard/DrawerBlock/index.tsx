@@ -30,12 +30,7 @@ const DrawerBlock = ({title, meta, action, label, isBusy = false, children}: TDr
         {!isFolded && action}
       </div>
       {/* the band's hairline belongs to the body, so a folded block is closed by the frame alone */}
-      <FoldBody
-        title={title}
-        label={label ?? (typeof title === 'string' ? title : 'Details')}
-        contentClassName="flex flex-col gap-3 border-t border-line-strong p-3">
-        {children}
-      </FoldBody>
+      <FoldBody contentClassName="flex flex-col gap-3 border-t border-line-strong p-3">{children}</FoldBody>
     </section>
   );
 };

@@ -15,12 +15,17 @@ const PreviewCue = ({progress, top, height}: TPreviewCueProps) => {
     <motion.div
       aria-hidden
       style={{top, height, opacity}}
-      className="pointer-events-none absolute inset-x-0 z-1 flex items-end justify-center">
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent via-surface-base/85 to-surface-base" />
-      <span className="relative mb-3 flex items-center gap-1.5 border border-line-strong bg-surface-overlay px-3 py-1.5 text-caption text-text-muted">
-        <ArrowTop size="size-3" />
-        All details
-      </span>
+      className="pointer-events-none absolute inset-x-0 z-1 flex flex-col justify-end overflow-hidden">
+      {/* the preview fades out above the tag and ends on a solid band of the sheet's colour, so no line of the block
+          shows round or behind the tag (it used to sit over the half-faded text). The band is 44px, inside the 48px
+          the peek must grow by at least (PEEK_GROW_THRESHOLD), so the tag is never cut */}
+      <div className="h-16 shrink-0 bg-linear-to-b from-transparent to-surface-base" />
+      <div className="flex shrink-0 justify-center bg-surface-base pt-1 pb-3">
+        <span className="flex items-center gap-1.5 border border-line-strong bg-surface-overlay px-3 py-1.5 text-caption text-text-muted">
+          <ArrowTop size="size-3" />
+          All details
+        </span>
+      </div>
     </motion.div>
   );
 };

@@ -2,7 +2,7 @@ import {useOpenEventForm} from '@/hooks/useOpenEventForm';
 import {getEventColor} from '@/services/calendars';
 import {BOARD_ROW_CLASS} from '@/services/dayBoardRowClasses';
 import {formatEventCaption} from '@/services/eventUtils';
-import {calendarColorStyle} from '@/services/styles';
+import {calendarBarClass, calendarColorStyle} from '@/services/styles';
 import {cx} from '@/services/utils';
 
 import BoardRowCap from '../BoardRowCap';
@@ -13,16 +13,17 @@ import {TBoardEventRowProps} from './types';
 // the day (a Headline-face figure, so the last row reads back the events total; none on a one-event day) over its
 // calendar's bar (a Calendar mix segment), then the title and the "Calendar · description" line. Rows are cells of one
 // hairline list, not cards. Selecting a row edits the event; a Dimmed event stays as a disabled row, its bar hatched
-// and its title faint.
+// and its title faint. It is aria-disabled rather than disabled, so it keeps its place in the Tab order and screen
+// readers hear why it does nothing ("filtered out", also in the tooltip), but pressing it never opens the form.
 const BoardEventRow = ({event, position, isDimmed}: TBoardEventRowProps) => {
   const {openEdit} = useOpenEventForm();
 
   return (
     <button
       type="button"
-      disabled={isDimmed}
+      aria-disabled={isDimmed || undefined}
       title={isDimmed ? `${event.title} (filtered out)` : `Edit ${event.title}`}
-      onClick={() => openEdit(event)}
+      onClick={isDimmed ? undefined : () => openEdit(event)}
       style={calendarColorStyle(getEventColor(event))}
       className={cx(
         BOARD_ROW_CLASS,
@@ -35,12 +36,7 @@ const BoardEventRow = ({event, position, isDimmed}: TBoardEventRowProps) => {
           !isDimmed && 'group-hover:bg-surface-raised',
         )}
         // mt-auto: keeps the bar on the cap's floor when there is no figure above it
-        barClassName={cx(
-          'mt-auto',
-          isDimmed
-            ? 'bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--calendar-color)_40%,transparent)_0_2px,transparent_2px_5px)]'
-            : 'bg-(--calendar-color)',
-        )}>
+        barClassName={cx('mt-auto', calendarBarClass(isDimmed))}>
         {position !== null && (
           <span
             className={cx(
@@ -57,6 +53,7 @@ const BoardEventRow = ({event, position, isDimmed}: TBoardEventRowProps) => {
         titleClassName={isDimmed ? 'text-text-faint italic' : 'text-text'}
         className="pr-4"
       />
+      {isDimmed && <span className="sr-only">, filtered out</span>}
     </button>
   );
 };

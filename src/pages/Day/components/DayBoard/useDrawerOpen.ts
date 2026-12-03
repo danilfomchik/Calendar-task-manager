@@ -7,11 +7,8 @@ export const useDrawerOpen = () => {
   const [isOpen, setIsOpen] = useState(readDrawerOpen);
 
   const toggleDrawer = () => {
-    setIsOpen(prev => {
-      writeDrawerOpen(!prev);
-
-      return !prev;
-    });
+    writeDrawerOpen(!isOpen);
+    setIsOpen(!isOpen);
   };
 
   return {isOpen, toggleDrawer};

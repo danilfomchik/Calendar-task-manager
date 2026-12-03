@@ -10,6 +10,14 @@ export const HAIRLINE_CONTROL_CLASS = `${HAIRLINE_CONTROL_BASE_CLASS} inline-fle
 export const calendarColorStyle = (color: string | undefined): React.CSSProperties =>
   ({'--calendar-color': color}) as React.CSSProperties;
 
+// A dimmed (filtered-out) calendar's bar: its colour hatched at 40%, in the Calendar mix and the Day board's row caps.
+// Needs calendarColorStyle on the element or an ancestor.
+export const DIMMED_CALENDAR_BAR_CLASS =
+  'bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--calendar-color)_40%,transparent)_0_2px,transparent_2px_5px)]';
+
+// A row cap's calendar bar: the calendar's colour, hatched when its calendar is dimmed
+export const calendarBarClass = (isDimmed: boolean) => (isDimmed ? DIMMED_CALENDAR_BAR_CLASS : 'bg-(--calendar-color)');
+
 // The solid green primary action (Add event, Create event): the only filled control on a surface
 export const PRIMARY_ACTION_CLASS =
   'inline-flex h-11 cursor-pointer items-center justify-center gap-2 bg-action px-3 text-para-s text-action-ink hover:brightness-110 disabled:cursor-default disabled:opacity-50 disabled:hover:brightness-100 md:h-9';

@@ -1,4 +1,4 @@
-import {useEffect, useLayoutEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 
 import Sheet from '@/components/common/Sheet';
 import SheetHandle from '@/components/common/Sheet/SheetHandle';
@@ -12,11 +12,13 @@ import {SHEET_LAYER_CLASS, SHEET_PEEK, SHEET_TOP_GAP} from '../constants';
 import {useGrownPeek} from '../useGrownPeek';
 import DetailChips from './DetailChips';
 import FoldSlot from './FoldSlot';
+import JumpBar from './JumpBar';
 import LeadButton from './LeadButton';
 import PreviewCue from './PreviewCue';
 import SheetBlock from './SheetBlock';
 import {pickLead} from './pickLead';
 import {TDetailsSheetProps} from './types';
+import {useStripFocus} from './useStripFocus';
 
 // space kept above a block the sheet scrolls to, the scroller's `p-3`
 const JUMP_MARGIN = 12;
@@ -30,13 +32,18 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 // opens the sheet at its block. Open, the blocks stack with the lead first and unfolded and the rest folded to their
 // headers, and every header folds and unfolds its block as in the lg drawer. On a short day the collapsed sheet grows to
 // meet the events board, previewing the top of the stack over an "All details" cue; any way of reaching into the
-// preview (a tap, a drag up, a scroll down) opens the sheet.
+// preview (a tap, a drag up, a scroll down) opens the sheet. Whenever the stack is in view (open, or the grown preview)
+// the strip turns into a jump bar (JumpBar): the readings are right below it, so it names the blocks instead of
+// repeating them.
 const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const pageScrollerRef = useDayScroller();
+  const stripRef = useRef<HTMLDivElement>(null);
   const peek = useGrownPeek();
   const isGrown = peek > SHEET_PEEK;
+  // the strip summarises only while nothing of the stack shows; once it does, it is a jump bar
+  const isJumpBar = isOpen || isGrown;
 
   const leadKey = pickLead(items);
   const lead = items.find(item => item.key === leadKey) ?? items[0];
@@ -50,13 +57,17 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
 
   // the block to bring into view once the sheet is open
   const [pendingKey, setPendingKey] = useState<TDetailKey | null>(null);
-  // the lead or chip that opened the sheet, so closing can hand focus back to it
-  const openerRef = useRef<HTMLElement | null>(null);
+  const {handleStripFocus, markOpener} = useStripFocus({
+    isOpen,
+    isJumpBar,
+    leadKey: lead.key,
+    stripRef,
+    blocksRef: scrollerRef,
+  });
 
   const openAt = (key: TDetailKey, opener: HTMLElement) => {
-    openerRef.current = opener;
-    // not every browser focuses a tapped button; preventScroll as the sheet is still sliding in
-    opener.focus({preventScroll: true});
+    // preventScroll as the sheet is still sliding in
+    markOpener(key, opener);
     setUnfolded(key, true);
     setPendingKey(key);
     setIsOpen(true);
@@ -81,13 +92,6 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
     frame = requestAnimationFrame(run);
     return () => cancelAnimationFrame(frame);
   }, [pendingKey, isOpen]);
-
-  // closed (Esc, backdrop, drag) with focus down in a block, which is now off screen and inert: back to the lead or chip
-  // that opened it. A layout effect, so it reads the focus before the browser drops it from the inert blocks.
-  useLayoutEffect(() => {
-    if (isOpen) return;
-    if (scrollerRef.current?.contains(document.activeElement)) openerRef.current?.focus({preventScroll: true});
-  }, [isOpen]);
 
   // closed, the folds go back to the lead alone and the stack back to its top, so a grown peek previews the lead again
   useEffect(() => {
@@ -124,7 +128,7 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
         layerClassName={SHEET_LAYER_CLASS}
         className="bg-surface-base shadow-sheet">
         {({isOpen: isSheetOpen, progress, toggle, startDrag, guardClick}) => {
-          const open = (key: TDetailKey) => (opener: HTMLElement) => guardClick(() => openAt(key, opener))();
+          const open = (key: TDetailKey, opener: HTMLElement) => guardClick(() => openAt(key, opener))();
 
           return (
             <>
@@ -141,15 +145,23 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
               />
 
               <div
+                ref={stripRef}
                 onPointerDown={startDrag}
+                onFocus={e => handleStripFocus(e.target as HTMLElement, isSheetOpen)}
                 className={cx(
                   // the bottom hairline is an overlay, not a border, so the strip keeps its 56px collapsed
                   'relative z-1 flex h-14 shrink-0 touch-none items-stretch bg-surface-overlay transition-shadow duration-200 motion-reduce:transition-none',
                   'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line-strong',
                   isSheetOpen && 'shadow-band',
                 )}>
-                <LeadButton item={lead} controlsId={blockId(lead.key)} onOpen={open(lead.key)} />
-                <DetailChips items={others} blockId={blockId} onOpen={(key, opener) => open(key)(opener)} />
+                {isJumpBar ? (
+                  <JumpBar items={[lead, ...others]} blockId={blockId} onOpen={open} />
+                ) : (
+                  <>
+                    <LeadButton item={lead} controlsId={blockId(lead.key)} onOpen={opener => open(lead.key, opener)} />
+                    <DetailChips items={others} blockId={blockId} onOpen={open} />
+                  </>
+                )}
               </div>
 
               {/* Collapsed, the blocks sit below the screen: inert, so Tab and screen readers skip them while the handle

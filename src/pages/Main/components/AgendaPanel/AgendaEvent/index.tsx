@@ -10,7 +10,8 @@ import {cx} from '@/services/utils';
 import {TAgendaEventProps} from './types';
 
 // One row of the Agenda panel / Bottom sheet; selecting it edits the event (its tooltip says "Edit …"; the row carries
-// no trailing Edit control). A Dimmed event stays visible but non-interactive (same rule as the grid). When the event's
+// no trailing Edit control). A Dimmed event stays visible but non-interactive (same rule as the grid): aria-disabled
+// rather than disabled, so it stays in the Tab order and screen readers hear "filtered out", but it never opens the form. When the event's
 // chip in the Month grid was clicked ("Show in agenda") the row is highlighted: scrolled into view and framed in green,
 // so the click visibly lands here; it fades back once the highlight clears (cleared at once, and scrolled without
 // smoothing, under reduced motion).
@@ -29,9 +30,9 @@ const AgendaEvent = ({event, isDisabled, isHighlighted = false}: TAgendaEventPro
     <button
       ref={ref}
       type="button"
-      disabled={isDisabled}
+      aria-disabled={isDisabled || undefined}
       title={isDisabled ? `${event.title} (filtered out)` : `Edit ${event.title}`}
-      onClick={() => openEdit(event)}
+      onClick={isDisabled ? undefined : () => openEdit(event)}
       style={calendarColorStyle(getEventColor(event))}
       className={cx(
         'group relative flex w-full min-h-11 items-stretch gap-3 border text-left',
@@ -57,6 +58,7 @@ const AgendaEvent = ({event, isDisabled, isHighlighted = false}: TAgendaEventPro
           {formatEventCaption(event.eventCalendar, event.description)}
         </span>
       </span>
+      {isDisabled && <span className="sr-only">, filtered out</span>}
     </button>
   );
 };

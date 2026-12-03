@@ -37,14 +37,17 @@ export const DETAIL_META: Record<TDetailKey, {label: string; leadLabel: string; 
   note: {label: 'Note', leadLabel: 'Note', isSlimWhenEmpty: false},
 };
 
-// Readings that are not data (weather, dates) but state: the chips' captions and the words for an empty block
+// Readings that are not data (weather, dates) but state: the chips' captions and the words for an empty block. A
+// loading chip draws a pulsing bar instead of a word (DetailChip), so `loading` is only its spoken reading. An empty
+// Note reads "No note", as its folded drawer block does, not "Add": the strip already sits by Quick add and the +
+// button, and a chip that read "Add" looked like a third way to add an event.
 export const SUMMARY_TEXT = {
   none: '—',
   noUpcoming: 'None',
   holiday: 'Holiday',
   noHoliday: 'No holiday on this day',
   about: 'About',
-  aboutLoading: '…',
+  loading: 'Loading',
   noteAdded: 'Note',
-  noteEmpty: 'Add',
+  noteEmpty: 'No note',
 };
