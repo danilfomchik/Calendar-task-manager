@@ -17,10 +17,10 @@ A horizontal gesture on the Month grid, on mobile only, that moves the Visible m
 The desktop panel beside the Month grid that lists the events of the selected day and lets the user open that day, add an event to it, edit one of its events, or edit its Day note in place. Clicking an event in the Month grid selects its day and points out that event here; editing starts from the panel. Its header shows the day's events total, the Calendar mix and the Holiday line; the Day note sits at its foot. It can be closed, and shown again from the header.
 
 **Bottom sheet**:
-The mobile sheet over the Month grid that lists the events of the selected day, with the same events total, Calendar mix, Holiday line and Day note as the Agenda panel. The user can pull it up to read more or push it down to see more of the calendar. On the Day page, the mobile sheet that holds the Day context; it opens from the Context button and closes on its backdrop, Esc or a downward drag.
+The mobile sheet over the Month grid that lists the events of the selected day, with the same events total, Calendar mix, Holiday line and Day note as the Agenda panel. The user can pull it up to read more or push it down to see more of the calendar. The Day page's **Details sheet** is built the same way.
 
 **Free day**:
-A selected day with no events, as the Agenda panel and the Bottom sheet show it: their events total reads "Free day" instead of "0 events", and the body leads with what is coming instead of saying the day is empty again: the **Next event** (the first event after the day), then **After that**, the next few days with events after it, each opening that day. Both ignore the Calendar filter.
+A selected day with no events, as the Agenda panel and the Bottom sheet show it: their events total reads "Free day" instead of "0 events", and the body leads with what is coming instead of saying the day is empty again: the **Next event** (the first event after the day; on the Day page its caption says how far it is from the Viewed day, "Next day" or "3 days later", and on today "Tomorrow" or "in 3 days"), then **After that**, the next few days with events after it, each opening that day. Both ignore the Calendar filter. On the Day page the events board reads "Free day" with one empty slot in place of its rows (pointing to Quick add, or on a past day only saying nothing was planned), then leads with the **Next event** too (with "+N more" when its day holds other events) and **After that**. That is the free day's only list of what is coming: the Details drawer and the Details sheet leave Coming up out on a free day, so no day is listed twice; Weather, About this day and the Day note stay as on any day.
 
 **First run**:
 The state with no events anywhere. The Agenda panel and Bottom sheet hold its one empty state (how adding works, and on desktop an "Add to <day>" button; on mobile it points to the + docked beside the Bottom sheet's date); Home shows no empty-month note.
@@ -41,43 +41,46 @@ An event whose calendar is not an Active calendar while the Calendar filter is n
 The date the Day page is showing, taken from its URL (`/day/YYYY-MM-DD`). It is separate from the selected date on Home.
 
 **Week strip**:
-The row at the top of the Day page showing the Viewed day's week, Monday to Sunday. The Viewed day is expanded with its numeral, weekday, month and year; the other days are compact cells showing their Calendar mix (grey on past days), and clicking one opens that day. On desktop, chevrons at either end show the previous or next week; on mobile, a swipe does the same; neither changes the Viewed day.
+The row at the top of the Day page showing the Viewed day's week, Monday to Sunday. The first row of the Day board: each day is a board cell with its numeral in the Headline face. The Viewed day is the lit cell, expanded, with its numeral in the info colour (blue: it says which day this is, it is not an action), weekday, month and year; the other days are compact cells showing their Calendar mix (grey on past days), and clicking one opens that day. On desktop, chevrons at either end show the previous or next week; on mobile, a swipe does the same; neither changes the Viewed day. While another week is shown, Back to {day} returns to the Viewed day's week; on phones it takes Back to month's place (one back control at a time) beside the shown week's month, or both months for a week across a month end.
 
 **Quick add**:
 The bar on the Day page that adds an event to the Viewed day from just a title and a calendar choice. Its calendar defaults to the single Active calendar when exactly one is chosen, otherwise the calendar last used with Quick add in this session, otherwise the first calendar. An empty title is not added. For anything more, the user opens the full event form.
 
-**Day context**:
-The supporting blocks for the Viewed day, in order: AI insights, Conditions, Upcoming and the Day note. On desktop they sit in a drawer beside the events that is open by default and is opened and closed with the Context tab; on mobile they open in a Bottom sheet from the Context button.
+**Day board**:
+The body of the Day page, set as a board under the Week strip: Quick add and the events board (the day's events total over one framed list of event rows, numbered once there are two or more: the event's place in the day over its calendar's colour, then title, calendar name and description; a Dimmed event stays as a disabled row with its colour hatched), beside the **Details drawer**. On phones the drawer's blocks are the **Details sheet** instead. On phones Quick add and the collapsed Details sheet stay put at the foot of the screen while only the events board scrolls.
 
-**Context tab**:
-The desktop handle of the Day context drawer. It is attached to the drawer's edge, so the drawer and its handle read as one thing, and it stays at the right edge of the screen while the drawer is closed.
+**Details drawer**:
+The column beside the events board on desktop holding the day's blocks, in order: **Weather** (the day's Conditions), **Coming up** (Upcoming; not on a Free day, whose board lists what is coming), **About this day** (AI insights) and the **Day note**, each its own block. It scrolls with the page, its blocks at their own height. Each block can be folded by the user to its header, showing a one-line reading; the drawer never folds a block to make room, so opening one block never folds another. Hand folds are kept. About this day starts folded when the AI has no answer a Retry could fetch now (its request limit is reached, its key is refused, or a Retry already failed), its band saying why ("Limit reached", "Not set up", "Unavailable"). It can be closed to a slim full-height rail, and that choice is kept too.
 
-**Context button**:
-The mobile control that opens the Day context Bottom sheet. Closed, it looks like the top of that sheet peeking above the bottom of the screen, with a chip for each block that has something to show (weather, upcoming, note, insights) that swipe sideways when they don't all fit, and it opens by a tap or an upward swipe.
+**Details sheet**:
+The phone form of the Details drawer: a sheet like the Bottom sheet that stays visible at the foot of the Day page, above Quick add. Collapsed, it shows a strip with the day's **Lead block** beside a **Detail chip** for each other block; the lead block or a chip opens the sheet at its block. Whenever its blocks are in view (open, or the short-day preview), the strip is a **Jump bar** instead. Open, the blocks are stacked with the lead block first and unfolded and the others folded to their header, and each can be folded and unfolded like in the Details drawer. On a short day the collapsed sheet rises to meet the events board as a preview of its first block, fading out over an "All details" cue; reaching into the preview (a tap, a drag up, a scroll) opens the sheet. It sinks back as the board grows. On a Free day it leaves Coming up out, since the board already shows what comes next.
+
+**Lead block**:
+The block that leads the collapsed Details sheet for a day, with its reading large enough to read at a glance: Coming up when something is coming, otherwise Weather when there is a forecast (or one is loading), otherwise the first other block shown.
+
+**Detail chip**:
+A block of the Details sheet other than the Lead block, shown in the collapsed strip as an icon over one word, plain when the block holds something and faint when it is empty ("None", "No note"); while its block loads, a pulsing bar stands in for the word.
+
+**Jump bar**:
+The Details sheet's strip while its blocks are in view (the sheet open, or the short-day preview): every block as an equal tab, its icon over its name, with no readings, since the blocks right below already show them. A tab opens the sheet at its block. The Lead block and Detail chips are the strip's other form, shown only while no block is in view.
 
 **Conditions**:
-The Day context block with the weather (temperature range, rain or snow, wind), daylight, sunrise, sunset and moon phase for the Viewed day at the user's location. The weather itself is shown as a **Dial** rather than written out. The location is the user's saved one (the device position or a searched city), else an **Approximate location** near the browser's time zone, shown at once and labelled as approximate. The browser is asked for the device position once, and a position that arrives replaces the approximate one. The user can search for a city, or ask again for the device position, at any time. Only if no location can be found at all does the block show a "Set location" prompt; for days outside the weather service's range it is hidden.
-
-**Dial**:
-The round instrument at the left of Conditions. Its ring fills with the chance of rain (left empty for days that only have recorded rainfall, never a forecast), a pointer on the ring marks the direction the wind comes from, and its face holds the **Sky scene** with the day's high and low over it.
-
-**Sky scene**:
-The illustration inside the Dial that stands for the day's weather: clear, partly cloudy, overcast, fog, rain, snow or storm. A night sky with stars stands in when there is no weather to show. It moves gently, and stands still for people who ask for less motion.
+The weather for the Viewed day at the user's location, shown in the Details drawer as **Weather**: the sky and the day's lowest and highest temperature, led on today by the temperature now. The location is the user's saved one (the device position or a searched city), else an **Approximate location** near the browser's time zone, shown at once and labelled as approximate. The browser is asked for the device position once, and a position that arrives replaces the approximate one. The user can search for a city, or ask again for the device position, at any time. Only if no location can be found at all does it show a "Set location" prompt; for days outside the weather service's range it is hidden.
 
 **Approximate location**:
 The city nearest the browser's time zone, used by Conditions until a saved location exists. It is never saved and is always labelled as approximate.
 
 **Upcoming**:
-The Day context block listing the next three days after the Viewed day that have events, within 30 days. Each day is a group: its date and a few of its events, each in its calendar's colour, with a "+N more" for the rest; the group opens that day. It ignores the Calendar filter.
+On the Day page, the **Coming up** section of the Day board, listing the next three days after the Viewed day that have events, within 30 days. Each day is a group: its date and a few of its events, each in its calendar's colour, with a "+N more" under them for the rest; the group opens that day. The free day's After that on the Day board reads the same way. It ignores the Calendar filter.
 
 **Calendar mix**:
-The day's events split by calendar, in the Agenda panel, the Bottom sheet and the Day page: one segment per calendar, sized by its share of the day's events, so it shows which calendars dominate the day. It ignores the Calendar filter; a filtered-out calendar is shown hatched rather than removed, so the day keeps its shape. Also shown on the Day page, in the Week strip cells and under the events total.
+The day's events split by calendar, in the Agenda panel, the Bottom sheet and the Day page: one segment per calendar, sized by its share of the day's events, so it shows which calendars dominate the day. It ignores the Calendar filter; a filtered-out calendar is shown hatched rather than removed, so the day keeps its shape. A day with no events has no Calendar mix; its place stays empty. Also shown on the Day page, in the Week strip cells and, on mobile, above the events board.
 
 **Holiday line**:
 The one line in the header of the Agenda panel and the Bottom sheet that names the selected day's holiday, taken from the same answer as AI insights. It shows only the name, labelled as AI output with where the holiday is observed (a country, or worldwide); selecting it opens a popover with that answer in full (name, description and the fact). It is blank when the day has no holiday or AI insights are switched off; when the answer fails it says so and offers Retry. Its space is kept free whenever AI insights are on, so the events below do not move when a day is selected.
 
 **Day note**:
-One plain-text note per date, kept in the Day context and saved automatically as the user writes. It is also written in place in the Agenda panel and the Bottom sheet, as a single row that grows with the text while it is written and shows two lines at rest, with Show more for a longer note; the note is the same one in both places. An emptied note is removed, and the note can also be removed in one click. A Day note is not an event: it never appears in the Month grid, the Calendar mix or any event count.
+One plain-text note per date, kept in its own block at the foot of the Details drawer (and the Details sheet) and saved automatically as the user writes. It is also written in place in the Agenda panel and the Bottom sheet, as a single row that grows with the text while it is written and shows two lines at rest, with Show more for a longer note; the note is the same one in both places. An emptied note is removed, and the note can also be removed in one click. A Day note is not an event: it never appears in the Month grid, the Calendar mix or any event count.
 
 ## Rules
 
@@ -87,5 +90,5 @@ One plain-text note per date, kept in the Day context and saved automatically as
 - Clicking a calendar in the sidebar toggles it in or out of the Calendar filter; no modifier key is needed.
 - An empty Calendar filter means no filtering: no event is a Dimmed event.
 - The Calendar filter does not affect the per-calendar event counts shown in the sidebar.
-- On the Day page the Calendar filter only produces Dimmed events in the events list; the events total, Calendar mix and Upcoming always count every event.
+- On the Day page the Calendar filter only produces Dimmed events on the events board; the events count, Calendar mix and Upcoming always count every event.
 - A Week strip swipe changes the week shown, never the Viewed day; only picking a day (a cell, the mini-calendar, the arrow keys or Today) changes the Viewed day.

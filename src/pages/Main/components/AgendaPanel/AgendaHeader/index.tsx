@@ -18,7 +18,7 @@ const AgendaHeader = ({date, eventsCount}: TAgendaHeaderProps) => {
 
       <div className="flex flex-col gap-2.5">
         <EventsTotal count={eventsCount} emptyLabel="Free day" />
-        {eventsCount > 0 ? <CalendarMix date={date} /> : <div aria-hidden className="h-0.75" />}
+        <CalendarMix date={date} />
       </div>
       <HolidayLine date={date} />
     </div>

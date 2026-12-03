@@ -9,6 +9,8 @@
   --color-surface-overlay: #181b1f;
   --color-line: #22262b;
   --color-line-strong: #343a41;
+  /* Control boundaries (inputs, field groups): WCAG 1.4.11 needs >=3:1 vs surface-base/sunken/raised (3.4/3.5/3.2). line and line-strong stay decorative hairlines */
+  --color-field-line: #5f6770;
   --color-text: #f3f5f7;
   --color-text-muted: #a3acb6;
   --color-text-faint: #7d8791;
@@ -17,9 +19,14 @@
   --color-info: #5aa2ff;
   --color-info-ink: #04101f;
   --color-danger: #fb7185;
+  /* daylight: the Free day's Daylight band, the warm of the Sky scene's sun glow. Not an interface colour */
+  --color-sun: #ffd98a;
   /* the Month grid's event chip: text at 6% over whatever it sits on, so the chip stays a step lighter than its cell
      (about surface-overlay on the base surface) */
   --color-chip: color-mix(in srgb, var(--color-text) 6%, transparent);
+
+  /* Motion: ease-out-quart, a confident deceleration for layout moves (the Details drawer opening and closing) */
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 
   /* 'Inter Tight Fallback' is Arial resized to Inter Tight's metrics (@font-face below), so the swap doesn't reflow */
   --font-display: 'Inter Tight', 'Inter Tight Fallback', system-ui, sans-serif;
@@ -107,11 +114,15 @@
   --text-figure--line-height: 0.94;
   --text-figure--font-weight: 800;
   --text-figure--letter-spacing: 0.005em;
+  --text-figure-lg: 3rem;
+  --text-figure-lg--line-height: 0.92;
+  --text-figure-lg--font-weight: 800;
+  --text-figure-lg--letter-spacing: 0;
 
   /* Elevation: drop shadows for the surfaces that float over the page, near-black at the strength the dark surfaces
      need to read as lifted. `shadow-sheet` casts upward (a bottom sheet over the page above it), `shadow-modal` under a
      Modal, `shadow-popover` under a Popover, `shadow-dropdown` under the month picker and the form dropdowns,
-     `shadow-fab` under the Day page's floating controls (Add event, the Context button and its sheet) and
+     `shadow-fab` under the Day page's floating controls (the Context button and its sheet) and
      `shadow-float` under the Skip link, `shadow-band` under the Bottom sheet's header band (the events list scrolls
      under it). Register a new one with tailwind-merge in `cx` (src/services/utils.ts). */
   --shadow-sheet: 0 -12px 32px rgb(0 0 0 / 0.55);
@@ -245,11 +256,27 @@ body,
     transition-duration: 150ms;
     transition-timing-function: ease-out;
   }
-}
 
-:focus-visible {
-  outline: 2px solid var(--color-action);
-  outline-offset: 2px;
+  /* Small body copy wraps without a lone word on its last line. The theme's text-<style> tokens can't carry text-wrap,
+     so it hangs off the class (any variant, e.g. md:text-para-s); in base, so a text-balance / text-nowrap utility wins. */
+  [class*='text-para-s'] {
+    text-wrap: pretty;
+  }
+
+  /* The app's one focus ring. In base, so a control's own focus-visible:* outline utility wins: inset rings
+     (-outline-offset-2) on cells and rows inside overflow-hidden frames stay drawn inside the control, not clipped. */
+  :focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+  }
+
+  /* Every outline is already the ring's colour before focus arrives, so a control whose transition-colors list
+     includes outline-color shows its ring at once, instead of fading in from the text colour over 150ms */
+  *,
+  ::before,
+  ::after {
+    outline-color: var(--color-action);
+  }
 }
 
 /* Reduced motion: every transition and animation is instant. State changes still land (the Agenda highlight, the
@@ -275,9 +302,10 @@ body,
   }
 }
 
+/* starts part-visible, so a Viewed day change never flashes an empty cell */
 @keyframes fade-in {
   from {
-    opacity: 0;
+    opacity: 0.4;
   }
   to {
     opacity: 1;

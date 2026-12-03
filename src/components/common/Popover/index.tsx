@@ -44,7 +44,10 @@ const Popover = ({
 
     const close = () => onCloseRef.current();
     claimActivePopover(close);
-    panelRef.current?.focus({preventScroll: true});
+    // the panel takes focus unless something inside already has it (an option with autoFocus, as Quick add's
+    // CalendarSelect gives its picked row): taking it back to the panel left arrow keys dead until a Tab
+    const panel = panelRef.current;
+    if (!panel?.contains(document.activeElement)) panel?.focus({preventScroll: true});
 
     const anchor = anchorRef.current;
     const fallback = fallbackFocusRef?.current;

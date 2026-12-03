@@ -2,8 +2,8 @@ import {ComponentType} from 'react';
 
 import {TAIInsights} from '@/redux/dateHolidaysGenerator/parseAIContent';
 
-// card: the Day page AI insights card (fact in a callout); popover: the Holiday popover (big name, fact as pull-quote)
-export type TAIInsightsBodyVariant = 'card' | 'popover';
+// popover: the Holiday popover (big name, fact as pull-quote)
+export type TAIInsightsBodyVariant = 'popover';
 
 // Props shared by every variant's "Did you know" fact component
 export type TAIInsightsFactProps = {fact: string};

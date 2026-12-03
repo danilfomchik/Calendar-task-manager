@@ -2,6 +2,7 @@ import moment from 'moment';
 
 import ArrowRight from '@/components/ui/icons/ArrowRight';
 import {getEventColor} from '@/services/calendars';
+import {formatDay} from '@/services/dateUtils';
 import {calendarColorStyle} from '@/services/styles';
 
 import {useShowDay} from '../useShowDay';
@@ -13,9 +14,8 @@ const NextEventLink = ({event}: TNextEventLinkProps) => {
   const showDay = useShowDay();
 
   const day = moment(event.date);
-  const isThisYear = day.isSame(moment(), 'year');
-  const shortDate = day.format(isThisYear ? 'ddd D MMM' : 'ddd D MMM YYYY');
-  const longDate = day.format(isThisYear ? 'dddd D MMMM' : 'dddd D MMMM YYYY');
+  const shortDate = formatDay(day, 'compact');
+  const longDate = formatDay(day);
 
   return (
     <button

@@ -88,6 +88,28 @@ export type TDirection = 1 | -1;
 
 // The date key used in URLs, the events maps and the date slice
 export const DATE_KEY_FORMAT = 'YYYY-MM-DD';
+export type TDateKey = string; // a day written in DATE_KEY_FORMAT
+
+// The two ways a day is written in the UI: weekday first, then the day before the month, no comma and no leading zero
+// (docs/design/overview.md, "Dates"). Long for headings and accessible names, compact where space is tight.
+export const DAY_LONG_FORMAT = 'dddd D MMMM'; // Thursday 26 November
+export const DAY_COMPACT_FORMAT = 'ddd D MMM'; // Thu 26 Nov
+export const DAY_MONTH_FORMAT = 'D MMMM'; // 26 November
+// the narrowest day form, for a one-word reading under its own label (the phone Details sheet's Coming up chip and lead)
+export const DAY_SHORT_FORMAT = 'D MMM'; // 26 Nov
+
+export type TDayForm = 'long' | 'compact';
+
+// A day in the long or compact form, with the year appended when it is not the current year
+export const formatDay = (date: MomentInput, form: TDayForm = 'long') => {
+  const day = moment(date);
+  const format = form === 'long' ? DAY_LONG_FORMAT : DAY_COMPACT_FORMAT;
+
+  return day.format(day.isSame(moment(), 'year') ? format : `${format} YYYY`);
+};
+
+// A day as its date and month alone ("26 November")
+export const formatDayMonth = (date: MomentInput) => moment(date).format(DAY_MONTH_FORMAT);
 
 export const getTodayKey = () => formatDate(getDate(new Date()), DATE_KEY_FORMAT);
 
@@ -103,4 +125,4 @@ export const shiftDay = (date: string, days: number) => formatDate(moment(date).
 
 // A day's accessible label with its load, "Monday 9 November, 3 events" (Week strip, Upcoming, After that)
 export const getDayCellLabel = (date: string, count: number) =>
-  `${formatDate(moment(date), 'dddd D MMMM')}, ${formatEventsCount(count)}`;
+  `${formatDay(date, 'long')}, ${formatEventsCount(count)}`;

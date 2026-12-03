@@ -7,6 +7,7 @@ import CalendarMix from '@/components/common/CalendarMix';
 import DayNote from '@/components/common/DayNote';
 import EventsTotal from '@/components/common/EventsTotal';
 import Sheet from '@/components/common/Sheet';
+import SheetHandle from '@/components/common/Sheet/SheetHandle';
 import ArrowRight from '@/components/ui/icons/ArrowRight';
 import {useEventsList} from '@/hooks/useEventsList';
 import {useMediaQuery} from '@/hooks/useMediaQuery';
@@ -53,18 +54,15 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
         <>
           {/* 24px visually, but a 44px tall hit area: the pseudo-element hangs 20px down over the date row (itself a
               drag area) without adding height to the peek */}
-          <button
-            type="button"
-            aria-expanded={isOpen}
-            aria-label={isOpen ? 'Collapse events' : 'Expand events'}
-            onPointerDown={startDrag}
-            onClick={guardClick(toggle)}
-            className="group/handle relative z-10 flex h-6 w-full shrink-0 cursor-grab touch-none items-center justify-center bg-surface-overlay before:absolute before:inset-x-0 before:top-0 before:h-11 before:content-['']">
-            <span
-              aria-hidden
-              className="h-1 w-10 bg-line-strong transition-colors group-hover/handle:bg-text-faint group-focus-visible/handle:bg-text-muted"
-            />
-          </button>
+          <SheetHandle
+            isOpen={isOpen}
+            onToggle={toggle}
+            startDrag={startDrag}
+            guardClick={guardClick}
+            expandLabel="Expand events"
+            collapseLabel="Collapse events"
+            className="h-6 bg-surface-overlay before:top-0"
+          />
 
           {/* The sheet header, everything above the events list, on its own band: the overlay surface (which the handle
               above shares, so the band starts at the sheet's top edge) with a hairline under it, lifted over the list
@@ -92,8 +90,8 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
 
               <div className="flex flex-col gap-2">
                 <EventsTotal count={eventsCount} emptyLabel="Free day" />
-                {/* a free day has no mix: an empty 3px spacer keeps the list in place, as in the Agenda header */}
-                {eventsCount === 0 ? <div aria-hidden className="h-0.75" /> : <CalendarMix date={selectedDate} />}
+                {/* a free day's mix is an empty 3px box, so the list stays in place */}
+                <CalendarMix date={selectedDate} />
               </div>
             </div>
 

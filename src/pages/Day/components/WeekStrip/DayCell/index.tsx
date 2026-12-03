@@ -8,7 +8,8 @@ import {cx} from '@/services/utils';
 
 import {TDayCellProps} from './types';
 
-// Compact Week strip cell: weekday, numeral and the day's Calendar mix; clicking opens that day
+// Compact Week strip cell, a cell of the board: weekday label, numeral in the Headline face and the day's Calendar mix;
+// clicking opens that day
 const DayCell = ({date, offset, isToday, isPast}: TDayCellProps) => {
   const count = useEventsList(date)?.length ?? 0;
   const day = moment(date);
@@ -20,11 +21,10 @@ const DayCell = ({date, offset, isToday, isPast}: TDayCellProps) => {
     <Link
       to={getDayPath(date)}
       aria-label={label}
-      title={label}
       className={cx(
         'group flex w-full min-w-0 flex-col justify-between gap-1 px-1.5 py-2.5 transition-colors hover:bg-surface-raised focus-visible:-outline-offset-2 active:bg-surface-raised max-md:items-center md:gap-2 md:px-3 md:py-3',
         isWeekend && 'bg-surface-sunken',
-        isPast ? 'text-text-faint' : 'text-text-muted',
+        'text-text-muted',
       )}>
       <span className="flex w-full items-baseline justify-center gap-1 text-caption md:justify-between">
         <span className="md:hidden">{day.format('dd')}</span>
@@ -37,16 +37,24 @@ const DayCell = ({date, offset, isToday, isPast}: TDayCellProps) => {
           )
         )}
       </span>
-      {/* today: info colour plus an underline, so it is not marked by colour alone */}
+      {/* as Home's Month grid: the numeral carries the day's load (full-strength heavy figure on a day with events,
+          lighter on an empty one, faint before today; the weekday label stays muted), and today is the numeral's blue fill (a shape, not colour alone) */}
       <span
         className={cx(
-          'text-h6 tabular-nums group-hover:text-text md:text-h3',
-          isToday && 'text-info underline decoration-info decoration-2 underline-offset-4 group-hover:text-info',
+          'self-center px-1 text-figure font-headline tabular-nums transition-colors md:-ml-1 md:self-start',
+          isToday
+            ? 'bg-info text-info-ink'
+            : cx(
+                'group-hover:text-text',
+                count > 0 && !isPast ? 'text-text' : 'font-medium',
+                isPast && 'text-text-faint',
+              ),
         )}>
         {day.format('D')}
       </span>
 
-      <CalendarMix date={date} isPast={isPast} />
+      {/* self-stretch: the mobile cell centres its items, which would leave the bar with no width */}
+      <CalendarMix date={date} isPast={isPast} className="self-stretch" />
     </Link>
   );
 };

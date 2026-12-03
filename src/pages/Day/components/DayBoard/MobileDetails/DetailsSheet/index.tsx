@@ -1,0 +1,223 @@
+import {useEffect, useRef, useState} from 'react';
+
+import Sheet from '@/components/common/Sheet';
+import SheetHandle from '@/components/common/Sheet/SheetHandle';
+import {useDayScroller} from '@/pages/Day/DayScrollerContext';
+import FoldedReading from '@/pages/Day/components/DayBoard/DetailsDrawer/FoldedReading';
+import {TDetailKey} from '@/pages/Day/components/DayBoard/types';
+import {inertProps} from '@/services/dom';
+import {cx} from '@/services/utils';
+
+import {SHEET_LAYER_CLASS, SHEET_PEEK, SHEET_TOP_GAP} from '../constants';
+import {useGrownPeek} from '../useGrownPeek';
+import DetailChips from './DetailChips';
+import FoldSlot from './FoldSlot';
+import JumpBar from './JumpBar';
+import LeadButton from './LeadButton';
+import PreviewCue from './PreviewCue';
+import SheetBlock from './SheetBlock';
+import {pickLead} from './pickLead';
+import {TDetailsSheetProps} from './types';
+import {useStripFocus} from './useStripFocus';
+
+// space kept above a block the sheet scrolls to, the scroller's `p-3`
+const JUMP_MARGIN = 12;
+
+const blockId = (key: TDetailKey) => `day-detail-${key}`;
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// The phone form of the day's details: a Bottom sheet like Home's, peeking above Quick add as a strip. The block most
+// useful for the day (pickLead) leads it with a large reading; the other blocks are chips beside it. The lead or a chip
+// opens the sheet at its block. Open, the blocks stack with the lead first and unfolded and the rest folded to their
+// headers, and every header folds and unfolds its block as in the lg drawer. On a short day the collapsed sheet grows to
+// meet the events board, previewing the top of the stack over an "All details" cue; any way of reaching into the
+// preview (a tap, a drag up, a scroll down) opens the sheet. Whenever the stack is in view (open, or the grown preview)
+// the strip turns into a jump bar (JumpBar): the readings are right below it, so it names the blocks instead of
+// repeating them.
+const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const pageScrollerRef = useDayScroller();
+  const stripRef = useRef<HTMLDivElement>(null);
+  const peek = useGrownPeek();
+  const isGrown = peek > SHEET_PEEK;
+  // the strip summarises only while nothing of the stack shows; once it does, it is a jump bar
+  const isJumpBar = isOpen || isGrown;
+
+  const leadKey = pickLead(items);
+  const lead = items.find(item => item.key === leadKey) ?? items[0];
+  const others = items.filter(item => item.key !== lead.key);
+
+  // a block's fold where the user has changed it while the sheet is open; otherwise the lead is unfolded, the rest folded
+  const [unfoldedByUser, setUnfoldedByUser] = useState<Partial<Record<TDetailKey, boolean>>>({});
+  const isUnfolded = (key: TDetailKey) => unfoldedByUser[key] ?? key === lead.key;
+  const setUnfolded = (key: TDetailKey, isUnfoldedNow: boolean) =>
+    setUnfoldedByUser(prev => ({...prev, [key]: isUnfoldedNow}));
+
+  // the block to bring into view once the sheet is open
+  const [pendingKey, setPendingKey] = useState<TDetailKey | null>(null);
+  const {handleStripFocus, markOpener} = useStripFocus({
+    isOpen,
+    isJumpBar,
+    leadKey: lead.key,
+    stripRef,
+    blocksRef: scrollerRef,
+  });
+
+  const openAt = (key: TDetailKey, opener: HTMLElement) => {
+    // preventScroll as the sheet is still sliding in
+    markOpener(key, opener);
+    setUnfolded(key, true);
+    setPendingKey(key);
+    setIsOpen(true);
+  };
+
+  // the jump runs once the sheet is open and the scroller has a height, not after a guessed delay
+  useEffect(() => {
+    if (!pendingKey || !isOpen) return;
+    let frame = 0;
+    const run = () => {
+      const scroller = scrollerRef.current;
+      const target = scroller?.querySelector<HTMLElement>(`[data-detail="${pendingKey}"]`);
+      if (!scroller || !target) return;
+      if (scroller.clientHeight === 0) {
+        frame = requestAnimationFrame(run);
+        return;
+      }
+      // the scroller is `relative`, so a block's offsetTop is its place in the stack
+      scroller.scrollTo({top: target.offsetTop - JUMP_MARGIN, behavior: prefersReducedMotion() ? 'auto' : 'smooth'});
+      setPendingKey(null);
+    };
+    frame = requestAnimationFrame(run);
+    return () => cancelAnimationFrame(frame);
+  }, [pendingKey, isOpen]);
+
+  // closed, the folds go back to the lead alone and the stack back to its top, so a grown peek previews the lead again
+  useEffect(() => {
+    if (isOpen) return;
+    setUnfoldedByUser({});
+    scrollerRef.current?.scrollTo({top: 0});
+  }, [isOpen]);
+
+  // the open sheet is modal, so the page under it holds still: a swipe on Quick add or the backdrop no longer scrolls
+  // the board away behind the sheet. `overflow: hidden` keeps the scroll position and Quick add's sticky place
+  useEffect(() => {
+    const pageScroller = pageScrollerRef.current;
+    if (!isOpen || !pageScroller) return;
+    pageScroller.style.overflow = 'hidden';
+    return () => {
+      pageScroller.style.overflow = '';
+    };
+  }, [isOpen, pageScrollerRef]);
+
+  return (
+    <>
+      {/* the collapsed strip's band, below the page scroller, so the board never scrolls under it */}
+      <div aria-hidden style={{height: SHEET_PEEK}} className="shrink-0" />
+      <Sheet
+        label="Day details"
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        peek={peek}
+        isPeekAnimated
+        modal
+        // Quick add below the sheet stays usable while it is open, so focus isn't contained and it is no dialog
+        isDialog={false}
+        topGap={SHEET_TOP_GAP}
+        layerClassName={SHEET_LAYER_CLASS}
+        className="bg-surface-base shadow-sheet">
+        {({isOpen: isSheetOpen, progress, toggle, startDrag, guardClick}) => {
+          const open = (key: TDetailKey, opener: HTMLElement) => guardClick(() => openAt(key, opener))();
+
+          return (
+            <>
+              {/* The handle and strip are the sheet's header, a step up from the page and the blocks (both
+                  surface-base) and ruled off by a strong hairline, so it is clear where the sheet starts */}
+              <SheetHandle
+                isOpen={isSheetOpen}
+                onToggle={toggle}
+                startDrag={startDrag}
+                guardClick={guardClick}
+                expandLabel="Expand day details"
+                collapseLabel="Collapse day details"
+                className="h-5 bg-surface-overlay before:-top-3"
+              />
+
+              <div
+                ref={stripRef}
+                onPointerDown={startDrag}
+                onFocus={e => handleStripFocus(e.target as HTMLElement, isSheetOpen)}
+                className={cx(
+                  // the bottom hairline is an overlay, not a border, so the strip keeps its 56px collapsed
+                  'relative z-1 flex h-14 shrink-0 touch-none items-stretch bg-surface-overlay transition-shadow duration-200 motion-reduce:transition-none',
+                  'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line-strong',
+                  isSheetOpen && 'shadow-band',
+                )}>
+                {isJumpBar ? (
+                  <JumpBar items={[lead, ...others]} blockId={blockId} onOpen={open} />
+                ) : (
+                  <>
+                    <LeadButton item={lead} controlsId={blockId(lead.key)} onOpen={opener => open(lead.key, opener)} />
+                    <DetailChips items={others} blockId={blockId} onOpen={open} />
+                  </>
+                )}
+              </div>
+
+              {/* Collapsed, the blocks sit below the screen: inert, so Tab and screen readers skip them while the handle
+                  and strip above stay live. The lead or a chip opens the sheet first, so the blocks are live again
+                  before its jump. */}
+              <div
+                ref={scrollerRef}
+                {...inertProps(!isSheetOpen)}
+                onPointerDown={e => e.stopPropagation()}
+                className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-3 pb-6">
+                {[lead, ...others].map((item, index) => (
+                  // the lead stands a little apart from the rest
+                  <div
+                    key={item.key}
+                    id={blockId(item.key)}
+                    data-detail={item.key}
+                    className={cx(index === 1 && 'mt-2')}>
+                    <FoldSlot
+                      isFolded={!isUnfolded(item.key)}
+                      onToggle={() => setUnfolded(item.key, !isUnfolded(item.key))}
+                      onKeep={() => setUnfolded(item.key, true)}
+                      reading={<FoldedReading item={item} />}>
+                      <SheetBlock date={date} item={item} />
+                    </FoldSlot>
+                  </div>
+                ))}
+              </div>
+
+              {/* The grown peek is a preview, not a half-open scroller: it fades out at the foot over a cue, and a
+                  pointer-only overlay opens the sheet on a tap or a wheel / trackpad scroll down, and drags it on a drag
+                  (the handle and strip are the keyboard and screen-reader way in). Both cover only the visible part,
+                  as the collapsed sheet's lower part sits below the layer's clip; the cue stays mounted while open so
+                  it can fade both ways. */}
+              {isGrown && <PreviewCue progress={progress} top={SHEET_PEEK} height={peek - SHEET_PEEK} />}
+              {!isSheetOpen && isGrown && (
+                <div
+                  aria-hidden
+                  onPointerDown={e => {
+                    // a mouse drag from here would otherwise select the page's text as it goes
+                    e.preventDefault();
+                    startDrag(e);
+                  }}
+                  onClick={guardClick(() => setIsOpen(true))}
+                  onWheel={e => {
+                    if (e.deltaY > 2) setIsOpen(true);
+                  }}
+                  style={{top: SHEET_PEEK, height: peek - SHEET_PEEK}}
+                  className="absolute inset-x-0 z-1 cursor-pointer touch-none"
+                />
+              )}
+            </>
+          );
+        }}
+      </Sheet>
+    </>
+  );
+};
+
+export default DetailsSheet;

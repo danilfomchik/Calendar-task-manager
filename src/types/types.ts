@@ -13,6 +13,8 @@ export enum StorageKeys {
   eventsByDate = 'eventsByDate',
   dayNotes = 'dayNotes',
   conditionsLocation = 'conditionsLocation',
+  dayDrawerOpen = 'dayDrawerOpen',
+  dayDrawerFolded = 'dayDrawerFolded',
 }
 
 export enum RouterPaths {

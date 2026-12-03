@@ -1,52 +1,50 @@
 import moment from 'moment';
+import {useRef} from 'react';
 import {useParams} from 'react-router';
 
-import CalendarMix from '@/components/common/CalendarMix';
-import EventsTotal from '@/components/common/EventsTotal';
 import {useDocumentTitle} from '@/hooks/useDocumentTitle';
-import {useEventsList} from '@/hooks/useEventsList';
-import {formatDate} from '@/services/dateUtils';
+import {useMediaQuery} from '@/hooks/useMediaQuery';
+import {DAY_LONG_FORMAT, formatDate} from '@/services/dateUtils';
 
-import DayContext from './components/DayContext';
-import ContextButton from './components/DayContext/ContextButton';
-import {DayContextProvider} from './components/DayContext/DayContextState';
-import DayEventsList from './components/DayEventsList';
+import {DayScrollerContext} from './DayScrollerContext';
+import DayBoard from './components/DayBoard';
+import BoardQuickAdd from './components/DayBoard/BoardQuickAdd';
+import MobileDetails from './components/DayBoard/MobileDetails';
 import Masthead from './components/Masthead';
-import AddEventDayButton from './components/Masthead/AddEventDayButton';
-import QuickAdd from './components/QuickAdd';
 
 const DayPage = () => {
   const {date} = useParams<{date: string}>();
   const viewedDate = date ?? '';
-  useDocumentTitle(formatDate(moment(viewedDate), 'dddd D MMMM YYYY'));
-  const events = useEventsList(viewedDate);
-  const total = events?.length ?? 0;
+  useDocumentTitle(formatDate(moment(viewedDate), `${DAY_LONG_FORMAT} YYYY`));
+
+  // On phones Quick add and the Details sheet are the page's foot, outside the scroller, so only the board scrolls
+  const isPhone = useMediaQuery({size: 'sm', direction: 'to'});
+  const scrollerRef = useRef<HTMLDivElement>(null);
 
   return (
-    <DayContextProvider className="flex h-full flex-col">
+    <div className="flex h-full flex-col">
       <Masthead date={viewedDate} />
 
-      <div className="flex min-h-0 flex-1 max-md:flex-col max-md:overflow-auto">
-        <div className="flex min-w-0 flex-1 flex-col gap-3 p-3 max-md:pb-28 md:overflow-auto md:p-5">
-          <h1 className="sr-only">{formatDate(moment(viewedDate), 'dddd, D MMMM')}</h1>
-          <QuickAdd key={viewedDate} date={viewedDate} />
-          {/* on desktop the Week strip's Viewed day carries the Calendar mix */}
-          <div className="flex flex-col gap-2">
-            <EventsTotal count={total} />
-            <CalendarMix date={viewedDate} className="hidden max-md:flex" />
+      <DayScrollerContext.Provider value={scrollerRef}>
+        {/* The area under the Masthead: the board's scroller and, on phones, the Details sheet's layer over it, whose
+            collapsed strip has its own band below the scroller (MobileDetails) */}
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          {/* One scroller for the page body, so its scrollbar sits at the window edge. Where scrollbars take layout
+              space its gutter is always reserved, so the board's edge stays put between a long day and a short one.
+              Quick add sticks to its top from lg, so from lg the scroller keeps its band's height (about 82px) as
+              scroll padding: a row reached by Shift-Tab, or anything scrolled into view, stops below the band instead
+              of under it */}
+          <div
+            ref={scrollerRef}
+            className="min-h-0 flex-1 overflow-auto pointer-fine:scrollbar-gutter-stable lg:scroll-pt-24">
+            <DayBoard date={viewedDate} isPhone={isPhone} />
           </div>
-          <DayEventsList date={viewedDate} />
+          {isPhone && <MobileDetails date={viewedDate} />}
         </div>
 
-        <DayContext date={viewedDate} />
-      </div>
-
-      {/* a solid docked bar, so events scrolling underneath never show through around the buttons */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-end gap-2 border-t border-line bg-surface-sunken px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden">
-        <ContextButton date={viewedDate} />
-        <AddEventDayButton date={viewedDate} floating />
-      </div>
-    </DayContextProvider>
+        {isPhone && <BoardQuickAdd key={viewedDate} date={viewedDate} />}
+      </DayScrollerContext.Provider>
+    </div>
   );
 };
 
