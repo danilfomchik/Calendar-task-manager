@@ -1,6 +1,7 @@
 import moment from 'moment';
 import {useSelector} from 'react-redux';
 
+import {describeAIFailure} from '@/components/common/HolidayLine/describeAIFailure';
 import {useDayConditions} from '@/pages/Day/components/DayBoard/Weather/useDayConditions';
 import {useAIInsights} from '@/redux/dateHolidaysGenerator/useAIInsights';
 import {selectDayNote} from '@/redux/dayNotes/selectors';
@@ -10,7 +11,6 @@ import {DAY_SHORT_FORMAT, TDateKey, formatDay, formatEventsCount, getTodayKey} f
 
 import {SUMMARY_TEXT} from './MobileDetails/constants';
 import {NOTHING_COMING_UP_TEXT} from './constants';
-import {describeAIFailure} from './describeAIFailure';
 import {TDetailItem, TDetailStatus} from './types';
 import {useBoardEvents} from './useBoardEvents';
 import {useComingUp} from './useComingUp';

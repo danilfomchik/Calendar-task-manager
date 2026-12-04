@@ -1,7 +1,7 @@
 import CalendarMix from '@/components/common/CalendarMix';
 import EventsTotal from '@/components/common/EventsTotal';
+import HolidayLine from '@/components/common/HolidayLine';
 import DayHeading from '@/pages/Main/components/DayHeading';
-import HolidayLine from '@/pages/Main/components/HolidayLine';
 
 import {TAgendaHeaderProps} from './types';
 
@@ -20,7 +20,7 @@ const AgendaHeader = ({date, eventsCount}: TAgendaHeaderProps) => {
         <EventsTotal count={eventsCount} emptyLabel="Free day" />
         <CalendarMix date={date} />
       </div>
-      <HolidayLine date={date} />
+      <HolidayLine date={date} reserveSpace />
     </div>
   );
 };

@@ -7,6 +7,7 @@ import CalendarMix from '@/components/common/CalendarMix';
 import DayNote from '@/components/common/DayNote';
 import EventRow from '@/components/common/EventRow';
 import EventsTotal from '@/components/common/EventsTotal';
+import HolidayLine from '@/components/common/HolidayLine';
 import Sheet from '@/components/common/Sheet';
 import SheetHandle from '@/components/common/Sheet/SheetHandle';
 import ArrowRight from '@/components/ui/icons/ArrowRight';
@@ -14,7 +15,6 @@ import {useEventsList} from '@/hooks/useEventsList';
 import {useMediaQuery} from '@/hooks/useMediaQuery';
 import AgendaEmpty from '@/pages/Main/components/AgendaEmpty';
 import DayHeading from '@/pages/Main/components/DayHeading';
-import HolidayLine from '@/pages/Main/components/HolidayLine';
 import {selectSelectedDate} from '@/redux/date/selectors';
 import {isEventDimmed} from '@/redux/myCalendars/helpers';
 import {selectActiveCalendars} from '@/redux/myCalendars/selectors';
@@ -101,7 +101,7 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
             {/* What kind of day it is, under the mix as in the Agenda panel header, on busy and free days alike. Not a
                 drag area, so tapping the chip or Retry never moves the sheet; the Popover is portalled out of the sheet.
                 Its spacing rides on the line itself, so with AI insights off it leaves no gap. */}
-            {isSheetShown && <HolidayLine date={selectedDate} className="mx-4 mt-2 shrink-0" />}
+            {isSheetShown && <HolidayLine date={selectedDate} reserveSpace className="mx-4 mt-2 shrink-0" />}
           </div>
 
           {/* Where scrollbars take layout space (a fine pointer), the gutter is always reserved and comes out of the right

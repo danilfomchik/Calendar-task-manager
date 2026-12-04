@@ -1,6 +1,7 @@
 import {ButtonHTMLAttributes, Ref} from 'react';
 
-import {THolidayLineStatus} from '@/pages/Main/components/HolidayLine/types';
+import {TAIFailureCopy} from '@/components/common/HolidayLine/describeAIFailure';
+import {THolidayLineStatus} from '@/components/common/HolidayLine/types';
 
 // Extra button attributes (onClick, aria-expanded, aria-haspopup, aria-controls...) are passed to the chip so a
 // caller can turn it into a popover trigger; the ref is forwarded to the same button
@@ -11,7 +12,9 @@ export type THolidayLineChipProps = Omit<
   status: THolidayLineStatus;
   // Called by the error row's Retry button
   onRetry: () => void;
-  // Swaps the error row's warning mark for a spinner and disables Retry
+  // Why the error row has no answer (its wording and whether Retry is offered); null unless status is 'error'
+  failure: TAIFailureCopy | null;
+  // Swaps the error row's warning mark for a spinner and Retry's label for "Thinking…", and disables Retry
   isRetrying?: boolean;
   // The holiday's name, shown when status is 'holiday'
   name: string | null;

@@ -1,10 +1,14 @@
 import {useCallback, useEffect, useState} from 'react';
 
+import {TAIFailure} from '@/redux/dateHolidaysGenerator/aiFailure';
 import {useAIInsights} from '@/redux/dateHolidaysGenerator/useAIInsights';
 
-import {THolidayLineState, THolidayLineStatus} from './types';
+import {describeAIFailure} from './describeAIFailure';
+import {THolidayLineState} from './types';
 
 const SETTLE_MS = 400;
+// What a hung request, or a Retry with no earlier failure on record, reads as: a first failure a Retry may fix
+const FAILED: TAIFailure = {kind: 'failed'};
 // The Groq request has no timeout of its own; past this the skeleton gives way to the error row and its Retry
 const LOADING_TIMEOUT_MS = 15_000;
 
@@ -23,7 +27,8 @@ const useSettledDate = (date: string) => {
 
 // Data for the Holiday line: the selected date's AI insights, requested only once the date has settled and shown
 // only when the answer belongs to that date (useAIInsights reads currentData, so no stale answer leaks). Loading is
-// capped at LOADING_TIMEOUT_MS, after which the row shows the error state with Retry
+// capped at LOADING_TIMEOUT_MS, after which the row shows the error state with Retry. A failed request carries its
+// reason (describeAIFailure): the wording and whether Retry is offered
 export const useHolidayLine = (date: string): THolidayLineState => {
   const settled = useSettledDate(date);
   const isSettled = settled === date;
@@ -65,22 +70,40 @@ export const useHolidayLine = (date: string): THolidayLineState => {
     refetch().then(done, done);
   }, [refetch, settled]);
 
+  // The last failure seen, with its date: a Retry in flight has no failure of its own (the query is fetching), so the
+  // row keeps saying why the previous attempt failed until the Retry settles
+  const [lastFailure, setLastFailure] = useState<{date: string; failure: TAIFailure} | null>(null);
+
+  if (failure && (lastFailure?.failure !== failure || lastFailure.date !== settled)) {
+    setLastFailure({date: settled, failure});
+  }
+
   const base = {isEnabled, isRetrying, retry};
-  const without = (status: Exclude<THolidayLineStatus, 'holiday'>): THolidayLineState => ({
+  const without = (status: 'loading' | 'none'): THolidayLineState => ({
     ...base,
     status,
     insights: null,
     name: null,
+    failure: null,
+  });
+  const failed = (reason: TAIFailure): THolidayLineState => ({
+    ...base,
+    status: 'error',
+    insights: null,
+    name: null,
+    failure: describeAIFailure(reason),
   });
 
   if (!isEnabled) return without('none');
   if (!isSettled) return without('loading');
-  // keep the error row (spinner on) while retrying instead of swapping to the skeleton and back; a request that ran
-  // too long shows the same row
-  if (isRetrying || failure || isTimedOut) return without('error');
+  if (failure) return failed(failure);
+  // keep the error row (spinner on) while retrying instead of swapping to the skeleton and back
+  if (isRetrying) return failed(lastFailure?.date === settled ? lastFailure.failure : FAILED);
+  // a request that ran too long shows the same row, as a retryable failure
+  if (isTimedOut) return failed(FAILED);
   if (isFetching) return without('loading');
 
   const name = insights?.holiday?.name;
 
-  return insights && name ? {...base, status: 'holiday', insights, name} : without('none');
+  return insights && name ? {...base, status: 'holiday', insights, name, failure: null} : without('none');
 };
