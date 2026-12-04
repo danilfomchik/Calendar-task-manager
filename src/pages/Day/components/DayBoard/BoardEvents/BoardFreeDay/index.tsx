@@ -1,9 +1,9 @@
 import moment from 'moment';
 
+import EventRowCap from '@/components/common/EventRow/EventRowCap';
 import NothingPlannedAfter from '@/components/common/NothingPlannedAfter';
 import {useEventsList} from '@/hooks/useEventsList';
 import {useNextEvent} from '@/hooks/useNextEvent';
-import BoardRowCap from '@/pages/Day/components/DayBoard/BoardEvents/BoardRowCap';
 import UpcomingDayRow from '@/pages/Day/components/DayBoard/UpcomingDayRow';
 import {useComingUp} from '@/pages/Day/components/DayBoard/useComingUp';
 import {getTodayKey} from '@/services/dateUtils';
@@ -36,7 +36,7 @@ const BoardFreeDay = ({date}: TBoardFreeDayProps) => {
         {/* the empty slot: an empty cap whose calendar bar is only dashes, as thick as a real bar so it reads at 1x.
             Drawn as a gradient, not border-dashed: a 3px dashed border leaves the dash length to the browser (coarse,
             cut mid-dash at the cap's edge), while 4px on / 3px off ends cleanly in both cap widths (28 and 40px) */}
-        <BoardRowCap
+        <EventRowCap
           className="justify-end"
           barClassName="bg-[repeating-linear-gradient(90deg,var(--color-text-faint)_0_4px,transparent_4px_7px)]"
         />
