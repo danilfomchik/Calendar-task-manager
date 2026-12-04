@@ -33,17 +33,6 @@ const BigReading = ({item}: TBigReadingProps) => {
           <span className={MEANING_CLASS}>{item.figure.meaning}</span>
         </>
       );
-    case 'aboutThisDay':
-      if (item.status === 'filled') {
-        return (
-          <>
-            <DetailIcon item={item} />
-            <span className="truncate text-para-m font-semibold text-text">{item.summary.long}</span>
-          </>
-        );
-      }
-      // unavailable: why ("Limit reached"); empty: "No holiday on this day"
-      return <span className={item.status === 'unavailable' ? FAINT_CLASS : MEANING_CLASS}>{item.summary.long}</span>;
     case 'note':
       return (
         <>

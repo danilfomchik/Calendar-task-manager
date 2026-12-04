@@ -16,3 +16,15 @@ export const isTypingTarget = (target: EventTarget | null) => {
 // The root font size in px: 16 by default, larger when the user raises the browser's default font size. Sizes set in
 // rem scale with it, so JS layout maths that mirrors them (chip capacity, the Bottom sheet's peek) converts through it
 export const remToPx = (rem: number) => rem * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+
+const CONTROL_SELECTOR = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+// Focuses the first control inside `root` that Tab could reach (not disabled, not inert), without scrolling to it.
+// For handing focus on when the control that had it is removed with nothing in its place.
+export const focusFirstControl = (root: Element | null | undefined) => {
+  const control = Array.from(root?.querySelectorAll<HTMLElement>(CONTROL_SELECTOR) ?? []).find(
+    element => !element.matches(':disabled') && !element.closest('[inert]'),
+  );
+
+  control?.focus({preventScroll: true});
+};

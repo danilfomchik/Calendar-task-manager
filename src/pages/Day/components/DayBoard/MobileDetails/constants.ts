@@ -33,7 +33,6 @@ export const PEEK_OPEN_MARGIN = 44;
 export const DETAIL_META: Record<TDetailKey, {label: string; leadLabel: string; isSlimWhenEmpty: boolean}> = {
   weather: {label: 'Weather', leadLabel: 'Weather', isSlimWhenEmpty: false},
   comingUp: {label: 'Coming up', leadLabel: 'Next', isSlimWhenEmpty: true},
-  aboutThisDay: {label: 'About', leadLabel: 'About', isSlimWhenEmpty: false},
   note: {label: 'Note', leadLabel: 'Note', isSlimWhenEmpty: false},
 };
 
@@ -44,9 +43,6 @@ export const DETAIL_META: Record<TDetailKey, {label: string; leadLabel: string; 
 export const SUMMARY_TEXT = {
   none: '—',
   noUpcoming: 'None',
-  holiday: 'Holiday',
-  noHoliday: 'No holiday on this day',
-  about: 'About',
   loading: 'Loading',
   noteAdded: 'Note',
   noteEmpty: 'No note',

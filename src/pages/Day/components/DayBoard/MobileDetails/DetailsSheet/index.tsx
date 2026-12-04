@@ -1,11 +1,12 @@
 import {useEffect, useRef, useState} from 'react';
 
+import HolidayLine from '@/components/common/HolidayLine';
 import Sheet from '@/components/common/Sheet';
 import SheetHandle from '@/components/common/Sheet/SheetHandle';
 import {useDayScroller} from '@/pages/Day/DayScrollerContext';
 import FoldedReading from '@/pages/Day/components/DayBoard/DetailsDrawer/FoldedReading';
 import {TDetailKey} from '@/pages/Day/components/DayBoard/types';
-import {inertProps} from '@/services/dom';
+import {focusFirstControl, inertProps} from '@/services/dom';
 import {cx} from '@/services/utils';
 
 import {SHEET_LAYER_CLASS, SHEET_PEEK, SHEET_TOP_GAP} from '../constants';
@@ -34,7 +35,8 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 // meet the events board, previewing the top of the stack over an "All details" cue; any way of reaching into the
 // preview (a tap, a drag up, a scroll down) opens the sheet. Whenever the stack is in view (open, or the grown preview)
 // the strip turns into a jump bar (JumpBar): the readings are right below it, so it names the blocks instead of
-// repeating them.
+// repeating them. The Holiday line (Home's, without reserved space) heads the stack, as it heads Home's Bottom sheet:
+// it is no block, so it has no chip, tab or fold, and on a day with no holiday it is absent, leaving no gap.
 const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -173,6 +175,8 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
                 {...inertProps(!isSheetOpen)}
                 onPointerDown={e => e.stopPropagation()}
                 className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-3 pb-6">
+                {/* a focused Retry that finds no holiday takes the line away: focus moves on to the first block below */}
+                <HolidayLine date={date} onEmptied={() => focusFirstControl(scrollerRef.current)} className="mb-2" />
                 {[lead, ...others].map((item, index) => (
                   // the lead stands a little apart from the rest
                   <div
@@ -183,7 +187,6 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
                     <FoldSlot
                       isFolded={!isUnfolded(item.key)}
                       onToggle={() => setUnfolded(item.key, !isUnfolded(item.key))}
-                      onKeep={() => setUnfolded(item.key, true)}
                       reading={<FoldedReading item={item} />}>
                       <SheetBlock date={date} item={item} />
                     </FoldSlot>

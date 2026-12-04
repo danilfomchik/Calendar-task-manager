@@ -1,9 +1,7 @@
 import moment from 'moment';
 import {useSelector} from 'react-redux';
 
-import {describeAIFailure} from '@/components/common/HolidayLine/describeAIFailure';
 import {useDayConditions} from '@/pages/Day/components/DayBoard/Weather/useDayConditions';
-import {useAIInsights} from '@/redux/dateHolidaysGenerator/useAIInsights';
 import {selectDayNote} from '@/redux/dayNotes/selectors';
 import {formatTemperatureRange, formatWeatherReading} from '@/services/conditions/conditionsFormat';
 import {describeWeatherCode, getSkyKind} from '@/services/conditions/weatherCode';
@@ -15,7 +13,7 @@ import {TDetailItem, TDetailStatus} from './types';
 import {useBoardEvents} from './useBoardEvents';
 import {useComingUp} from './useComingUp';
 
-// The four blocks of the day's details as one-line readings, for the phone Details sheet and the folded drawer
+// The day's detail blocks (Weather, Coming up, the Day note) as one-line readings, for the phone Details sheet and the folded drawer
 // blocks. They read the same queries as the blocks (shared cache), so nothing is fetched twice. On a free day Coming up
 // is not shown in either: the board itself leads on to the Next event and After that, so the upcoming days are listed
 // once, on the board.
@@ -23,7 +21,6 @@ export const useDetailItems = (date: TDateKey): TDetailItem[] => {
   const isFreeDay = useBoardEvents(date).length === 0;
   const {source, location, data, isFetching: isWeatherFetching} = useDayConditions(date);
   const upcoming = useComingUp(date);
-  const {isEnabled, insights, failure, isFetching: isAIFetching, isUninitialized: isAIIdle} = useAIInsights(date);
   const note = useSelector(selectDayNote(date));
 
   // no spaces around the slash: "−12°/−5°" must fit a ~64px chip at 320px
@@ -39,26 +36,8 @@ export const useDetailItems = (date: TDateKey): TDetailItem[] => {
   const nextDay = upcoming[0];
   const nextDayMoment = nextDay ? moment(nextDay.date) : null;
   const nextDayShort = nextDayMoment?.format(DAY_SHORT_FORMAT) ?? null;
-  const holiday = !failure ? insights?.holiday?.name : undefined;
-  const isAILoading = isEnabled && (isAIFetching || isAIIdle);
-  const aiFailure = !isAILoading && failure ? describeAIFailure(failure) : null;
 
   const weatherStatus: TDetailStatus = data ? 'filled' : isWeatherFetching ? 'loading' : 'unavailable';
-  const aboutStatus: TDetailStatus = isAILoading ? 'loading' : aiFailure ? 'unavailable' : holiday ? 'filled' : 'empty';
-  // a chip's word, not the holiday name, which would clip in a ~64px chip; the chip's Sparkle turns blue for a holiday
-  const aboutShort: Record<TDetailStatus, string> = {
-    loading: SUMMARY_TEXT.loading,
-    unavailable: SUMMARY_TEXT.about,
-    filled: SUMMARY_TEXT.holiday,
-    empty: SUMMARY_TEXT.about,
-  };
-  const aboutLong: Record<TDetailStatus, string> = {
-    loading: SUMMARY_TEXT.loading,
-    // why: "Couldn’t load", "Unavailable" (a Retry failed too), "Limit reached", "Not set up"
-    unavailable: aiFailure?.reading ?? '',
-    filled: holiday ?? '',
-    empty: SUMMARY_TEXT.noHoliday,
-  };
 
   return [
     {
@@ -99,13 +78,6 @@ export const useDetailItems = (date: TDateKey): TDetailItem[] => {
             }
           : undefined,
       isShown: !isFreeDay,
-    },
-    {
-      key: 'aboutThisDay',
-      status: aboutStatus,
-      summary: {short: aboutShort[aboutStatus], long: aboutLong[aboutStatus]},
-      isShown: isEnabled,
-      isQuiet: Boolean(aiFailure?.isQuiet),
     },
     {
       key: 'note',
