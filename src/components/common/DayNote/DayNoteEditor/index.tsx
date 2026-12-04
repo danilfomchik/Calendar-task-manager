@@ -14,10 +14,10 @@ import {useDayNoteDraft} from './useDayNoteDraft';
 // [icon] [text] [✓] [×] that saves itself (useDayNoteDraft). At rest the text is clamped to 2 lines (DayNoteText). An
 // emptied or removed note goes back to the dashed line. Never counted as an event.
 // Mount it keyed by date (DayNote does), so the draft belongs to one day.
-const DayNoteEditor = ({date}: TDayNoteEditorProps) => {
+const DayNoteEditor = ({date, isEditingOnMount = false}: TDayNoteEditorProps) => {
   const {draft, isSaved, change, flush, remove, dropBlank} = useDayNoteDraft(date);
 
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(isEditingOnMount);
   const [shouldFocus, setShouldFocus] = useState(false);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -106,7 +106,7 @@ const DayNoteEditor = ({date}: TDayNoteEditorProps) => {
         // top-aligned so the icon and the saved check stay on the first line as the note grows; the left rule is the
         // only frame, and a tight 4px block padding keeps the written note compact
         'group flex items-start gap-2.5 border-l-2 py-1 pr-2 pl-3 transition-colors',
-        isEditing ? 'cursor-text border-action bg-surface-raised' : 'border-field-line hover:border-text-faint',
+        isEditing ? 'cursor-text border-action' : 'border-field-line hover:border-text-faint',
       )}>
       <NoteIcon
         className={cx('mt-0.5 size-4 shrink-0 transition-colors', isEditing ? 'text-action' : 'text-text-faint')}
