@@ -1,6 +1,8 @@
-import {ReactNode, useEffect, useMemo, useRef} from 'react';
+import {Fragment, ReactNode, useEffect, useMemo, useRef} from 'react';
 
+import HolidayLine from '@/components/common/HolidayLine';
 import {useTransientFlag} from '@/hooks/useTransientFlag';
+import {focusFirstControl} from '@/services/dom';
 import {cx} from '@/services/utils';
 
 import {DETAILS_DRAWER_CONTENT_ID, DETAIL_ORDER} from '../constants';
@@ -8,7 +10,6 @@ import {DETAIL_BLOCKS} from '../detailBlocks';
 import {TDetailKey} from '../types';
 import {useDetailItems} from '../useDetailItems';
 import {useDrawerFolding} from '../useDrawerFolding';
-import {useStableKeys} from '../useStableKeys';
 import DrawerSlot from './DrawerSlot';
 import FoldedReading from './FoldedReading';
 import HideDetailsBar from './HideDetailsBar';
@@ -23,10 +24,11 @@ const SETTLE_MS = 500;
 // The Day note never folds: it is Home's row, with no header to fold to, and two lines at rest with Show more
 const CAN_FOLD = Object.fromEntries(DETAIL_ORDER.map(key => [key, key !== 'note'])) as Record<TDetailKey, boolean>;
 
-// The Details drawer: Weather, Coming up (not on a free day, whose board lists the upcoming days), About this day and
+// The Details drawer: Weather, Coming up (not on a free day, whose board lists the upcoming days), the Holiday line and
 // the Day note beside the events board. From lg it is a column that scrolls with the page (not sticky: a busy day's
-// board and the drawer read as one page), its blocks at their natural height. The user can fold any block but the Day
-// note to its header (useDrawerFolding); nothing folds by itself except a quiet AI insight. Its toggle closes it to a
+// board and the drawer read as one page), its blocks at their natural height. The user can fold Weather and Coming up
+// to their header (useDrawerFolding); nothing folds by itself, and the Holiday line and the Day note never fold. The
+// Holiday line (Home's, without reserved space) is absent on a day with no holiday, leaving no gap. Its toggle closes it to a
 // rail as tall as the board: the content leaves first, then the column narrows (DayBoard animates the grid track) and the rail fades in;
 // opening plays it back the other way. The content keeps its open width throughout, so nothing reflows mid-move; the
 // narrowing column clips it from the left like a curtain. Shut, the content leaves the flow (absolute, clipped to the
@@ -35,6 +37,7 @@ const CAN_FOLD = Object.fromEntries(DETAIL_ORDER.map(key => [key, key !== 'note'
 const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDrawerProps) => {
   const barRef = useRef<HTMLButtonElement>(null);
   const railRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const items = useDetailItems(date);
   const readings = useMemo(
@@ -46,18 +49,15 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
     [items],
   );
   // Coming up leaves the drawer on a free day, where the board lists the upcoming days itself; the other blocks decide
-  // for themselves (Weather and About this day render nothing when the day has none)
+  // for themselves (Weather renders nothing when the day has no forecast range)
   const isComingUpShown = Boolean(items.find(item => item.key === 'comingUp')?.isShown);
   const keys = useMemo(() => DETAIL_ORDER.filter(key => key !== 'comingUp' || isComingUpShown), [isComingUpShown]);
-  // a block with nothing worth its room (AI insight a Retry cannot fix now) starts folded to its one-word reading
-  const quietKeys = useStableKeys(items.filter(item => item.isQuiet).map(item => item.key));
 
   // The folds hold while the drawer is shut (its content is hidden, not gone), so opening finds them as they were
-  const {folded, isAnimated, keep, toggle} = useDrawerFolding(date, {
-    isEnabled: isDrawerAvailable,
-    canFold: CAN_FOLD,
-    quietKeys,
-  });
+  const {folded, isAnimated, toggle} = useDrawerFolding({isEnabled: isDrawerAvailable, canFold: CAN_FOLD});
+
+  // A focused Retry that finds no holiday takes the line away: focus moves on to the Day note, next in reading order
+  const focusNote = () => focusFirstControl(contentRef.current?.querySelector('[data-detail="note"]'));
 
   // The pressed toggle turns inert as the other form takes its place, so focus follows to that one instead of
   // dropping to the page
@@ -101,6 +101,7 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
             <HideDetailsBar isOpen={isOpen} onToggle={toggleDrawer} buttonRef={barRef} />
           </div>
           <div
+            ref={contentRef}
             id={DETAILS_DRAWER_CONTENT_ID}
             inert={isShut ? '' : undefined}
             className={cx(
@@ -114,7 +115,7 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
             {keys.map(key => {
               const Block = DETAIL_BLOCKS[key];
 
-              return (
+              const slot = (
                 <DrawerSlot
                   key={key}
                   blockKey={key}
@@ -122,11 +123,22 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
                   isFolded={folded.includes(key)}
                   isAnimated={isAnimated}
                   reading={readings[key] ?? ''}
-                  onToggle={toggle}
-                  onKeep={keep}>
+                  onToggle={toggle}>
                   {/* keyed by date: a day change starts each block afresh */}
                   <Block key={date} date={date} />
                 </DrawerSlot>
+              );
+
+              // The Holiday line sits just above the Day note, where the AI insights block was: a plain row, never
+              // folded, rendering nothing (so no gap) on a day with no holiday or with AI off. Across both columns
+              // from md to lg, as the board's header line
+              if (key !== 'note') return slot;
+
+              return (
+                <Fragment key={key}>
+                  <HolidayLine date={date} onEmptied={focusNote} className="md:col-span-2" />
+                  {slot}
+                </Fragment>
               );
             })}
           </div>

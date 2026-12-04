@@ -7,6 +7,10 @@ export type THolidayLineProps = {
   // Hold the row's 32px on a day with no holiday, so what sits below never moves when the date changes (Home's
   // Agenda panel and Bottom sheet). Off, the row is absent on such a day while nothing is loading or failed.
   reserveSpace?: boolean;
+  // Without reserveSpace, a focused Retry that finds no holiday removes the row, and focus has nowhere in it to go:
+  // called then, so the caller moves focus on (the Day page's Details drawer and sheet) instead of letting it fall to
+  // the page
+  onEmptied?: () => void;
   className?: string;
 };
 
