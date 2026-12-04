@@ -1,9 +1,9 @@
 import moment from 'moment';
 import {Link} from 'react-router';
 
+import EventRowCap from '@/components/common/EventRow/EventRowCap';
+import EventRowText from '@/components/common/EventRow/EventRowText';
 import ArrowRight from '@/components/ui/icons/ArrowRight';
-import BoardRowCap from '@/pages/Day/components/DayBoard/BoardEvents/BoardRowCap';
-import BoardRowText from '@/pages/Day/components/DayBoard/BoardEvents/BoardRowText';
 import {getRelativeWhen} from '@/pages/Day/components/DayBoard/getRelativeWhen';
 import {getEventColor} from '@/services/calendars';
 import {formatDay, getDayPath} from '@/services/dateUtils';
@@ -31,13 +31,13 @@ const NextEventRow = ({event, moreCount, viewedDate}: TNextEventRowProps) => {
         BOARD_ROW_CLASS,
         'group transition-colors hover:bg-surface-raised focus-visible:-outline-offset-2 motion-reduce:transition-none',
       )}>
-      <BoardRowCap
+      <EventRowCap
         className="items-end justify-between gap-1 pt-2 transition-colors group-hover:bg-surface-raised"
         barClassName="bg-(--calendar-color)">
         <span className="text-caption text-text-muted">{day.format('MMM')}</span>
         <span className="text-h3 font-headline transition-colors group-hover:text-action">{day.format('D')}</span>
-      </BoardRowCap>
-      <BoardRowText
+      </EventRowCap>
+      <EventRowText
         title={event.title}
         caption={[formatEventCaption(event.eventCalendar, getRelativeWhen(event.date, viewedDate)), more]
           .filter(Boolean)

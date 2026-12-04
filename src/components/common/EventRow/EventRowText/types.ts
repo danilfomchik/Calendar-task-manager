@@ -1,4 +1,4 @@
-export type TBoardRowTextProps = {
+export type TEventRowTextProps = {
   title: string;
   // the "Calendar · description" line under the title
   caption: string;
