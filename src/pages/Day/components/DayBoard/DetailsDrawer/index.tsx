@@ -5,7 +5,7 @@ import {useTransientFlag} from '@/hooks/useTransientFlag';
 import {focusFirstControl} from '@/services/dom';
 import {cx} from '@/services/utils';
 
-import {DETAILS_DRAWER_CONTENT_ID, DETAIL_ORDER} from '../constants';
+import {DETAILS_DRAWER_CONTENT_ID, DETAIL_ORDER, DRAWER_META} from '../constants';
 import {DETAIL_BLOCKS} from '../detailBlocks';
 import {TDetailKey} from '../types';
 import {useDetailItems} from '../useDetailItems';
@@ -21,9 +21,6 @@ import {TDetailsDrawerProps} from './types';
 // was, so the second click of a double-click would otherwise land on them
 const SETTLE_MS = 500;
 
-// The Day note never folds: it is Home's row, with no header to fold to, and two lines at rest with Show more
-const CAN_FOLD = Object.fromEntries(DETAIL_ORDER.map(key => [key, key !== 'note'])) as Record<TDetailKey, boolean>;
-
 // The Details drawer: Weather, Coming up (not on a free day, whose board lists the upcoming days), the Holiday line and
 // the Day note beside the events board. From lg it is a column that scrolls with the page (not sticky: a busy day's
 // board and the drawer read as one page), its blocks at their natural height. The user can fold Weather and Coming up
@@ -37,7 +34,8 @@ const CAN_FOLD = Object.fromEntries(DETAIL_ORDER.map(key => [key, key !== 'note'
 const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDrawerProps) => {
   const barRef = useRef<HTMLButtonElement>(null);
   const railRef = useRef<HTMLButtonElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+  // the block below the Holiday line, which takes focus when the line goes away under it
+  const belowLineRef = useRef<HTMLDivElement>(null);
 
   const items = useDetailItems(date);
   const readings = useMemo(
@@ -54,10 +52,10 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
   const keys = useMemo(() => DETAIL_ORDER.filter(key => key !== 'comingUp' || isComingUpShown), [isComingUpShown]);
 
   // The folds hold while the drawer is shut (its content is hidden, not gone), so opening finds them as they were
-  const {folded, isAnimated, toggle} = useDrawerFolding({isEnabled: isDrawerAvailable, canFold: CAN_FOLD});
+  const {folded, isAnimated, toggle} = useDrawerFolding({isEnabled: isDrawerAvailable});
 
-  // A focused Retry that finds no holiday takes the line away: focus moves on to the Day note, next in reading order
-  const focusNote = () => focusFirstControl(contentRef.current?.querySelector('[data-detail="note"]'));
+  // A focused Retry that finds no holiday takes the line away: focus moves on to the block below it, next in reading order
+  const focusBelowLine = () => focusFirstControl(belowLineRef.current);
 
   // The pressed toggle turns inert as the other form takes its place, so focus follows to that one instead of
   // dropping to the page
@@ -101,7 +99,6 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
             <HideDetailsBar isOpen={isOpen} onToggle={toggleDrawer} buttonRef={barRef} />
           </div>
           <div
-            ref={contentRef}
             id={DETAILS_DRAWER_CONTENT_ID}
             inert={isShut ? '' : undefined}
             className={cx(
@@ -114,12 +111,13 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
             )}>
             {keys.map(key => {
               const Block = DETAIL_BLOCKS[key];
+              const {canFold, hasHolidayLineAbove} = DRAWER_META[key];
 
               const slot = (
                 <DrawerSlot
                   key={key}
                   blockKey={key}
-                  isFoldable={isDrawerAvailable && CAN_FOLD[key]}
+                  isFoldable={isDrawerAvailable && canFold}
                   isFolded={folded.includes(key)}
                   isAnimated={isAnimated}
                   reading={readings[key] ?? ''}
@@ -129,15 +127,17 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
                 </DrawerSlot>
               );
 
-              // The Holiday line sits just above the Day note, where the AI insights block was: a plain row, never
-              // folded, rendering nothing (so no gap) on a day with no holiday or with AI off. Across both columns
-              // from md to lg, as the board's header line
-              if (key !== 'note') return slot;
+              if (!hasHolidayLineAbove) return slot;
 
+              // The Holiday line: a plain row, never folded, rendering nothing (so no gap) on a day with no holiday or
+              // with AI off. Across both columns from md to lg, as the board's header line. The block below it is
+              // wrapped only to hold the ref (`contents`, so the wrapper has no box in the layout)
               return (
                 <Fragment key={key}>
-                  <HolidayLine date={date} onEmptied={focusNote} className="md:col-span-2" />
-                  {slot}
+                  <HolidayLine date={date} onEmptied={focusBelowLine} className="md:col-span-2" />
+                  <div ref={belowLineRef} className="contents">
+                    {slot}
+                  </div>
                 </Fragment>
               );
             })}
