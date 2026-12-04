@@ -3,6 +3,7 @@ import {useEffect, useRef, useState} from 'react';
 import HolidayLine from '@/components/common/HolidayLine';
 import Sheet from '@/components/common/Sheet';
 import SheetHandle from '@/components/common/Sheet/SheetHandle';
+import {useSheetScrollGestures} from '@/components/common/Sheet/useSheetScrollGestures';
 import {useDayScroller} from '@/pages/Day/DayScrollerContext';
 import FoldedReading from '@/pages/Day/components/DayBoard/DetailsDrawer/FoldedReading';
 import {TDetailKey} from '@/pages/Day/components/DayBoard/types';
@@ -42,7 +43,7 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 // every day: it is no block, so it has no chip or fold.
 const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const scrollerRef = useRef<HTMLDivElement>(null);
+  const {scrollerRef, onCollapsedWheel, getListGestureProps} = useSheetScrollGestures({isOpen, setOpen: setIsOpen});
   const pageScrollerRef = useDayScroller();
   const stripRef = useRef<HTMLDivElement>(null);
   const peek = useGrownPeek();
@@ -96,14 +97,14 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
     };
     frame = requestAnimationFrame(run);
     return () => cancelAnimationFrame(frame);
-  }, [pendingKey, isOpen]);
+  }, [pendingKey, isOpen, scrollerRef]);
 
   // closed, the folds go back to the lead alone and the stack back to its top, so a grown peek previews the lead again
   useEffect(() => {
     if (isOpen) return;
     setUnfoldedByUser({});
     scrollerRef.current?.scrollTo({top: 0});
-  }, [isOpen]);
+  }, [isOpen, scrollerRef]);
 
   // the open sheet is modal, so the page under it holds still: a swipe on Quick add or the backdrop no longer scrolls
   // the board away behind the sheet. `overflow: hidden` keeps the scroll position and Quick add's sticky place
@@ -134,6 +135,7 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
         // the raised surface, as Home's Bottom sheet, so the two sheets read as one family
         className="bg-surface-raised shadow-sheet">
         {({isOpen: isSheetOpen, progress, toggle, startDrag, guardClick}) => {
+          const listGestureProps = getListGestureProps({startDrag, guardClick});
           const open = (key: TDetailKey, opener: HTMLElement) => guardClick(() => openAt(key, opener))();
 
           return (
@@ -179,10 +181,12 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
                   and strip above stay live. The lead or a chip opens the sheet first, so the blocks are live again
                   before its jump. */}
               <div
-                ref={scrollerRef}
                 {...inertProps(!isSheetOpen)}
-                onPointerDown={e => e.stopPropagation()}
-                className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-3 pb-6">
+                {...listGestureProps}
+                className={cx(
+                  'relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-3 pb-6',
+                  listGestureProps.className,
+                )}>
                 {[lead, ...others].map((item, index) => {
                   const isAfterThat = isLeadNext && index === 0;
 
@@ -219,9 +223,7 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
                     startDrag(e);
                   }}
                   onClick={guardClick(() => setIsOpen(true))}
-                  onWheel={e => {
-                    if (e.deltaY > 2) setIsOpen(true);
-                  }}
+                  onWheel={onCollapsedWheel}
                   style={{top: SHEET_PEEK, height: peek - SHEET_PEEK}}
                   className="absolute inset-x-0 z-1 cursor-pointer touch-none"
                 />

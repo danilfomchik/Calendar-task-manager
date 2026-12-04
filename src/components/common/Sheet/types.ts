@@ -45,3 +45,13 @@ export type TSheetProps = {
   className?: string;
   children: (api: TSheetApi) => ReactNode;
 };
+
+export type TUseSheetScrollGesturesArgs = {
+  isOpen: boolean;
+  setOpen: (isOpen: boolean) => void;
+};
+
+export type TListGestureArgs = {
+  startDrag: TSheetApi['startDrag'];
+  guardClick: TSheetApi['guardClick'];
+};
