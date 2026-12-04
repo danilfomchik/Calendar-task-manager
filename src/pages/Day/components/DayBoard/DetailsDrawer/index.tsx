@@ -20,11 +20,14 @@ import {TDetailsDrawerProps} from './types';
 // was, so the second click of a double-click would otherwise land on them
 const SETTLE_MS = 500;
 
+// The Day note never folds: it is Home's row, with no header to fold to, and two lines at rest with Show more
+const CAN_FOLD = Object.fromEntries(DETAIL_ORDER.map(key => [key, key !== 'note'])) as Record<TDetailKey, boolean>;
+
 // The Details drawer: Weather, Coming up (not on a free day, whose board lists the upcoming days), About this day and
 // the Day note beside the events board. From lg it is a column that scrolls with the page (not sticky: a busy day's
-// board and the drawer read as one page), its blocks at their natural height. The user can fold any block to its header
-// (useDrawerFolding); nothing folds by itself except a quiet AI insight. Its toggle closes it to a rail as tall as the
-// board: the content leaves first, then the column narrows (DayBoard animates the grid track) and the rail fades in;
+// board and the drawer read as one page), its blocks at their natural height. The user can fold any block but the Day
+// note to its header (useDrawerFolding); nothing folds by itself except a quiet AI insight. Its toggle closes it to a
+// rail as tall as the board: the content leaves first, then the column narrows (DayBoard animates the grid track) and the rail fades in;
 // opening plays it back the other way. The content keeps its open width throughout, so nothing reflows mid-move; the
 // narrowing column clips it from the left like a curtain. Shut, the content leaves the flow (absolute, clipped to the
 // rail), so the hidden blocks do not keep the page tall. Below lg the blocks follow the board in two columns and simply
@@ -46,20 +49,13 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
   // for themselves (Weather and About this day render nothing when the day has none)
   const isComingUpShown = Boolean(items.find(item => item.key === 'comingUp')?.isShown);
   const keys = useMemo(() => DETAIL_ORDER.filter(key => key !== 'comingUp' || isComingUpShown), [isComingUpShown]);
-  // an empty note is a single "Add a note" line: nothing to fold
-  const isNoteFilled = items.some(item => item.key === 'note' && item.status === 'filled');
-  const canFold = useMemo(
-    () =>
-      Object.fromEntries(DETAIL_ORDER.map(key => [key, key !== 'note' || isNoteFilled])) as Record<TDetailKey, boolean>,
-    [isNoteFilled],
-  );
   // a block with nothing worth its room (AI insight a Retry cannot fix now) starts folded to its one-word reading
   const quietKeys = useStableKeys(items.filter(item => item.isQuiet).map(item => item.key));
 
   // The folds hold while the drawer is shut (its content is hidden, not gone), so opening finds them as they were
   const {folded, isAnimated, keep, toggle} = useDrawerFolding(date, {
     isEnabled: isDrawerAvailable,
-    canFold,
+    canFold: CAN_FOLD,
     quietKeys,
   });
 
@@ -122,7 +118,7 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
                 <DrawerSlot
                   key={key}
                   blockKey={key}
-                  isFoldable={isDrawerAvailable && canFold[key]}
+                  isFoldable={isDrawerAvailable && CAN_FOLD[key]}
                   isFolded={folded.includes(key)}
                   isAnimated={isAnimated}
                   reading={readings[key] ?? ''}
