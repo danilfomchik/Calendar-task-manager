@@ -1,4 +1,5 @@
 import {RefObject, useLayoutEffect, useState} from 'react';
+import {flushSync} from 'react-dom';
 
 const GAP = 6;
 const MARGIN = 8;
@@ -63,7 +64,9 @@ export const usePopoverPosition = (
 
     place();
 
-    const observer = new ResizeObserver(place);
+    // flushed before paint: a panel that grows or shrinks (a note's Show more) while placed above its trigger would
+    // otherwise paint one frame at its old top with its new height, a visible flick
+    const observer = new ResizeObserver(() => flushSync(place));
     if (panelRef.current) observer.observe(panelRef.current);
     if (anchorRef.current) observer.observe(anchorRef.current);
     window.addEventListener('resize', place);

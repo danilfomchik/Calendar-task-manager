@@ -19,8 +19,11 @@ import {selectSelectedDate} from '@/redux/date/selectors';
 import {selectOpenedItems} from '@/redux/overflow/selectors';
 import {getDayPath} from '@/services/dateUtils';
 import {inertProps, stopPropagation} from '@/services/dom';
+import {cx} from '@/services/utils';
 
+import PeekNote from './PeekNote';
 import SheetAddButton from './SheetAddButton';
+import {getCollapsedListGestures} from './collapsedListGestures';
 import {SHEET_TOP_GAP} from './constants';
 import {TBottomSheetProps} from './types';
 
@@ -47,7 +50,7 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
       isEscapeDisabled={openedItems > 0}
       layerClassName="fixed z-40 md:hidden"
       className="bg-surface-raised shadow-sheet">
-      {({isOpen, toggle, startDrag, guardClick}) => (
+      {({isOpen, progress, toggle, startDrag, guardClick}) => (
         <>
           {/* 24px visually, but a 44px tall hit area: the pseudo-element hangs 20px down over the date row (itself a
               drag area) without adding height to the peek */}
@@ -102,7 +105,12 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
               padding, so rows keep the header's width whether the list scrolls or not. Exact in Chromium (a 4px
               scrollbar, index.css); Firefox's thin scrollbar is a little wider, so there rows sit a few px narrower.
               Its top padding, equal to the bottom, is budgeted in SHEET_PEEK (constants.ts). */}
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 pointer-fine:pr-3 pointer-fine:scrollbar-gutter-stable">
+          <div
+            {...getCollapsedListGestures({isOpen, open: () => setIsExpanded(true), startDrag, guardClick})}
+            className={cx(
+              'min-h-0 flex-1 px-4 py-6 pointer-fine:pr-3 pointer-fine:scrollbar-gutter-stable',
+              isOpen ? 'overflow-y-auto' : 'touch-none overflow-y-hidden',
+            )}>
             {eventsCount === 0 ? (
               <AgendaEmpty date={selectedDate} placement="sheet" />
             ) : (
@@ -121,6 +129,9 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
             className="shrink-0 border-t border-line bg-surface-raised p-4">
             <DayNote date={selectedDate} />
           </div>
+
+          {/* The collapsed sheet's Day note: a small button in the peek's bottom right corner */}
+          <PeekNote date={selectedDate} isOpen={isOpen} progress={progress} peek={peek} />
         </>
       )}
     </Sheet>

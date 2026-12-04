@@ -31,8 +31,8 @@ const PEEK_PARTS = {
 // Visible height of the sheet when collapsed, where the screen allows it (useSheetPeek lowers it on short phones so
 // the Month grid always keeps its six rows); the calendar reserves the same space. It must show three whole event
 // rows, so a busy day reads as a list rather than one row. A free day's Next event row and the start of After that fit
-// as well (the rest scrolls). The Day note is pinned at the foot of the sheet, so it stays out of the peek. Cut header
-// padding before dropping a row if the header grows.
+// as well (the rest scrolls). The Day note is pinned at the foot of the sheet, so it stays out of the peek; collapsed, a small button (PeekNote)
+// floats over the peek's corner instead. Cut header padding before dropping a row if the header grows.
 export const SHEET_PEEK = Object.values(PEEK_PARTS).reduce((sum, part) => sum + part, 0);
 
 // --height-home-header below md (index.css), where the Bottom sheet lives
@@ -51,3 +51,16 @@ export const SHEET_PEEK_MIN = 24;
 // Space above the expanded sheet: the shared default gap plus the mobile header, which the sheet's fixed layer also
 // covers (for the backdrop), so the expanded sheet stops below the header
 export const SHEET_TOP_GAP = SHEET_DEFAULT_TOP_GAP + HOME_HEADER_HEIGHT_MOBILE;
+
+// The collapsed sheet's Day note button (PeekNote): its size and its inset from the peek's right and bottom edges (px)
+export const PEEK_NOTE_SIZE = 44;
+export const PEEK_NOTE_INSET = 12;
+// Below this peek the button would sit over the sheet's header (a short phone shows little more than the date block);
+// the Day note is still in the expanded sheet
+export const PEEK_NOTE_MIN_PEEK = 160;
+// How far into an opening (0 to 1) the button has faded out completely
+export const PEEK_NOTE_FADE_END = 0.15;
+
+// A downward wheel or trackpad scroll over the collapsed list beyond this many px opens the sheet (smaller deltas are
+// noise)
+export const WHEEL_OPEN_DELTA = 2;

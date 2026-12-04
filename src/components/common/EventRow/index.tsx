@@ -12,11 +12,14 @@ import {cx} from '@/services/utils';
 
 import {TEventRowProps, TEventRowSurface} from './types';
 
-// a hovered row (and its cap) lifts one step above the surface it sits on
+// a hovered row (and its cap) lifts one step above the surface it sits on. On the raised surface (the Bottom sheet)
+// the cap is not sunken at rest (REST_CAP_CLASS): it is as transparent as the row, so the number sits on the sheet.
 const HOVER_CLASS: Record<TEventRowSurface, {row: string; cap: string}> = {
   base: {row: 'hover:bg-surface-raised', cap: 'group-hover:bg-surface-raised'},
   raised: {row: 'hover:bg-surface-overlay', cap: 'group-hover:bg-surface-overlay'},
 };
+
+const REST_CAP_CLASS: Record<TEventRowSurface, string | undefined> = {base: undefined, raised: 'bg-transparent'};
 
 // One event row, the same in the Agenda panel, the Bottom sheet and the Day board, in the Week strip's language: a
 // sunken cap at the left holding the event's place in the day (a Headline-face figure, so the last row reads back the
@@ -62,7 +65,12 @@ const EventRow = ({event, position, isDimmed, isHighlighted = false, surface = '
         )}
       />
       <EventRowCap
-        className={cx(EVENT_ROW_CAP_STACK_CLASS, 'gap-1.5 pt-2.5', !isDimmed && HOVER_CLASS[surface].cap)}
+        className={cx(
+          EVENT_ROW_CAP_STACK_CLASS,
+          'gap-1.5 pt-2.5',
+          REST_CAP_CLASS[surface],
+          !isDimmed && HOVER_CLASS[surface].cap,
+        )}
         // mt-auto: keeps the bar on the cap's floor when there is no figure above it
         barClassName={cx('mt-auto', calendarBarClass(isDimmed))}>
         {position !== null && (
