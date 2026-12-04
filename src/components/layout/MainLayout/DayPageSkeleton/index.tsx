@@ -10,8 +10,8 @@ import {
   DRAWER_SHUT_GRID_CLASS,
   HIDE_DETAILS_BAR_FRAME_CLASS,
 } from '@/services/dayBoardLayoutClasses';
-import {BOARD_CAP_CLASS, BOARD_FRAME_CLASS, BOARD_ITEM_CLASS} from '@/services/dayBoardRowClasses';
 import {readDrawerOpen} from '@/services/dayDrawerPreference';
+import {EVENT_ROW_CAP_CLASS, EVENT_ROW_FRAME_CLASS, EVENT_ROW_ITEM_CLASS} from '@/services/eventRowClasses';
 import {cx} from '@/services/utils';
 
 import {TDayPageSkeletonProps} from './types';
@@ -69,10 +69,10 @@ const DayPageSkeleton = ({date}: TDayPageSkeletonProps) => {
                 <div className="flex h-10.5 items-end pb-3">
                   <SkeletonLine className="h-7 w-28" />
                 </div>
-                <div className={cx('flex flex-col', BOARD_FRAME_CLASS)}>
+                <div className={cx('flex flex-col', EVENT_ROW_FRAME_CLASS)}>
                   {['w-48', 'w-36', 'w-56'].map(width => (
-                    <div key={width} className={cx('flex h-15.5 items-stretch', BOARD_ITEM_CLASS)}>
-                      <span className={BOARD_CAP_CLASS} />
+                    <div key={width} className={cx('flex h-15.5 items-stretch', EVENT_ROW_ITEM_CLASS)}>
+                      <span className={EVENT_ROW_CAP_CLASS} />
                       <div className="flex items-center pl-3 md:pl-4">
                         <SkeletonLine className={cx('h-4', width)} />
                       </div>

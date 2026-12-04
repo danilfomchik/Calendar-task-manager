@@ -1,6 +1,7 @@
 import moment from 'moment';
 import {useSelector} from 'react-redux';
 
+import {useEventsList} from '@/hooks/useEventsList';
 import {useDayConditions} from '@/pages/Day/components/DayBoard/Weather/useDayConditions';
 import {selectDayNote} from '@/redux/dayNotes/selectors';
 import {formatTemperatureRange, formatWeatherReading} from '@/services/conditions/conditionsFormat';
@@ -10,7 +11,6 @@ import {DAY_SHORT_FORMAT, TDateKey, formatDay, formatEventsCount, getTodayKey} f
 import {SUMMARY_TEXT} from './MobileDetails/constants';
 import {NOTHING_COMING_UP_TEXT} from './constants';
 import {TDetailItem, TDetailStatus} from './types';
-import {useBoardEvents} from './useBoardEvents';
 import {useComingUp} from './useComingUp';
 
 // The day's detail blocks (Weather, Coming up, the Day note) as one-line readings, for the phone Details sheet and the folded drawer
@@ -18,7 +18,7 @@ import {useComingUp} from './useComingUp';
 // is not shown in either: the board itself leads on to the Next event and After that, so the upcoming days are listed
 // once, on the board.
 export const useDetailItems = (date: TDateKey): TDetailItem[] => {
-  const isFreeDay = useBoardEvents(date).length === 0;
+  const isFreeDay = !useEventsList(date)?.length;
   const {source, location, data, isFetching: isWeatherFetching} = useDayConditions(date);
   const upcoming = useComingUp(date);
   const note = useSelector(selectDayNote(date));

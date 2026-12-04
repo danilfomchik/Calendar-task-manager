@@ -7,7 +7,7 @@ import ArrowRight from '@/components/ui/icons/ArrowRight';
 import {getRelativeWhen} from '@/pages/Day/components/DayBoard/getRelativeWhen';
 import {getEventColor} from '@/services/calendars';
 import {formatDay, getDayPath} from '@/services/dateUtils';
-import {BOARD_ROW_CLASS} from '@/services/dayBoardRowClasses';
+import {EVENT_ROW_CLASS} from '@/services/eventRowClasses';
 import {formatEventCaption} from '@/services/eventUtils';
 import {calendarColorStyle} from '@/services/styles';
 import {cx} from '@/services/utils';
@@ -28,7 +28,7 @@ const NextEventRow = ({event, moreCount, viewedDate}: TNextEventRowProps) => {
       aria-label={`Next event: ${event.title}${moreCount > 0 ? ` and ${moreCount} more` : ''}, ${formatDay(day)}. Open that day`}
       style={calendarColorStyle(getEventColor(event))}
       className={cx(
-        BOARD_ROW_CLASS,
+        EVENT_ROW_CLASS,
         'group transition-colors hover:bg-surface-raised focus-visible:-outline-offset-2 motion-reduce:transition-none',
       )}>
       <EventRowCap

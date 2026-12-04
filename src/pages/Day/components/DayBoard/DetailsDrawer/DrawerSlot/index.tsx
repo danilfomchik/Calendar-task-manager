@@ -32,7 +32,7 @@ const DrawerSlot = ({blockKey, isFoldable, isFolded, isAnimated, reading, onTogg
   );
 
   return (
-    <div ref={slotRef} data-detail={blockKey} className="min-w-0 empty:hidden">
+    <div ref={slotRef} className="min-w-0 empty:hidden">
       <DrawerSlotContext.Provider value={value}>{children}</DrawerSlotContext.Provider>
     </div>
   );

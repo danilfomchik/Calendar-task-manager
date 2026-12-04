@@ -3,7 +3,7 @@ import {useEffect, useRef} from 'react';
 import {useOpenEventForm} from '@/hooks/useOpenEventForm';
 import {usePrefersReducedMotion} from '@/hooks/usePrefersReducedMotion';
 import {getEventColor} from '@/services/calendars';
-import {BOARD_ROW_CLASS} from '@/services/dayBoardRowClasses';
+import {EVENT_ROW_CLASS} from '@/services/eventRowClasses';
 import {formatEventCaption} from '@/services/eventUtils';
 import {calendarBarClass, calendarColorStyle} from '@/services/styles';
 import {cx} from '@/services/utils';
@@ -41,7 +41,7 @@ const EventRow = ({event, position, isDimmed, isHighlighted = false}: TEventRowP
       onClick={isDimmed ? undefined : () => openEdit(event)}
       style={calendarColorStyle(getEventColor(event))}
       className={cx(
-        BOARD_ROW_CLASS,
+        EVENT_ROW_CLASS,
         'group relative text-left transition-colors focus-visible:-outline-offset-2',
         isDimmed ? 'cursor-not-allowed' : 'cursor-pointer hover:bg-surface-raised',
       )}>
