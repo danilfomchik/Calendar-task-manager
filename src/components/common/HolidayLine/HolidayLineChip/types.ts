@@ -1,6 +1,6 @@
 import {ButtonHTMLAttributes, Ref} from 'react';
 
-import {THolidayLineStatus} from '@/pages/Main/components/HolidayLine/types';
+import {THolidayLineStatus} from '@/components/common/HolidayLine/types';
 
 // Extra button attributes (onClick, aria-expanded, aria-haspopup, aria-controls...) are passed to the chip so a
 // caller can turn it into a popover trigger; the ref is forwarded to the same button

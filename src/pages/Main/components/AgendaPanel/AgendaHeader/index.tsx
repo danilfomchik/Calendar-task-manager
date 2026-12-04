@@ -1,7 +1,7 @@
 import CalendarMix from '@/components/common/CalendarMix';
 import EventsTotal from '@/components/common/EventsTotal';
+import HolidayLine from '@/components/common/HolidayLine';
 import DayHeading from '@/pages/Main/components/DayHeading';
-import HolidayLine from '@/pages/Main/components/HolidayLine';
 
 import {TAgendaHeaderProps} from './types';
 

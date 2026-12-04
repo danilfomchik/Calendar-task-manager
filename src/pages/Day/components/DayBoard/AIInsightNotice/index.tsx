@@ -1,11 +1,11 @@
 import {AI_INSIGHTS_FOOTNOTE} from '@/components/common/AIInsightsBody/constants';
+import {describeAIFailure} from '@/components/common/HolidayLine/describeAIFailure';
 import SparkleIcon from '@/components/ui/icons/SparkleIcon';
 import {useAIInsights} from '@/redux/dateHolidaysGenerator/useAIInsights';
 
 import DrawerBlock from '../DrawerBlock';
 import BlockAction from '../DrawerBlock/BlockAction';
 import {useKeepingAction} from '../DrawerSlotContext';
-import {describeAIFailure} from '../describeAIFailure';
 import {useRetry} from '../useRetry';
 import {TAIInsightNoticeProps} from './types';
 
