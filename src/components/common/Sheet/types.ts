@@ -45,3 +45,9 @@ export type TSheetProps = {
   className?: string;
   children: (api: TSheetApi) => ReactNode;
 };
+
+export type TUseSheetScrollGesturesArgs = {
+  isOpen: boolean;
+  open: () => void;
+  close: () => void;
+};

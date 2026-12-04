@@ -60,7 +60,3 @@ export const PEEK_NOTE_INSET = 12;
 export const PEEK_NOTE_MIN_PEEK = 160;
 // How far into an opening (0 to 1) the button has faded out completely
 export const PEEK_NOTE_FADE_END = 0.15;
-
-// A downward wheel or trackpad scroll over the collapsed list beyond this many px opens the sheet (smaller deltas are
-// noise)
-export const WHEEL_OPEN_DELTA = 2;
