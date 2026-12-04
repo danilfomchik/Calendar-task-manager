@@ -5,6 +5,7 @@ import {Link} from 'react-router';
 
 import CalendarMix from '@/components/common/CalendarMix';
 import DayNote from '@/components/common/DayNote';
+import EventRow from '@/components/common/EventRow';
 import EventsTotal from '@/components/common/EventsTotal';
 import HolidayLine from '@/components/common/HolidayLine';
 import Sheet from '@/components/common/Sheet';
@@ -13,14 +14,16 @@ import ArrowRight from '@/components/ui/icons/ArrowRight';
 import {useEventsList} from '@/hooks/useEventsList';
 import {useMediaQuery} from '@/hooks/useMediaQuery';
 import AgendaEmpty from '@/pages/Main/components/AgendaEmpty';
-import AgendaEvent from '@/pages/Main/components/AgendaPanel/AgendaEvent';
 import DayHeading from '@/pages/Main/components/DayHeading';
 import {selectSelectedDate} from '@/redux/date/selectors';
 import {isEventDimmed} from '@/redux/myCalendars/helpers';
 import {selectActiveCalendars} from '@/redux/myCalendars/selectors';
 import {selectOpenedItems} from '@/redux/overflow/selectors';
 import {getDayPath} from '@/services/dateUtils';
+import {BOARD_FRAME_CLASS, BOARD_ITEM_CLASS} from '@/services/dayBoardRowClasses';
 import {inertProps, stopPropagation} from '@/services/dom';
+import {getEventPosition} from '@/services/eventUtils';
+import {cx} from '@/services/utils';
 
 import SheetAddButton from './SheetAddButton';
 import {SHEET_TOP_GAP} from './constants';
@@ -109,13 +112,19 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
             {eventsCount === 0 ? (
               <AgendaEmpty date={selectedDate} placement="sheet" />
             ) : (
-              <ul className="flex flex-col gap-1.5">
-                {events?.map(event => (
-                  <li key={event.id}>
-                    <AgendaEvent event={event} isDisabled={isEventDimmed(activeCalendars, event.eventCalendar)} />
+              // the Day board's framed list, as in the Agenda panel; on the base surface, so a row's hover lifts it to
+              // the sheet's raised surface
+              <ol aria-label="Events" className={cx(BOARD_FRAME_CLASS, 'bg-surface-base')}>
+                {events?.map((event, i) => (
+                  <li key={event.id} className={BOARD_ITEM_CLASS}>
+                    <EventRow
+                      event={event}
+                      position={getEventPosition(i, eventsCount)}
+                      isDimmed={isEventDimmed(activeCalendars, event.eventCalendar)}
+                    />
                   </li>
                 ))}
-              </ul>
+              </ol>
             )}
           </div>
 

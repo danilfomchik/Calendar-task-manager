@@ -22,8 +22,8 @@ const PEEK_PARTS = {
   bandBottom: 8 + 1,
   // the list's top padding (`py-6`, the same as its bottom)
   listTop: 24,
-  // three 60px event rows with two 6px gaps
-  threeRows: 3 * 60 + 2 * 6,
+  // three 62px event rows in the board's frame: its strong top rule and the two hairlines between the rows
+  threeRows: 1 + 3 * 62 + 2 * 1,
   // check it at 390x844: the third row should end this far above the peek's edge
   margin: 5,
 };

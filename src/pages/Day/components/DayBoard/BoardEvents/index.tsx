@@ -1,9 +1,10 @@
 import CalendarMix from '@/components/common/CalendarMix';
+import EventRow from '@/components/common/EventRow';
 import {eventsNoun} from '@/services/dateUtils';
 import {BOARD_FRAME_CLASS, BOARD_ITEM_CLASS} from '@/services/dayBoardRowClasses';
+import {getEventPosition} from '@/services/eventUtils';
 
 import {useBoardEvents} from '../useBoardEvents';
-import BoardEventRow from './BoardEventRow';
 import BoardFreeDay from './BoardFreeDay';
 import {TBoardEventsProps} from './types';
 
@@ -26,7 +27,7 @@ const BoardEvents = ({date}: TBoardEventsProps) => {
         <ol aria-label="Events" className={BOARD_FRAME_CLASS}>
           {events.map(({event, isDimmed}, i) => (
             <li key={event.id} className={BOARD_ITEM_CLASS}>
-              <BoardEventRow event={event} position={events.length > 1 ? i + 1 : null} isDimmed={isDimmed} />
+              <EventRow event={event} position={getEventPosition(i, events.length)} isDimmed={isDimmed} />
             </li>
           ))}
         </ol>
