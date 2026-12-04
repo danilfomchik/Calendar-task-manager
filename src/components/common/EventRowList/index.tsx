@@ -12,7 +12,7 @@ import {TEventRowListProps} from './types';
 // A day's events as one framed list of Event rows (a strong rule above and below, hairlines between), the same in the
 // Agenda panel, the Bottom sheet and the Day board. Rows are numbered in stored order once there are two or more (a
 // lone "1" would only repeat the events total), and an event the Calendar filter leaves out stays as a Dimmed row.
-const EventRowList = ({events, highlightedEventId = null, className}: TEventRowListProps) => {
+const EventRowList = ({events, highlightedEventId = null, surface, className}: TEventRowListProps) => {
   const activeCalendars = useSelector(selectActiveCalendars);
 
   return (
@@ -24,6 +24,7 @@ const EventRowList = ({events, highlightedEventId = null, className}: TEventRowL
             position={getEventPosition(i, events.length)}
             isDimmed={isEventDimmed(activeCalendars, event.eventCalendar)}
             isHighlighted={event.id === highlightedEventId}
+            surface={surface}
           />
         </li>
       ))}

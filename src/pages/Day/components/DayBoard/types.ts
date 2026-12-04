@@ -17,7 +17,7 @@ export type TDetailStatus = 'loading' | 'unavailable' | 'empty' | 'filled';
 // One block of the details as a one-line reading: a status, its text (a short form for a Details sheet chip, a fuller
 // one for the sheet's lead block, the accessible name and a folded drawer block), and whether the day has it at all
 // (Weather is absent outside Open-Meteo's range, Coming up on a free day). Its names and quirks are in
-// DETAIL_META. The Holiday line is no detail: it has no reading, chip or tab, and never folds.
+// DETAIL_META. The Holiday line is no detail: it has no reading or chip, and never folds.
 export type TDetailItem = {
   key: TDetailKey;
   status: TDetailStatus;

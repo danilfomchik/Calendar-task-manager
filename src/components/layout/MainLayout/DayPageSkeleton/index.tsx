@@ -11,6 +11,7 @@ import {
   HIDE_DETAILS_BAR_FRAME_CLASS,
 } from '@/services/dayBoardLayoutClasses';
 import {readDrawerOpen} from '@/services/dayDrawerPreference';
+import {SHEET_PEEK, SHEET_PEEK_PARTS} from '@/services/detailsSheetPeek';
 import {EVENT_ROW_CAP_CLASS, EVENT_ROW_FRAME_CLASS, EVENT_ROW_ITEM_CLASS} from '@/services/eventRowClasses';
 import {cx} from '@/services/utils';
 
@@ -116,10 +117,14 @@ const DayPageSkeleton = ({date}: TDayPageSkeletonProps) => {
         </div>
       </div>
 
-      {/* the Details sheet's collapsed strip on phones, SHEET_PEEK (76) tall: the grab handle band (20) over the strip of
-          the lead block and the chips (56) */}
-      <div aria-hidden className="flex h-19 shrink-0 flex-col border-t border-line-strong bg-surface-overlay md:hidden">
-        <div className="flex h-5 shrink-0 items-center justify-center">
+      {/* the Details sheet's collapsed header on phones, SHEET_PEEK tall: the grab handle band over the strip of the
+          lead block and the chips, then, with AI insights on, the Holiday line's reserved band, left blank as most
+          days have no holiday */}
+      <div
+        aria-hidden
+        style={{height: SHEET_PEEK}}
+        className="flex shrink-0 flex-col border-t border-line-strong bg-surface-overlay md:hidden">
+        <div style={{height: SHEET_PEEK_PARTS.handle}} className="flex shrink-0 items-center justify-center">
           <span className="h-1 w-10 bg-line-strong" />
         </div>
         {/* Quick add's top hairline rules it off below, as on the live page */}
@@ -130,6 +135,7 @@ const DayPageSkeleton = ({date}: TDayPageSkeletonProps) => {
           </div>
           <div className="w-39 border-l border-line-strong/70" />
         </div>
+        <div style={{height: SHEET_PEEK_PARTS.holidayLine}} className="shrink-0" />
       </div>
 
       <div

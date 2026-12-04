@@ -106,9 +106,9 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
             {eventsCount === 0 ? (
               <AgendaEmpty date={selectedDate} placement="sheet" />
             ) : (
-              // the Day board's framed list, as in the Agenda panel; on the base surface, so a row's hover lifts it to
-              // the sheet's raised surface
-              <EventRowList events={events ?? []} className="bg-surface-base" />
+              // the Day board's framed list, as in the Agenda panel, but transparent on the sheet's raised surface, so
+              // a row's hover lifts it to the overlay surface of the header band
+              <EventRowList events={events ?? []} surface="raised" />
             )}
           </div>
 

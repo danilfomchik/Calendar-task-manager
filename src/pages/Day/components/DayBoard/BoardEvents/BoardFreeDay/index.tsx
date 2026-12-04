@@ -5,7 +5,7 @@ import NothingPlannedAfter from '@/components/common/NothingPlannedAfter';
 import {useEventsList} from '@/hooks/useEventsList';
 import {useNextEvent} from '@/hooks/useNextEvent';
 import UpcomingDayRow from '@/pages/Day/components/DayBoard/UpcomingDayRow';
-import {useComingUp} from '@/pages/Day/components/DayBoard/useComingUp';
+import {useAfterThat} from '@/pages/Day/components/DayBoard/useAfterThat';
 import {getTodayKey} from '@/services/dateUtils';
 import {
   EVENT_ROW_BODY_CLASS,
@@ -31,8 +31,7 @@ const BoardFreeDay = ({date}: TBoardFreeDayProps) => {
   // the Next event's day's other events, as Coming up's "+N more" counted them
   // (the hook can't be skipped, so it reads the Viewed day when there is no Next event, and the count goes unused)
   const nextDayCount = useEventsList(nextEvent?.date ?? date)?.filter(Boolean).length ?? 0;
-  // the hook can't be skipped, so it reads from the Viewed day when there is no Next event
-  const afterThat = useComingUp(nextEvent?.date ?? date);
+  const afterThat = useAfterThat(date, nextEvent?.date ?? null);
   const isPast = moment(date).isBefore(getTodayKey(), 'day');
 
   return (
@@ -74,7 +73,7 @@ const BoardFreeDay = ({date}: TBoardFreeDayProps) => {
         </section>
       )}
 
-      {nextEvent && afterThat.length > 0 && (
+      {afterThat.length > 0 && (
         <section aria-labelledby="board-after-heading">
           <h3 id="board-after-heading" className={LIST_HEADING_CLASS}>
             After that

@@ -3,8 +3,8 @@ import {TDetailKey} from './types';
 // The day's details, top to bottom in the Details drawer and the Details sheet
 export const DETAIL_ORDER: TDetailKey[] = ['weather', 'comingUp', 'note'];
 
-// The Holiday line is no detail (no reading, chip, tab or fold): in the Details drawer it sits just above this one,
-// where the AI insights block was; in the Details sheet it heads the open stack
+// The Holiday line is no detail (no reading, chip or fold): in the Details drawer it sits just above this one, where
+// the AI insights block was; in the Details sheet it is in the header, under the strip
 export const HOLIDAY_LINE_BEFORE: TDetailKey = 'note';
 
 // Everything about a detail that is not its component (DETAIL_BLOCKS), keyed once so neither the drawer nor the sheet

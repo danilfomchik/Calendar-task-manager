@@ -7,17 +7,6 @@ export const SHEET_LAYER_CLASS = 'z-30 md:hidden';
 // just the board
 export const SHEET_TOP_GAP = 16;
 
-// What the collapsed sheet shows (px). Keep each part in step with its class in DetailsSheet/index.tsx (the Quick add
-// bar's hairline separates the peek from the bar).
-const PEEK_PARTS = {
-  // the grab handle, `h-5` (its 44px hit area, `before:h-11`, overlaps the strip)
-  handle: 20,
-  // the strip of the lead block and the chips, `h-14`
-  strip: 56,
-};
-
-export const SHEET_PEEK = Object.values(PEEK_PARTS).reduce((sum, part) => sum + part, 0);
-
 // On a short day the collapsed sheet grows into the room the board leaves (useGrownPeek), but only once that room is at
 // least about a block header more than SHEET_PEEK, so it never shows a sliver of a block
 export const PEEK_GROW_THRESHOLD = 48;
