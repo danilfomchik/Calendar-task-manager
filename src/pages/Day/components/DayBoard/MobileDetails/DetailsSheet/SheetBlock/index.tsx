@@ -1,4 +1,4 @@
-import {DETAIL_META} from '@/pages/Day/components/DayBoard/MobileDetails/constants';
+import {DETAIL_META} from '@/pages/Day/components/DayBoard/constants';
 import {NOTHING_COMING_UP_TEXT} from '@/pages/Day/components/DayBoard/constants';
 import {DETAIL_BLOCKS} from '@/pages/Day/components/DayBoard/detailBlocks';
 

@@ -5,7 +5,7 @@ import {useTransientFlag} from '@/hooks/useTransientFlag';
 import {focusFirstControl} from '@/services/dom';
 import {cx} from '@/services/utils';
 
-import {DETAILS_DRAWER_CONTENT_ID, DETAIL_ORDER, DRAWER_META} from '../constants';
+import {DETAILS_DRAWER_CONTENT_ID, DETAIL_META, DETAIL_ORDER, HOLIDAY_LINE_BEFORE} from '../constants';
 import {DETAIL_BLOCKS} from '../detailBlocks';
 import {TDetailKey} from '../types';
 import {useDetailItems} from '../useDetailItems';
@@ -111,7 +111,7 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
             )}>
             {keys.map(key => {
               const Block = DETAIL_BLOCKS[key];
-              const {canFold, hasHolidayLineAbove} = DRAWER_META[key];
+              const {canFold} = DETAIL_META[key];
 
               const slot = (
                 <DrawerSlot
@@ -127,7 +127,7 @@ const DetailsDrawer = ({date, isOpen, onToggle, isDrawerAvailable}: TDetailsDraw
                 </DrawerSlot>
               );
 
-              if (!hasHolidayLineAbove) return slot;
+              if (key !== HOLIDAY_LINE_BEFORE) return slot;
 
               // The Holiday line: a plain row, never folded, rendering nothing (so no gap) on a day with no holiday or
               // with AI off. Across both columns from md to lg, as the board's header line. The block below it is

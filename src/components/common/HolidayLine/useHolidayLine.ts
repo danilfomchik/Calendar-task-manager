@@ -79,14 +79,14 @@ export const useHolidayLine = (date: string): THolidayLineState => {
   }
 
   const base = {isEnabled, isRetrying, retry};
-  const without = (status: 'loading' | 'none'): THolidayLineState => ({
+  const answerless = (status: 'loading' | 'none'): THolidayLineState => ({
     ...base,
     status,
     insights: null,
     name: null,
     failure: null,
   });
-  const failed = (reason: TAIFailure): THolidayLineState => ({
+  const errorState = (reason: TAIFailure): THolidayLineState => ({
     ...base,
     status: 'error',
     insights: null,
@@ -94,16 +94,16 @@ export const useHolidayLine = (date: string): THolidayLineState => {
     failure: describeAIFailure(reason),
   });
 
-  if (!isEnabled) return without('none');
-  if (!isSettled) return without('loading');
-  if (failure) return failed(failure);
+  if (!isEnabled) return answerless('none');
+  if (!isSettled) return answerless('loading');
+  if (failure) return errorState(failure);
   // keep the error row (spinner on) while retrying instead of swapping to the skeleton and back
-  if (isRetrying) return failed(lastFailure?.date === settled ? lastFailure.failure : FAILED);
+  if (isRetrying) return errorState(lastFailure?.date === settled ? lastFailure.failure : FAILED);
   // a request that ran too long shows the same row, as a retryable failure
-  if (isTimedOut) return failed(FAILED);
-  if (isFetching) return without('loading');
+  if (isTimedOut) return errorState(FAILED);
+  if (isFetching) return answerless('loading');
 
   const name = insights?.holiday?.name;
 
-  return insights && name ? {...base, status: 'holiday', insights, name, failure: null} : without('none');
+  return insights && name ? {...base, status: 'holiday', insights, name, failure: null} : answerless('none');
 };

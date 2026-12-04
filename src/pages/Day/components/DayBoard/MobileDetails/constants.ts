@@ -1,5 +1,3 @@
-import {TDetailKey} from '@/pages/Day/components/DayBoard/types';
-
 // The layer the sheet lives in on phones fills the Day page's area under the Masthead and above Quick add (the scroller
 // and the strip's band below it), so the sheet stops above Quick add and the thumb-zone bar stays usable under it open
 export const SHEET_LAYER_CLASS = 'z-30 md:hidden';
@@ -26,15 +24,6 @@ export const PEEK_GROW_THRESHOLD = 48;
 
 // The grown peek stops this far short of the open sheet, so opening still visibly moves it
 export const PEEK_OPEN_MARGIN = 44;
-
-// What each detail is called in the sheet, keyed once so no component branches on the key: `label` (the block's name),
-// `leadLabel` (the caption over it when it leads the strip: Coming up leads with what is "Next"), `isSlimWhenEmpty`
-// (the stacked sheet shows one slim row instead of the block)
-export const DETAIL_META: Record<TDetailKey, {label: string; leadLabel: string; isSlimWhenEmpty: boolean}> = {
-  weather: {label: 'Weather', leadLabel: 'Weather', isSlimWhenEmpty: false},
-  comingUp: {label: 'Coming up', leadLabel: 'Next', isSlimWhenEmpty: true},
-  note: {label: 'Note', leadLabel: 'Note', isSlimWhenEmpty: false},
-};
 
 // Readings that are not data (weather, dates) but state: the chips' captions and the words for an empty block. A
 // loading chip draws a pulsing bar instead of a word (DetailChip), so `loading` is only its spoken reading. An empty

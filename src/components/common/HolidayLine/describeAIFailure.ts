@@ -9,8 +9,9 @@ export type TAIFailureCopy = {
   canRetry: boolean;
 };
 
-// Why AI insights have no answer, in the Holiday line's words, and whether Retry is offered: a refused key cannot be
-// fixed by retrying, so it offers none
+// Why AI insights have no answer, in the Holiday line's words, and whether Retry is offered: only where it could help.
+// A refused key cannot be fixed by retrying, and once a Retry has failed too ("Unavailable") trying again just now is
+// pointless, so neither offers one
 export const describeAIFailure = (failure: TAIFailure): TAIFailureCopy => {
   switch (failure.kind) {
     case 'refused':
@@ -29,7 +30,7 @@ export const describeAIFailure = (failure: TAIFailure): TAIFailureCopy => {
       return {
         message: 'Still couldn’t load AI insight. Try again later.',
         line: 'Unavailable',
-        canRetry: true,
+        canRetry: false,
       };
     case 'failed':
       return {

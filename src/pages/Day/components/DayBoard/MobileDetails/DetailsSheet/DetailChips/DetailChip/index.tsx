@@ -1,5 +1,5 @@
 import DetailIcon from '@/pages/Day/components/DayBoard/MobileDetails/DetailsSheet/DetailIcon';
-import {DETAIL_META} from '@/pages/Day/components/DayBoard/MobileDetails/constants';
+import {DETAIL_META} from '@/pages/Day/components/DayBoard/constants';
 import {cx} from '@/services/utils';
 
 import {TDetailChipProps} from './types';

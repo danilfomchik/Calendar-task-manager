@@ -3,7 +3,7 @@ import {useEffect, useMemo, useState} from 'react';
 import {readPreference, writePreference} from '@/services/storage';
 import {StorageKeys} from '@/types/types';
 
-import {DETAIL_ORDER, DRAWER_META} from './constants';
+import {DETAIL_META, DETAIL_ORDER} from './constants';
 import {TDetailKey} from './types';
 
 type TDrawerFoldingOptions = {
@@ -19,13 +19,13 @@ const readFolded = (): TDetailKey[] => {
 
 // The Details drawer's folding (lg and up). Only the user folds: the drawer scrolls with the page, so nothing folds to
 // make room, and nothing folds by itself. Hand folds are remembered across days and visits; a stored fold for a block
-// that cannot fold (DRAWER_META, the Day note) is ignored.
+// that cannot fold (DETAIL_META, the Day note) is ignored.
 export const useDrawerFolding = ({isEnabled}: TDrawerFoldingOptions) => {
   const [manualFolded, setManualFolded] = useState(readFolded);
   const [isAnimated, setIsAnimated] = useState(false);
 
   const folded = useMemo(
-    () => (isEnabled ? DETAIL_ORDER.filter(key => DRAWER_META[key].canFold && manualFolded.includes(key)) : []),
+    () => (isEnabled ? DETAIL_ORDER.filter(key => DETAIL_META[key].canFold && manualFolded.includes(key)) : []),
     [isEnabled, manualFolded],
   );
 

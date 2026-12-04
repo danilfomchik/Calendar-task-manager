@@ -1,15 +1,15 @@
 import {useEffect, useRef} from 'react';
 
+import EventRowCap from '@/components/common/EventRowCap';
+import EventRowText from '@/components/common/EventRowText';
 import {useOpenEventForm} from '@/hooks/useOpenEventForm';
 import {usePrefersReducedMotion} from '@/hooks/usePrefersReducedMotion';
 import {getEventColor} from '@/services/calendars';
-import {EVENT_ROW_CLASS} from '@/services/eventRowClasses';
+import {EVENT_ROW_CAP_STACK_CLASS, EVENT_ROW_CLASS, EVENT_ROW_CONTROL_CLASS} from '@/services/eventRowClasses';
 import {formatEventCaption} from '@/services/eventUtils';
 import {calendarBarClass, calendarColorStyle} from '@/services/styles';
 import {cx} from '@/services/utils';
 
-import EventRowCap from './EventRowCap';
-import EventRowText from './EventRowText';
 import {TEventRowProps} from './types';
 
 // One event row, the same in the Agenda panel, the Bottom sheet and the Day board, in the Week strip's language: a
@@ -42,7 +42,8 @@ const EventRow = ({event, position, isDimmed, isHighlighted = false}: TEventRowP
       style={calendarColorStyle(getEventColor(event))}
       className={cx(
         EVENT_ROW_CLASS,
-        'group relative text-left transition-colors focus-visible:-outline-offset-2',
+        EVENT_ROW_CONTROL_CLASS,
+        'relative text-left',
         isDimmed ? 'cursor-not-allowed' : 'cursor-pointer hover:bg-surface-raised',
       )}>
       {/* the highlight: a green frame and a faint green wash that light at once and fade out slowly, so the eye finds
@@ -55,10 +56,7 @@ const EventRow = ({event, position, isDimmed, isHighlighted = false}: TEventRowP
         )}
       />
       <EventRowCap
-        className={cx(
-          'items-end justify-between gap-1.5 pt-2.5 transition-colors',
-          !isDimmed && 'group-hover:bg-surface-raised',
-        )}
+        className={cx(EVENT_ROW_CAP_STACK_CLASS, 'gap-1.5 pt-2.5', !isDimmed && 'group-hover:bg-surface-raised')}
         // mt-auto: keeps the bar on the cap's floor when there is no figure above it
         barClassName={cx('mt-auto', calendarBarClass(isDimmed))}>
         {position !== null && (

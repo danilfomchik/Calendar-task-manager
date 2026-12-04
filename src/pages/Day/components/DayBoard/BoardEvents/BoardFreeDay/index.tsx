@@ -1,6 +1,6 @@
 import moment from 'moment';
 
-import EventRowCap from '@/components/common/EventRow/EventRowCap';
+import EventRowCap from '@/components/common/EventRowCap';
 import NothingPlannedAfter from '@/components/common/NothingPlannedAfter';
 import {useEventsList} from '@/hooks/useEventsList';
 import {useNextEvent} from '@/hooks/useNextEvent';
