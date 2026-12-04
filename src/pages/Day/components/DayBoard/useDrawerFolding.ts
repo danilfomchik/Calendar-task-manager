@@ -10,7 +10,7 @@ import {TDetailKey} from './types';
 type TDrawerFoldingOptions = {
   // folding runs only where the drawer exists (lg and up)
   isEnabled: boolean;
-  // a block that cannot fold (an empty Day note, a single "Add a note" line) has nothing to fold
+  // a block that cannot fold (the Day note, which has no header) has nothing to fold; a stored fold for it is ignored
   canFold: Record<TDetailKey, boolean>;
   // blocks with nothing worth their room (AI insight a Retry cannot fix now): folded from the start, like a hand fold
   // that is not remembered, until the user opens or retries one on this day

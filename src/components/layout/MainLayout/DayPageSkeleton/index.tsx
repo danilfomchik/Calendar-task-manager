@@ -20,20 +20,21 @@ import {TDayPageSkeletonProps} from './types';
 // Masthead's controls row and Week strip band at their real heights, then the Day board (same container and grid) with
 // Quick add over the events board (count heading, one framed list of 62px rows, each a sunken cap and a title, in the
 // same 48rem column), the drawer's compact Hide details bar, and the drawer's four blocks in order (Weather, Coming up,
-// About this day, Note), each a header row over a hairline (or, when the drawer was left shut, its Show details rail
+// About this day, Note), each but Note a header row over a hairline (or, when the drawer was left shut, its Show details rail
 // alone from lg). From md to lg the blocks follow the events in two columns. On phones the blocks are the Details sheet
 // instead: its collapsed strip and Quick add are the page's foot, below the scroller. Every box sits where the real page
 // puts it, so the page fills in place instead of shifting. Lives outside the lazy Day chunk, so it can show before that
 // chunk arrives.
 
-// Each drawer block's content is one bar at the loaded block's height (Note field 126, AI insight's caption line, three
-// Coming up rows of 65, Weather's reading); every header is 41 tall from md (room for a 32px button)
+// Each drawer block's content is one bar at the loaded block's height (the Day note's "Add a note" line, AI insight's
+// caption line, three Coming up rows of 65, Weather's reading); every header is 41 tall from md (room for a 32px button).
+// The Day note has no header (title null)
 const DRAWER_BLOCKS = [
   {key: 'weather', title: 'w-16', row: 'h-20.5'},
   // only on a day with events, as the live drawer leaves it out on a free day
   {key: 'comingUp', title: 'w-20', row: 'h-48.75', isOnBusyDayOnly: true},
   {key: 'insight', title: 'w-24', row: 'h-5 w-3/4'},
-  {key: 'note', title: 'w-12', row: 'h-14'},
+  {key: 'note', title: null, row: 'h-7'},
 ];
 
 const DayPageSkeleton = ({date}: TDayPageSkeletonProps) => {
@@ -100,10 +101,12 @@ const DayPageSkeleton = ({date}: TDayPageSkeletonProps) => {
               <div className="flex flex-col gap-8 md:grid md:grid-cols-2 md:items-start md:gap-x-8 lg:flex lg:flex-col lg:items-stretch">
                 {DRAWER_BLOCKS.filter(block => hasEvents || !block.isOnBusyDayOnly).map(({key, title, row}) => (
                   <div key={key} className="flex flex-col">
-                    <div className="flex min-h-11 items-center border-b border-line pb-2 md:min-h-10.25">
-                      <SkeletonLine className={cx('h-3.5', title)} />
-                    </div>
-                    <div className="flex flex-col gap-3 pt-3">
+                    {title && (
+                      <div className="flex min-h-11 items-center border-b border-line pb-2 md:min-h-10.25">
+                        <SkeletonLine className={cx('h-3.5', title)} />
+                      </div>
+                    )}
+                    <div className={cx('flex flex-col gap-3', title && 'pt-3')}>
                       <SkeletonLine className={row} />
                     </div>
                   </div>
