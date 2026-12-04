@@ -35,8 +35,9 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 // meet the events board, previewing the top of the stack over an "All details" cue; any way of reaching into the
 // preview (a tap, a drag up, a scroll down) opens the sheet. Whenever the stack is in view (open, or the grown preview)
 // the strip turns into a jump bar (JumpBar): the readings are right below it, so it names the blocks instead of
-// repeating them. The Holiday line (Home's, without reserved space) heads the stack, as it heads Home's Bottom sheet:
-// it is no block, so it has no chip, tab or fold, and on a day with no holiday it is absent, leaving no gap.
+// repeating them. The Holiday line (Home's, without reserved space) heads the open sheet's stack, as it heads Home's
+// Bottom sheet (the grown preview still starts at the lead block): it is no block, so it has no chip, tab or fold, and
+// on a day with no holiday it is absent, leaving no gap.
 const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -175,8 +176,14 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
                 {...inertProps(!isSheetOpen)}
                 onPointerDown={e => e.stopPropagation()}
                 className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-3 pb-6">
-                {/* a focused Retry that finds no holiday takes the line away: focus moves on to the first block below */}
-                <HolidayLine date={date} onEmptied={() => focusFirstControl(scrollerRef.current)} className="mb-2" />
+                {/* Only in the open sheet: the grown peek previews the lead block, not the line. Hidden rather than
+                    unmounted while collapsed, so opening does not replay its settle and loading. A focused Retry that
+                    finds no holiday takes the line away: focus moves on to the first block below */}
+                <HolidayLine
+                  date={date}
+                  onEmptied={() => focusFirstControl(scrollerRef.current)}
+                  className={cx('mb-2', !isSheetOpen && 'hidden')}
+                />
                 {[lead, ...others].map((item, index) => (
                   // the lead stands a little apart from the rest
                   <div
