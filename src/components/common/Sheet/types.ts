@@ -48,6 +48,10 @@ export type TSheetProps = {
 
 export type TUseSheetScrollGesturesArgs = {
   isOpen: boolean;
-  open: () => void;
-  close: () => void;
+  setOpen: (isOpen: boolean) => void;
+};
+
+export type TListGestureArgs = {
+  startDrag: TSheetApi['startDrag'];
+  guardClick: TSheetApi['guardClick'];
 };

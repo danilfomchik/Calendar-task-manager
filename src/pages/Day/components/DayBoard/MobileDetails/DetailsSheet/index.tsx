@@ -43,11 +43,7 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 // every day: it is no block, so it has no chip or fold.
 const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const {scrollerRef, openOnWheel, scrollerProps} = useSheetScrollGestures({
-    isOpen,
-    open: () => setIsOpen(true),
-    close: () => setIsOpen(false),
-  });
+  const {scrollerRef, onCollapsedWheel, getListGestureProps} = useSheetScrollGestures({isOpen, setOpen: setIsOpen});
   const pageScrollerRef = useDayScroller();
   const stripRef = useRef<HTMLDivElement>(null);
   const peek = useGrownPeek();
@@ -139,7 +135,7 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
         // the raised surface, as Home's Bottom sheet, so the two sheets read as one family
         className="bg-surface-raised shadow-sheet">
         {({isOpen: isSheetOpen, progress, toggle, startDrag, guardClick}) => {
-          const listProps = scrollerProps(startDrag);
+          const listGestureProps = getListGestureProps({startDrag, guardClick});
           const open = (key: TDetailKey, opener: HTMLElement) => guardClick(() => openAt(key, opener))();
 
           return (
@@ -186,10 +182,10 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
                   before its jump. */}
               <div
                 {...inertProps(!isSheetOpen)}
-                {...listProps}
+                {...listGestureProps}
                 className={cx(
                   'relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-3 pb-6',
-                  listProps.className,
+                  listGestureProps.className,
                 )}>
                 {[lead, ...others].map((item, index) => {
                   const isAfterThat = isLeadNext && index === 0;
@@ -227,7 +223,7 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
                     startDrag(e);
                   }}
                   onClick={guardClick(() => setIsOpen(true))}
-                  onWheel={openOnWheel}
+                  onWheel={onCollapsedWheel}
                   style={{top: SHEET_PEEK, height: peek - SHEET_PEEK}}
                   className="absolute inset-x-0 z-1 cursor-pointer touch-none"
                 />

@@ -24,7 +24,6 @@ import {cx} from '@/services/utils';
 
 import PeekNote from './PeekNote';
 import SheetAddButton from './SheetAddButton';
-import {getCollapsedListGestures} from './collapsedListGestures';
 import {SHEET_TOP_GAP} from './constants';
 import {TBottomSheetProps} from './types';
 
@@ -37,11 +36,7 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
   // the sheet stays mounted but hidden from md up; only ask for the holiday where the sheet is actually shown
   const isSheetShown = useMediaQuery({size: 'sm', direction: 'to'});
 
-  const {scrollerProps, openOnWheel} = useSheetScrollGestures({
-    isOpen: isExpanded,
-    open: () => setIsExpanded(true),
-    close: () => setIsExpanded(false),
-  });
+  const {getListGestureProps} = useSheetScrollGestures({isOpen: isExpanded, setOpen: setIsExpanded});
 
   const day = moment(selectedDate);
   const eventsCount = events?.length ?? 0;
@@ -58,7 +53,7 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
       layerClassName="fixed z-40 md:hidden"
       className="bg-surface-raised shadow-sheet">
       {({isOpen, progress, toggle, startDrag, guardClick}) => {
-        const listProps = scrollerProps(startDrag);
+        const listGestureProps = getListGestureProps({startDrag, guardClick});
 
         return (
           <>
@@ -116,12 +111,11 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
               scrollbar, index.css); Firefox's thin scrollbar is a little wider, so there rows sit a few px narrower.
               Its top padding, equal to the bottom, is budgeted in SHEET_PEEK (constants.ts). */}
             <div
-              {...getCollapsedListGestures({isOpen, openOnWheel, startDrag, guardClick})}
-              {...listProps}
+              {...listGestureProps}
               className={cx(
                 'min-h-0 flex-1 px-4 py-6 pointer-fine:pr-3 pointer-fine:scrollbar-gutter-stable',
                 isOpen ? 'overflow-y-auto' : 'touch-none overflow-y-hidden',
-                listProps.className,
+                listGestureProps.className,
               )}>
               {eventsCount === 0 ? (
                 <AgendaEmpty date={selectedDate} placement="sheet" />
