@@ -9,10 +9,11 @@ import {THolidayLineProps} from './types';
 import {useHolidayLine} from './useHolidayLine';
 
 // Holiday line: the chip as a dialog trigger; selecting it opens the full AI insights answer in an editorial popover.
-// Used in the Agenda panel and the Bottom sheet headers. Renders nothing (and reserves no space) when AI insights are
-// off. The popover closes when the selected date changes, so it never shows another day's answer.
-const HolidayLine = ({date, className}: THolidayLineProps) => {
-  const {isEnabled, status, insights, name, isRetrying, retry} = useHolidayLine(date);
+// Renders nothing (and reserves no space) when AI insights are off. With reserveSpace (Home's Agenda panel and Bottom
+// sheet headers) the row's height is held on a day with no holiday; without it the row is absent on such a day while
+// nothing is loading or failed. The popover closes when the selected date changes, so it never shows another day's answer.
+const HolidayLine = ({date, reserveSpace = false, className}: THolidayLineProps) => {
+  const {isEnabled, status, insights, name, failure, isRetrying, retry} = useHolidayLine(date);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const popoverId = useId();
@@ -33,6 +34,7 @@ const HolidayLine = ({date, className}: THolidayLineProps) => {
   // Retry keeps keyboard focus while it spins (it is aria-disabled, not disabled), but a successful retry replaces the
   // error row, so focus would fall to the page. Hand it to what replaced the row: the chip, or the slot when blank.
   const isRetryFocusedRef = useRef(false);
+  const canRetry = failure?.canRetry ?? false;
 
   const handleRetry = () => {
     isRetryFocusedRef.current = !!slotRef.current?.contains(document.activeElement);
@@ -43,13 +45,14 @@ const HolidayLine = ({date, className}: THolidayLineProps) => {
     if (!isRetryFocusedRef.current || isRetrying) return;
 
     isRetryFocusedRef.current = false;
-    // still the error row: the retry failed and Retry kept its focus
-    if (status === 'error') return;
+    // still the error row with Retry: the retry failed and Retry kept its focus
+    if (status === 'error' && canRetry) return;
 
+    // the chip, or the slot (blank, or an error row whose reason a Retry cannot fix, so Retry has gone)
     (status === 'holiday' ? triggerRef.current : slotRef.current)?.focus({preventScroll: true});
-  }, [status, isRetrying]);
+  }, [status, canRetry, isRetrying]);
 
-  if (!isEnabled) return null;
+  if (!isEnabled || (status === 'none' && !reserveSpace)) return null;
 
   const isShown = isOpen && status === 'holiday' && !!insights;
 
@@ -59,6 +62,7 @@ const HolidayLine = ({date, className}: THolidayLineProps) => {
         ref={triggerRef}
         slotRef={slotRef}
         status={status}
+        failure={failure}
         onRetry={handleRetry}
         isRetrying={isRetrying}
         name={name}

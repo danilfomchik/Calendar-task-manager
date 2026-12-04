@@ -98,7 +98,7 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
             {/* What kind of day it is, under the mix as in the Agenda panel header, on busy and free days alike. Not a
                 drag area, so tapping the chip or Retry never moves the sheet; the Popover is portalled out of the sheet.
                 Its spacing rides on the line itself, so with AI insights off it leaves no gap. */}
-            {isSheetShown && <HolidayLine date={selectedDate} className="mx-4 mt-2 shrink-0" />}
+            {isSheetShown && <HolidayLine date={selectedDate} reserveSpace className="mx-4 mt-2 shrink-0" />}
           </div>
 
           {/* Where scrollbars take layout space (a fine pointer), the gutter is always reserved and comes out of the right

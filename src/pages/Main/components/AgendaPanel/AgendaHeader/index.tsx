@@ -20,7 +20,7 @@ const AgendaHeader = ({date, eventsCount}: TAgendaHeaderProps) => {
         <EventsTotal count={eventsCount} emptyLabel="Free day" />
         <CalendarMix date={date} />
       </div>
-      <HolidayLine date={date} />
+      <HolidayLine date={date} reserveSpace />
     </div>
   );
 };

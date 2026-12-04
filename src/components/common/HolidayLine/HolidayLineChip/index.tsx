@@ -10,16 +10,17 @@ import {THolidayLineChipProps} from './types';
 
 // The Holiday line chip: one reserved 32px row under the Agenda panel / Bottom sheet date. Skeleton (with the chip's
 // "AI ·" label, so it reads as AI output loading) while loading, the holiday name as a hairline chip when there is one
-// (labelled "AI · <region>"), a static rose error row with Retry when the request failed, blank otherwise. Render it only while AI insights are enabled (HolidayLine does) so no space is reserved when off.
+// (labelled "AI · <region>"), a static rose error row saying why when the request failed ("AI · Limit reached",
+// describeAIFailure) with Retry only where a Retry could help, blank otherwise. Render it only while AI insights are enabled (HolidayLine does) so no space is reserved when off.
 // The arrow is always visible so the chip reads as clickable. Lit (hover, keyboard focus or open, the `lit` variants in
 // index.css) the chip takes the raised fill, the arrow turns green and nudges right, and a green hairline draws across
 // its foot; under reduced motion the same states appear without the movement. Keyboard focus adds the global 2px green
-// outline (index.css), as on Retry. The error row shows a spinner while retrying and Retry does nothing until it settles; Retry is aria-disabled,
+// outline (index.css), as on Retry. The error row shows a spinner while retrying and Retry reads "Thinking…" and does nothing until it settles; Retry is aria-disabled,
 // not disabled, so keyboard focus stays on it (HolidayLine moves focus on once the row goes away). Its message is announced through a polite
 // status region that stays mounted with the slot (a region inserted together with its text is often missed); the
 // line only fails after the date has settled, so clicking through failing dates announces once, not per click.
 const HolidayLineChip = forwardRef<HTMLButtonElement, THolidayLineChipProps>(
-  ({status, onRetry, isRetrying = false, name, region = null, className, slotRef, ...buttonProps}, ref) => (
+  ({status, onRetry, failure, isRetrying = false, name, region = null, className, slotRef, ...buttonProps}, ref) => (
     // The slot is always mounted (while enabled) and focusable from script only, so focus has somewhere to land
     // when the chip it belonged to is replaced (e.g. the date changes with the popover open)
     <div
@@ -31,7 +32,7 @@ const HolidayLineChip = forwardRef<HTMLButtonElement, THolidayLineChipProps>(
       )}>
       <span role="status" aria-live="polite" className="sr-only">
         {status === 'loading' && 'Loading AI insights'}
-        {status === 'error' && (isRetrying ? 'Retrying AI insights' : "Couldn't load AI insights")}
+        {status === 'error' && (isRetrying ? 'Retrying AI insights' : failure?.message)}
       </span>
 
       {status === 'loading' && (
@@ -46,8 +47,10 @@ const HolidayLineChip = forwardRef<HTMLButtonElement, THolidayLineChipProps>(
         </div>
       )}
 
-      {status === 'error' && (
-        <div className="flex h-8 items-center gap-2 border border-danger/40 bg-danger/5 pr-1 pl-2.5 text-para-s text-danger group-focus-visible/slot:border-action">
+      {status === 'error' && failure && (
+        <div
+          title={failure.message}
+          className="flex h-8 items-center gap-2 border border-danger/40 bg-danger/5 pr-1 pl-2.5 text-para-s text-danger group-focus-visible/slot:border-action">
           {isRetrying ? (
             <span
               aria-hidden
@@ -56,19 +59,24 @@ const HolidayLineChip = forwardRef<HTMLButtonElement, THolidayLineChipProps>(
           ) : (
             <WarningIcon className="size-3.5 shrink-0" />
           )}
-          {/* read from the status region above, so it is not heard twice */}
+          {/* read from the status region above (the full sentence), so it is not heard twice */}
           <span aria-hidden className="min-w-0 flex-1 truncate">
-            Couldn't load AI insights
+            <span className="text-caption">AI · </span>
+            {failure.line}
           </span>
-          <button
-            type="button"
-            onClick={isRetrying ? undefined : onRetry}
-            aria-disabled={isRetrying || undefined}
-            aria-label="Retry loading AI insights"
-            // the pseudo-element widens the 24px Retry into a 44px touch target without growing the 32px row
-            className="relative shrink-0 cursor-pointer px-1.5 py-0.5 before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] text-para-s text-danger transition-colors hover:text-text focus-visible:text-text focus-visible:outline-offset-0! aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:text-danger motion-reduce:transition-none">
-            Retry
-          </button>
+          {/* only where a Retry could change the outcome; while one runs it stays (aria-disabled, so focus stays
+              on it) and reads "Thinking…" */}
+          {(failure.canRetry || isRetrying) && (
+            <button
+              type="button"
+              onClick={isRetrying ? undefined : onRetry}
+              aria-disabled={isRetrying || undefined}
+              aria-label={isRetrying ? 'Retrying AI insights' : 'Retry loading AI insights'}
+              // the pseudo-element widens the 24px Retry into a 44px touch target without growing the 32px row
+              className="relative shrink-0 cursor-pointer px-1.5 py-0.5 before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] text-para-s text-danger transition-colors hover:text-text focus-visible:text-text focus-visible:outline-offset-0! aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:text-danger motion-reduce:transition-none">
+              {isRetrying ? 'Thinking…' : 'Retry'}
+            </button>
+          )}
         </div>
       )}
 
