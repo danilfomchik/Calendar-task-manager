@@ -126,14 +126,15 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
         isDialog={false}
         topGap={SHEET_TOP_GAP}
         layerClassName={SHEET_LAYER_CLASS}
-        className="bg-surface-base shadow-sheet">
+        // the raised surface, as Home's Bottom sheet, so the two sheets read as one family
+        className="bg-surface-raised shadow-sheet">
         {({isOpen: isSheetOpen, progress, toggle, startDrag, guardClick}) => {
           const open = (key: TDetailKey, opener: HTMLElement) => guardClick(() => openAt(key, opener))();
 
           return (
             <>
-              {/* The handle and strip are the sheet's header, a step up from the page and the blocks (both
-                  surface-base) and ruled off by a strong hairline, so it is clear where the sheet starts */}
+              {/* The handle and strip are the sheet's header, a step up from the sheet body
+                  (surface-raised) and ruled off by a strong hairline, so it is clear where the sheet starts */}
               <SheetHandle
                 isOpen={isSheetOpen}
                 onToggle={toggle}
