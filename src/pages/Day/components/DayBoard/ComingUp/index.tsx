@@ -1,7 +1,7 @@
 import {NOTHING_COMING_UP_TEXT} from '@/pages/Day/components/DayBoard/constants';
 
 import DrawerBlock from '../DrawerBlock';
-import UpcomingDayRow from '../UpcomingDayRow';
+import UpcomingDayList from '../UpcomingDayList';
 import {useComingUp} from '../useComingUp';
 import {TComingUpProps} from './types';
 
@@ -12,16 +12,10 @@ const ComingUp = ({date}: TComingUpProps) => {
 
   return (
     <DrawerBlock title="Coming up">
-      {days.length === 0 ? (
-        <p className="text-para-s text-text-muted">{NOTHING_COMING_UP_TEXT}</p>
+      {days.length > 0 ? (
+        <UpcomingDayList days={days} />
       ) : (
-        <ol className="-mx-3 -mb-3">
-          {days.map(day => (
-            <li key={day.date} className="border-b border-line">
-              <UpcomingDayRow day={day} />
-            </li>
-          ))}
-        </ol>
+        <p className="text-para-s text-text-muted">{NOTHING_COMING_UP_TEXT}</p>
       )}
     </DrawerBlock>
   );

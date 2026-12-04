@@ -1,4 +1,4 @@
-import {DETAIL_META} from '@/pages/Day/components/DayBoard/MobileDetails/constants';
+import {DETAIL_META} from '@/pages/Day/components/DayBoard/constants';
 
 import BigReading from './BigReading';
 import {TLeadButtonProps} from './types';

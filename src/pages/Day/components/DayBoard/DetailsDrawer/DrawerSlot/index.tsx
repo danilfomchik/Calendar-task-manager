@@ -5,21 +5,11 @@ import {DrawerSlotContext, TDrawerSlot} from '@/pages/Day/components/DayBoard/Dr
 import {TDrawerSlotProps} from './types';
 
 // One block's place in the Details drawer: it gives the block its folding state through context.
-const DrawerSlot = ({
-  blockKey,
-  isFoldable,
-  isFolded,
-  isAnimated,
-  reading,
-  onToggle,
-  onKeep,
-  children,
-}: TDrawerSlotProps) => {
+const DrawerSlot = ({blockKey, isFoldable, isFolded, isAnimated, reading, onToggle, children}: TDrawerSlotProps) => {
   const bodyId = useId();
   const slotRef = useRef<HTMLDivElement>(null);
 
-  // Folding makes the body inert: focus still inside it (a quiet block folding while the user is in it) moves to the
-  // block's fold button instead of being lost
+  // Folding makes the body inert: focus still inside it moves to the block's fold button instead of being lost
   const isShownFolded = isFoldable && isFolded;
   useEffect(() => {
     const body = bodyId ? document.getElementById(bodyId) : null;
@@ -35,11 +25,10 @@ const DrawerSlot = ({
       isFolded: isShownFolded,
       isAnimated,
       onToggle: () => onToggle(blockKey),
-      onKeep: () => onKeep(blockKey),
       reading,
       bodyId,
     }),
-    [isFoldable, isShownFolded, isAnimated, onToggle, onKeep, blockKey, reading, bodyId],
+    [isFoldable, isShownFolded, isAnimated, onToggle, blockKey, reading, bodyId],
   );
 
   return (

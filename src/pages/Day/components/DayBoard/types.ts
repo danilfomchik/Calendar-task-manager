@@ -8,7 +8,7 @@ export type TDayBoardProps = {
 };
 
 // The day's details, as the Details drawer (lg+) and the Details sheet (phones) both name them
-export type TDetailKey = 'weather' | 'comingUp' | 'aboutThisDay' | 'note';
+export type TDetailKey = 'weather' | 'comingUp' | 'note';
 
 // 'loading' shows a skeleton bar, 'unavailable' a faint dash (nothing to show after load), 'empty' is a ready block
 // with nothing in it (no note, nothing coming up) and 'filled' one with content
@@ -16,8 +16,8 @@ export type TDetailStatus = 'loading' | 'unavailable' | 'empty' | 'filled';
 
 // One block of the details as a one-line reading: a status, its text (a short form for a Details sheet chip, a fuller
 // one for the sheet's lead block, the accessible name and a folded drawer block), and whether the day has it at all
-// (Weather is absent outside Open-Meteo's range, About this day when AI is off). Its sheet names and quirks are in
-// MobileDetails' DETAIL_META.
+// (Weather is absent outside Open-Meteo's range, Coming up on a free day). Its names and quirks are in
+// DETAIL_META. The Holiday line is no detail: it has no reading or chip, and never folds.
 export type TDetailItem = {
   key: TDetailKey;
   status: TDetailStatus;
@@ -28,6 +28,4 @@ export type TDetailItem = {
   // "Fri · 3 events"
   figure?: {value: string; meaning: string};
   isShown: boolean;
-  // nothing worth its room (AI insight a Retry cannot fix now): the drawer folds it to its band until opened by hand
-  isQuiet?: boolean;
 };

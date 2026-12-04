@@ -1,8 +1,9 @@
 import {useLayoutEffect, useState} from 'react';
 
 import {useDayScroller} from '@/pages/Day/DayScrollerContext';
+import {SHEET_PEEK} from '@/services/detailsSheetPeek';
 
-import {PEEK_GROW_THRESHOLD, PEEK_OPEN_MARGIN, SHEET_PEEK, SHEET_TOP_GAP} from './constants';
+import {PEEK_GROW_THRESHOLD, PEEK_OPEN_MARGIN, SHEET_TOP_GAP} from './constants';
 
 // The Details sheet's collapsed height on phones: SHEET_PEEK, or on a short day all the room the board leaves below it,
 // so the sheet meets the events board instead of leaving empty space. The sheet's layer is the page scroller plus the

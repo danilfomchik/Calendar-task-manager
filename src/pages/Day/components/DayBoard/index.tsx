@@ -15,8 +15,8 @@ import DetailsDrawer from './DetailsDrawer';
 import {TDayBoardProps} from './types';
 import {useDrawerOpen} from './useDrawerOpen';
 
-// The Day page body: Quick add and the events board beside the Details drawer (Weather, Coming up, About this day and
-// Note; a free day's board lists what is coming itself, so its drawer leaves Coming up out), which scrolls with the
+// The Day page body: Quick add and the events board beside the Details drawer (Weather, Coming up, the Holiday line and
+// the Day note; a free day's board lists what is coming itself, so its drawer leaves Coming up out), which scrolls with the
 // page, its blocks folded only by the user. From lg Quick add sticks to the top of the scroller, so it stays in reach
 // on a busy day. The compact Hide details bar at the drawer's top right closes it to a slim Show details rail, which
 // opens it again; the choice is remembered. Below lg the drawer blocks follow the board (two columns from md); on

@@ -5,19 +5,17 @@ import {Link} from 'react-router';
 
 import CalendarMix from '@/components/common/CalendarMix';
 import DayNote from '@/components/common/DayNote';
+import EventRowList from '@/components/common/EventRowList';
 import EventsTotal from '@/components/common/EventsTotal';
+import HolidayLine from '@/components/common/HolidayLine';
 import Sheet from '@/components/common/Sheet';
 import SheetHandle from '@/components/common/Sheet/SheetHandle';
 import ArrowRight from '@/components/ui/icons/ArrowRight';
 import {useEventsList} from '@/hooks/useEventsList';
 import {useMediaQuery} from '@/hooks/useMediaQuery';
 import AgendaEmpty from '@/pages/Main/components/AgendaEmpty';
-import AgendaEvent from '@/pages/Main/components/AgendaPanel/AgendaEvent';
 import DayHeading from '@/pages/Main/components/DayHeading';
-import HolidayLine from '@/pages/Main/components/HolidayLine';
 import {selectSelectedDate} from '@/redux/date/selectors';
-import {isEventDimmed} from '@/redux/myCalendars/helpers';
-import {selectActiveCalendars} from '@/redux/myCalendars/selectors';
 import {selectOpenedItems} from '@/redux/overflow/selectors';
 import {getDayPath} from '@/services/dateUtils';
 import {inertProps, stopPropagation} from '@/services/dom';
@@ -28,7 +26,6 @@ import {TBottomSheetProps} from './types';
 
 const BottomSheet = ({peek}: TBottomSheetProps) => {
   const selectedDate = useSelector(selectSelectedDate);
-  const activeCalendars = useSelector(selectActiveCalendars);
   const events = useEventsList(selectedDate);
   // modals and menus opened over the sheet (e.g. add event) handle their own Esc
   const openedItems = useSelector(selectOpenedItems);
@@ -98,7 +95,7 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
             {/* What kind of day it is, under the mix as in the Agenda panel header, on busy and free days alike. Not a
                 drag area, so tapping the chip or Retry never moves the sheet; the Popover is portalled out of the sheet.
                 Its spacing rides on the line itself, so with AI insights off it leaves no gap. */}
-            {isSheetShown && <HolidayLine date={selectedDate} className="mx-4 mt-2 shrink-0" />}
+            {isSheetShown && <HolidayLine date={selectedDate} reserveSpace className="mx-4 mt-2 shrink-0" />}
           </div>
 
           {/* Where scrollbars take layout space (a fine pointer), the gutter is always reserved and comes out of the right
@@ -109,13 +106,9 @@ const BottomSheet = ({peek}: TBottomSheetProps) => {
             {eventsCount === 0 ? (
               <AgendaEmpty date={selectedDate} placement="sheet" />
             ) : (
-              <ul className="flex flex-col gap-1.5">
-                {events?.map(event => (
-                  <li key={event.id}>
-                    <AgendaEvent event={event} isDisabled={isEventDimmed(activeCalendars, event.eventCalendar)} />
-                  </li>
-                ))}
-              </ul>
+              // the Day board's framed list, as in the Agenda panel, but transparent on the sheet's raised surface, so
+              // a row's hover lifts it to the overlay surface of the header band
+              <EventRowList events={events ?? []} surface="raised" />
             )}
           </div>
 

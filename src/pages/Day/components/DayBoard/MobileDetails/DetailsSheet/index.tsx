@@ -1,18 +1,21 @@
 import {useEffect, useRef, useState} from 'react';
 
+import HolidayLine from '@/components/common/HolidayLine';
 import Sheet from '@/components/common/Sheet';
 import SheetHandle from '@/components/common/Sheet/SheetHandle';
 import {useDayScroller} from '@/pages/Day/DayScrollerContext';
 import FoldedReading from '@/pages/Day/components/DayBoard/DetailsDrawer/FoldedReading';
 import {TDetailKey} from '@/pages/Day/components/DayBoard/types';
+import {SHEET_PEEK} from '@/services/detailsSheetPeek';
 import {inertProps} from '@/services/dom';
 import {cx} from '@/services/utils';
 
-import {SHEET_LAYER_CLASS, SHEET_PEEK, SHEET_TOP_GAP} from '../constants';
+import {SHEET_LAYER_CLASS, SHEET_TOP_GAP} from '../constants';
 import {useGrownPeek} from '../useGrownPeek';
+import AfterThat from './AfterThat';
+import AfterThatReading from './AfterThatReading';
 import DetailChips from './DetailChips';
 import FoldSlot from './FoldSlot';
-import JumpBar from './JumpBar';
 import LeadButton from './LeadButton';
 import PreviewCue from './PreviewCue';
 import SheetBlock from './SheetBlock';
@@ -32,9 +35,11 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 // opens the sheet at its block. Open, the blocks stack with the lead first and unfolded and the rest folded to their
 // headers, and every header folds and unfolds its block as in the lg drawer. On a short day the collapsed sheet grows to
 // meet the events board, previewing the top of the stack over an "All details" cue; any way of reaching into the
-// preview (a tap, a drag up, a scroll down) opens the sheet. Whenever the stack is in view (open, or the grown preview)
-// the strip turns into a jump bar (JumpBar): the readings are right below it, so it names the blocks instead of
-// repeating them.
+// preview (a tap, a drag up, a scroll down) opens the sheet. The collapsed header is the same on every day, busy, short
+// or free, collapsed and open alike: the lead and the chips, which never swap for another form, so the header holds
+// still as the sheet moves. Open, they jump to their block in the stack. The Holiday line sits in the sheet's
+// header under the strip, as in Home's Bottom sheet header, with its row reserved so the header is the same height on
+// every day: it is no block, so it has no chip or fold.
 const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -42,12 +47,13 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
   const stripRef = useRef<HTMLDivElement>(null);
   const peek = useGrownPeek();
   const isGrown = peek > SHEET_PEEK;
-  // the strip summarises only while nothing of the stack shows; once it does, it is a jump bar
-  const isJumpBar = isOpen || isGrown;
 
   const leadKey = pickLead(items);
   const lead = items.find(item => item.key === leadKey) ?? items[0];
   const others = items.filter(item => item.key !== lead.key);
+  // with Coming up leading as "Next" (something is coming), the header already shows the next day, so its block is
+  // After that, the days after it. An empty Coming up can lead too (nothing else to show); it stays its slim row.
+  const isLeadNext = lead.key === 'comingUp' && lead.status === 'filled';
 
   // a block's fold where the user has changed it while the sheet is open; otherwise the lead is unfolded, the rest folded
   const [unfoldedByUser, setUnfoldedByUser] = useState<Partial<Record<TDetailKey, boolean>>>({});
@@ -59,7 +65,6 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
   const [pendingKey, setPendingKey] = useState<TDetailKey | null>(null);
   const {handleStripFocus, markOpener} = useStripFocus({
     isOpen,
-    isJumpBar,
     leadKey: lead.key,
     stripRef,
     blocksRef: scrollerRef,
@@ -126,14 +131,15 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
         isDialog={false}
         topGap={SHEET_TOP_GAP}
         layerClassName={SHEET_LAYER_CLASS}
-        className="bg-surface-base shadow-sheet">
+        // the raised surface, as Home's Bottom sheet, so the two sheets read as one family
+        className="bg-surface-raised shadow-sheet">
         {({isOpen: isSheetOpen, progress, toggle, startDrag, guardClick}) => {
           const open = (key: TDetailKey, opener: HTMLElement) => guardClick(() => openAt(key, opener))();
 
           return (
             <>
-              {/* The handle and strip are the sheet's header, a step up from the page and the blocks (both
-                  surface-base) and ruled off by a strong hairline, so it is clear where the sheet starts */}
+              {/* The handle and strip are the sheet's header, a step up from the sheet body
+                  (surface-raised) and ruled off by a strong hairline, so it is clear where the sheet starts */}
               <SheetHandle
                 isOpen={isSheetOpen}
                 onToggle={toggle}
@@ -144,24 +150,29 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
                 className="h-5 bg-surface-overlay before:-top-3"
               />
 
+              {/* The header band under the handle: the strip, then the Holiday line (as under Home's Bottom sheet
+                  header), on the overlay surface and ruled off by a strong hairline */}
               <div
-                ref={stripRef}
-                onPointerDown={startDrag}
-                onFocus={e => handleStripFocus(e.target as HTMLElement, isSheetOpen)}
                 className={cx(
-                  // the bottom hairline is an overlay, not a border, so the strip keeps its 56px collapsed
-                  'relative z-1 flex h-14 shrink-0 touch-none items-stretch bg-surface-overlay transition-shadow duration-200 motion-reduce:transition-none',
+                  // the bottom hairline is an overlay, not a border, so the band keeps its budgeted height collapsed
+                  'relative z-1 flex shrink-0 flex-col bg-surface-overlay transition-shadow duration-200 motion-reduce:transition-none',
                   'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-line-strong',
                   isSheetOpen && 'shadow-band',
                 )}>
-                {isJumpBar ? (
-                  <JumpBar items={[lead, ...others]} blockId={blockId} onOpen={open} />
-                ) : (
-                  <>
-                    <LeadButton item={lead} controlsId={blockId(lead.key)} onOpen={opener => open(lead.key, opener)} />
-                    <DetailChips items={others} blockId={blockId} onOpen={open} />
-                  </>
-                )}
+                <div
+                  ref={stripRef}
+                  onPointerDown={startDrag}
+                  onFocus={e => handleStripFocus(e.target as HTMLElement, isSheetOpen)}
+                  className="flex h-14 shrink-0 touch-none items-stretch">
+                  <LeadButton item={lead} controlsId={blockId(lead.key)} onOpen={opener => open(lead.key, opener)} />
+                  <DetailChips items={others} blockId={blockId} onOpen={open} />
+                </div>
+
+                {/* What kind of day it is, in view collapsed and open alike. Its row is reserved, so the header (and the
+                    peek, SHEET_PEEK) is the same height on every day; it renders nothing with AI insights off, which
+                    the peek budgets for too. Not a drag area, so tapping the chip or Retry never moves the sheet; it
+                    has no chip, being in view already */}
+                <HolidayLine date={date} reserveSpace className="mx-4 mb-2 shrink-0" />
               </div>
 
               {/* Collapsed, the blocks sit below the screen: inert, so Tab and screen readers skip them while the handle
@@ -172,22 +183,25 @@ const DetailsSheet = ({date, items}: TDetailsSheetProps) => {
                 {...inertProps(!isSheetOpen)}
                 onPointerDown={e => e.stopPropagation()}
                 className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-3 pb-6">
-                {[lead, ...others].map((item, index) => (
-                  // the lead stands a little apart from the rest
-                  <div
-                    key={item.key}
-                    id={blockId(item.key)}
-                    data-detail={item.key}
-                    className={cx(index === 1 && 'mt-2')}>
-                    <FoldSlot
-                      isFolded={!isUnfolded(item.key)}
-                      onToggle={() => setUnfolded(item.key, !isUnfolded(item.key))}
-                      onKeep={() => setUnfolded(item.key, true)}
-                      reading={<FoldedReading item={item} />}>
-                      <SheetBlock date={date} item={item} />
-                    </FoldSlot>
-                  </div>
-                ))}
+                {[lead, ...others].map((item, index) => {
+                  const isAfterThat = isLeadNext && index === 0;
+
+                  return (
+                    // the lead stands a little apart from the rest
+                    <div
+                      key={item.key}
+                      id={blockId(item.key)}
+                      data-detail={item.key}
+                      className={cx(index === 1 && 'mt-2')}>
+                      <FoldSlot
+                        isFolded={!isUnfolded(item.key)}
+                        onToggle={() => setUnfolded(item.key, !isUnfolded(item.key))}
+                        reading={isAfterThat ? <AfterThatReading date={date} /> : <FoldedReading item={item} />}>
+                        {isAfterThat ? <AfterThat date={date} /> : <SheetBlock date={date} item={item} />}
+                      </FoldSlot>
+                    </div>
+                  );
+                })}
               </div>
 
               {/* The grown peek is a preview, not a half-open scroller: it fades out at the foot over a cue, and a

@@ -2,24 +2,21 @@ import {RefObject, useCallback, useLayoutEffect, useRef} from 'react';
 
 import {TDetailKey} from '@/pages/Day/components/DayBoard/types';
 
-// Where focus goes in the Details sheet's strip. The strip buttons (lead, chip, jump bar tab) carry `data-opener`.
-// Focus stays on the strip button of the block that opened the sheet: when the strip swaps forms (the pressed lead or
-// chip is replaced by its jump bar tab, and back on close) and when the sheet closes with focus down in a block, which
-// is now off screen and inert. A layout effect, so it reads the focus before the browser drops it from the inert
-// blocks. Cleared on every close, so a later opening by the handle, the preview or the wheel never hands focus to a
-// stale button.
-// When the sheet was opened some other way (the handle, the preview) and focus then went to a jump bar tab or into a
-// block, the tab it was last on (or, from a block, the lead) takes it instead, so closing by Esc, a drag or the
+// Where focus goes in the Details sheet's strip. The strip buttons (the lead and the chips) carry `data-opener`.
+// Focus goes back to the strip button of the block that opened the sheet when the sheet closes with focus down in a
+// block, which is now off screen and inert. A layout effect, so it reads the focus before the browser drops it from the
+// inert blocks. Cleared on every close, so a later opening by the handle, the preview or the wheel never hands focus to
+// a stale button.
+// When the sheet was opened some other way (the handle, the preview) and focus then went to a strip button or into a
+// block, the button it was last on (or, from a block, the lead) takes it instead, so closing by Esc, a drag or the
 // handle never drops focus to the page.
 export const useStripFocus = ({
   isOpen,
-  isJumpBar,
   leadKey,
   stripRef,
   blocksRef,
 }: {
   isOpen: boolean;
-  isJumpBar: boolean;
   leadKey: TDetailKey;
   stripRef: RefObject<HTMLElement | null>;
   blocksRef: RefObject<HTMLElement | null>;
@@ -42,7 +39,7 @@ export const useStripFocus = ({
       openerKeyRef.current = null;
       focusedKeyRef.current = null;
     }
-  }, [isOpen, isJumpBar, leadKey, stripRef, blocksRef]);
+  }, [isOpen, leadKey, stripRef, blocksRef]);
 
   // the strip's onFocus: remembers the focused button while the sheet is open
   const handleStripFocus = useCallback((target: HTMLElement, isSheetOpen: boolean) => {

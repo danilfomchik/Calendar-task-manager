@@ -16,7 +16,7 @@ const Event = ({event, date, isDisabled}: TEventProps) => {
     // Selects the day (as a click elsewhere in the cell does) and highlights this event's row in the Agenda panel;
     // editing starts from that row, so aiming at a busy day never opens an edit by accident. Its name and tooltip say
     // "Show in agenda" rather than leaving the title alone, so a first click that does not open the event is expected,
-    // and selecting the highlighted row (AgendaEvent) then edits it. Out of the tab order: the
+    // and selecting the highlighted row (EventRow) then edits it. Out of the tab order: the
     // grid is one tab stop and the panel lists the selected day's events as buttons. A Dimmed event keeps its dimmed look
     // and is marked aria-disabled rather than disabled, so its click still selects the day. The fill is translucent (about
     // surface-overlay on the base surface) so a chip stays a step lighter than its cell.

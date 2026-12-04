@@ -9,7 +9,5 @@ export type TDrawerSlotProps = {
   isAnimated: boolean;
   reading: ReactNode;
   onToggle: (key: TDetailKey) => void;
-  // keep the block open on this day (AI insight's Retry)
-  onKeep: (key: TDetailKey) => void;
   children: ReactNode;
 };

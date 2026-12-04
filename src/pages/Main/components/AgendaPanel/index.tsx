@@ -3,26 +3,23 @@ import {useSelector} from 'react-redux';
 import {Link} from 'react-router';
 
 import DayNote from '@/components/common/DayNote';
+import EventRowList from '@/components/common/EventRowList';
 import ArrowRight from '@/components/ui/icons/ArrowRight';
 import {useEventsList} from '@/hooks/useEventsList';
 import AgendaEmpty from '@/pages/Main/components/AgendaEmpty';
 import {AGENDA_PANEL_ID} from '@/pages/Main/constants';
 import {selectSelectedDate} from '@/redux/date/selectors';
-import {isEventDimmed} from '@/redux/myCalendars/helpers';
-import {selectActiveCalendars} from '@/redux/myCalendars/selectors';
 import {getDayPath} from '@/services/dateUtils';
 import {HAIRLINE_CONTROL_CLASS} from '@/services/styles';
 import {cx} from '@/services/utils';
 
 import {useAgendaPanel} from '../../AgendaPanelContext';
-import AgendaEvent from './AgendaEvent';
 import AgendaHeader from './AgendaHeader';
 
 const AgendaPanel = () => {
   const {isOpen, highlightedEventId} = useAgendaPanel();
 
   const selectedDate = useSelector(selectSelectedDate);
-  const activeCalendars = useSelector(selectActiveCalendars);
   const events = useEventsList(selectedDate) || [];
 
   if (!isOpen) return null;
@@ -43,17 +40,9 @@ const AgendaPanel = () => {
         {events.length === 0 ? (
           <AgendaEmpty date={selectedDate} placement="panel" />
         ) : (
-          <ul className="flex flex-col gap-1.5">
-            {events.map(event => (
-              <li key={event.id}>
-                <AgendaEvent
-                  event={event}
-                  isDisabled={isEventDimmed(activeCalendars, event.eventCalendar)}
-                  isHighlighted={event.id === highlightedEventId}
-                />
-              </li>
-            ))}
-          </ul>
+          // the Day board's framed list, numbered by its rule; on the base surface, so the rows' sunken caps read
+          // against the panel
+          <EventRowList events={events} highlightedEventId={highlightedEventId} className="bg-surface-base" />
         )}
       </div>
 
