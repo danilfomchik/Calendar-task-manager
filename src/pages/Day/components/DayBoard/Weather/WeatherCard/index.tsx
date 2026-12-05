@@ -11,8 +11,8 @@ import WeatherSkeleton from '../WeatherSkeleton';
 import {TWeatherCardProps} from './types';
 
 // The Viewed day's conditions at the location, laid out like a phone's weather. Today: the sky glyph beside the
-// temperature now, the sky in words under it, then High and Low. Other days (no temperature now): the glyph beside
-// the sky in words, with High and Low under it. The header names the place (the city only, with "approx." for a time-zone guess) beside Change;
+// temperature now, the sky in words under it, then Low and High. Other days (no temperature now): the glyph beside
+// the sky in words, with Low and High under it. The header names the place (the city only, with "approx." for a time-zone guess) beside Change;
 // a failed request keeps Change, since a bad location can be the cause.
 const WeatherCard = ({date, location, source, isApproximate, onChangeLocation, focusChange}: TWeatherCardProps) => {
   const {latitude, longitude} = location;
@@ -58,13 +58,13 @@ const WeatherCard = ({date, location, source, isApproximate, onChangeLocation, f
 
   const range = (
     <p className="text-para-s text-text-muted tabular-nums">
-      High <span className="text-text">{high}</span>
+      Low <span className="text-text">{low}</span>
       <span aria-hidden className="text-text-faint">
         {' '}
         ·{' '}
       </span>
       <span className="sr-only">, </span>
-      Low <span className="text-text">{low}</span>
+      High <span className="text-text">{high}</span>
     </p>
   );
 
