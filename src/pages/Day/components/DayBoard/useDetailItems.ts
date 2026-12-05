@@ -4,7 +4,7 @@ import {useSelector} from 'react-redux';
 import {useEventsList} from '@/hooks/useEventsList';
 import {useDayConditions} from '@/pages/Day/components/DayBoard/Weather/useDayConditions';
 import {selectDayNote} from '@/redux/dayNotes/selectors';
-import {formatTemperatureRange, formatWeatherReading} from '@/services/conditions/conditionsFormat';
+import {formatTemperatureRange, formatWeatherReading, getTemperatureNow} from '@/services/conditions/conditionsFormat';
 import {describeWeatherCode, getSkyKind} from '@/services/conditions/weatherCode';
 import {DAY_SHORT_FORMAT, TDateKey, formatDay, formatEventsCount, getTodayKey} from '@/services/dateUtils';
 
@@ -24,14 +24,16 @@ export const useDetailItems = (date: TDateKey): TDetailItem[] => {
   const note = useSelector(selectDayNote(date));
 
   // no spaces around the slash: "−12°/−5°" must fit a ~64px chip at 320px
-  const temperature = data ? formatTemperatureRange(data, '/') : null;
-  const weatherFigures = data ? formatWeatherReading(data, date === getTodayKey()) : null;
+  const temperature = data ? formatTemperatureRange(data) : null;
+  const isToday = date === getTodayKey();
+  const weatherFigures = data ? formatWeatherReading(data, isToday) : null;
+  const temperatureNow = data ? getTemperatureNow(data, isToday) : null;
   // the spoken reading keeps the whole day even where the glyph shows only the temperature now: "Overcast, −3° now,
   // −4° to −1°" today, "Overcast, −4° to −1°" on other days
   const weatherRange = data ? formatTemperatureRange(data, ' to ') : null;
   const sky = data ? describeWeatherCode(data.weatherCode).label : null;
   const weatherReading = data
-    ? [sky, weatherFigures === weatherRange ? null : `${weatherFigures} now`, weatherRange].filter(Boolean).join(', ')
+    ? [sky, temperatureNow ? `${temperatureNow} now` : null, weatherRange].filter(Boolean).join(', ')
     : null;
   const nextDay = upcoming[0];
   const nextDayMoment = nextDay ? moment(nextDay.date) : null;
