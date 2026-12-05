@@ -5,8 +5,9 @@ import {cx} from '@/services/utils';
 
 import {TCalendarNameFieldProps} from './types';
 
-// The in-place name input of a Calendars page row: focused (text selected) when it appears, confirmed with Enter or by
-// leaving it, abandoned with Esc. No Save button: the caller saves on confirm.
+// The in-place calendar name input (a Calendars page row, the event form's calendar field): focused (text selected)
+// when it appears, confirmed with Enter or by leaving it, abandoned with Esc. No Save button: the caller saves on
+// confirm.
 const CalendarNameField = ({defaultValue = '', label, errorId, onSubmit, onCancel}: TCalendarNameFieldProps) => {
   // Enter and Esc usually unmount the field, which may blur it: settle once, so that blur doesn't submit again. Typing
   // unsettles it, for a name refused on Enter that is then corrected.

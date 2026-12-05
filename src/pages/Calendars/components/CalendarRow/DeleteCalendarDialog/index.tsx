@@ -2,7 +2,6 @@ import {useCallback, useId, useMemo, useState} from 'react';
 import {useSelector} from 'react-redux';
 
 import CalendarDot from '@/components/common/CalendarDot';
-import {FIELD_TRIGGER_CLASS} from '@/components/common/EventForm/constants';
 import Dropdown from '@/components/common/inputs/Dropdown';
 import CloseIcon from '@/components/ui/icons/CloseIcon';
 import {deleteCalendar} from '@/redux/myCalendars/myCalendarsSlice';
@@ -12,10 +11,15 @@ import {useAppDispatch} from '@/redux/store';
 import {getCalendarColor, getCalendarName, toEventCalendar} from '@/services/calendars';
 import {NO_CALENDAR} from '@/services/constants';
 import {formatEventsCount} from '@/services/dateUtils';
-import {HAIRLINE_CONTROL_BASE_CLASS, HAIRLINE_CONTROL_CLASS} from '@/services/styles';
+import {
+  DANGER_ACTION_CLASS,
+  FIELD_TRIGGER_CLASS,
+  HAIRLINE_CONTROL_BASE_CLASS,
+  HAIRLINE_CONTROL_CLASS,
+} from '@/services/styles';
 import {cx} from '@/services/utils';
 
-import {CHOICE_CLASS, DANGER_ACTION_CLASS} from './constants';
+import {CHOICE_CLASS} from './constants';
 import {TDeleteCalendarDialogProps, TEventsChoice} from './types';
 
 // The delete confirmation, shown in the Modal. An empty calendar gets one line; a calendar with events says how many

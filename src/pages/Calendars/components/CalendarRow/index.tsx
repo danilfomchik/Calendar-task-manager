@@ -1,9 +1,13 @@
 import {useId, useRef, useState} from 'react';
 import {useSelector} from 'react-redux';
 
+import CalendarNameField from '@/components/common/CalendarNameField';
+import {TNameSubmitVia} from '@/components/common/CalendarNameField/types';
 import Modal from '@/components/common/Modal';
+import NameRefusal from '@/components/common/NameRefusal';
 import DeleteIcon from '@/components/ui/icons/DeleteIcon';
 import {useOpeningItem} from '@/hooks/useOpeningItem';
+import {CALENDAR_ROW_ATTRIBUTE} from '@/pages/Calendars/useCalendarReorder';
 import {renameCalendar} from '@/redux/myCalendars/myCalendarsSlice';
 import {selectCalendarsList} from '@/redux/myCalendars/selectors';
 import {useAppDispatch} from '@/redux/store';
@@ -12,10 +16,6 @@ import {formatEventsCount} from '@/services/dateUtils';
 import {HAIRLINE_CONTROL_BASE_CLASS} from '@/services/styles';
 import {cx} from '@/services/utils';
 
-import {CALENDAR_ROW_ATTRIBUTE} from '../../useCalendarReorder';
-import CalendarNameField from '../CalendarNameField';
-import {TNameSubmitVia} from '../CalendarNameField/types';
-import NameRefusal from '../NameRefusal';
 import ColorSwatch from './ColorSwatch';
 import DeleteCalendarDialog from './DeleteCalendarDialog';
 import ReorderHandle from './ReorderHandle';
@@ -46,7 +46,7 @@ const CalendarRow = ({calendar, count, reorder}: TCalendarRowProps) => {
 
     if (!error && value.trim() !== calendar.name) dispatch(renameCalendar({id: calendar.id, name: value}));
 
-    setRefusal(error && `${error} Kept "${calendar.name}".`);
+    setRefusal(error && `${error} Kept “${calendar.name}”.`);
     stopEditing(via);
   };
 
@@ -104,7 +104,7 @@ const CalendarRow = ({calendar, count, reorder}: TCalendarRowProps) => {
         </button>
       </div>
 
-      <NameRefusal id={refusalId} message={refusal} />
+      <NameRefusal id={refusalId} message={refusal} className={cx('pl-28 md:pl-22', refusal && 'pb-2.5')} />
 
       {isDeleting && (
         <Modal refItem={deleteDialogRef} labelledBy={deleteTitleId} onClose={closeDelete}>

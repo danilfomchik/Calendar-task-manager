@@ -25,12 +25,17 @@ import {
 import {EVENT_FORM_TITLE_ID, NO_CALENDAR} from '@/services/constants';
 import {createDate, formatDate, getDays, getMonthsOptions, getYearsOptions} from '@/services/dateUtils';
 import {createEventObj, editEventObj} from '@/services/eventUtils';
-import {HAIRLINE_CONTROL_BASE_CLASS, HAIRLINE_CONTROL_CLASS, PRIMARY_ACTION_CLASS} from '@/services/styles';
+import {
+  FIELD_TRIGGER_CLASS,
+  HAIRLINE_CONTROL_BASE_CLASS,
+  HAIRLINE_CONTROL_CLASS,
+  PRIMARY_ACTION_CLASS,
+} from '@/services/styles';
 import {cx} from '@/services/utils';
 import {FormActionType} from '@/types/eventFormTypes';
 
 import CalendarField from './CalendarField';
-import {DELETE_ACTION_CLASS, FIELD_TRIGGER_CLASS, NEW_CALENDAR_OPTION} from './constants';
+import {DELETE_ACTION_CLASS, NEW_CALENDAR_OPTION} from './constants';
 import {validation} from './form';
 import {TEventFormProps, TFormValues} from './types';
 

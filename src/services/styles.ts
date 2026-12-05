@@ -22,6 +22,11 @@ export const calendarBarClass = (isDimmed: boolean) => (isDimmed ? DIMMED_CALEND
 export const PRIMARY_ACTION_CLASS =
   'inline-flex h-11 cursor-pointer items-center justify-center gap-2 bg-action px-3 text-para-s text-action-ink hover:brightness-110 disabled:cursor-default disabled:opacity-50 disabled:hover:brightness-100 md:h-9';
 
+// The confirming destructive action (Delete calendar): the danger role filled, a dialog's one solid control, so it
+// reads as destructive at rest
+export const DANGER_ACTION_CLASS =
+  'inline-flex h-11 cursor-pointer items-center justify-center gap-2 bg-danger px-3 text-para-s text-surface-sunken hover:brightness-110 md:h-9';
+
 // The green hairline action (Go to, the first-run Add to): an action label on a neutral hairline that turns green on
 // hover and focus. For an action that sits beside the page's one filled control, so the surface never shows two solid
 // greens. The base has no size or layout, like HAIRLINE_CONTROL_BASE_CLASS.
@@ -37,3 +42,7 @@ export const TEXT_FIELD_GROUP_FOCUS_CLASS =
 
 export const TEXT_FIELD_CLASS =
   'w-full border border-field-line bg-surface-sunken px-3 py-2.5 text-para-m text-text placeholder:text-text-faint transition-colors focus:border-action focus:shadow-[0_0_0_1px_var(--color-action)] focus-visible:outline-none! aria-invalid:border-danger md:text-para-s';
+
+// Dropdown triggers that sit among text fields (the event form, the Delete calendar dialog) read like them: value on
+// the left, chevron on the right, sunken fill
+export const FIELD_TRIGGER_CLASS = 'bg-surface-sunken px-3 py-2.5 text-para-m md:text-para-s [&>div]:justify-between';
