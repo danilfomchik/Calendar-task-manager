@@ -78,7 +78,7 @@ The small round mark in a calendar's colour that stands for the calendar itself:
 _Avoid_: event dot
 
 **Event square**:
-The small square mark that stands for a single event, in its calendar's colour: the marks in a Month grid cell on phones, the events listed when a day has none (the next event and After that), and the events in Coming up. A Dimmed event's square is hollow. Bars (an event row's cap, a Month grid chip, Calendar mix segments) are the same square language drawn long, so they are neither Event squares nor Calendar dots.
+The small square mark that stands for a single event, in its calendar's colour: the marks in a Month grid cell on phones, the events listed when a day has none (the next event and After that), and the events in Coming up. In a phone Month grid cell the squares are grouped: one per calendar with events that day, not one per event. A Dimmed event's square is hollow. Bars (an event row's cap, a Month grid chip, Calendar mix segments) are the same square language drawn long, so they are neither Event squares nor Calendar dots.
 _Avoid_: dot (for an event)
 
 **Holiday line**:

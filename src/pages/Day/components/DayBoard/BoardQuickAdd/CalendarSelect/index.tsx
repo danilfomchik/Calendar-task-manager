@@ -9,10 +9,11 @@ import {cx} from '@/services/utils';
 
 import {TCalendarSelectProps} from './types';
 
-// The phone calendar picker for Quick add: a trigger showing the picked calendar's Calendar dot and name, and a listbox in
-// the shared Popover (full width with a 16px inset on phones, flipping above the bar since the bar is at the bottom
-// of the screen). Rows are 48px tall for thumbs; the picked one carries a check and the chip tint, as the wide radio
-// picker does. Arrow keys move through the rows, Enter/Space picks, Esc closes (Popover) and focus returns to the trigger.
+// The phone calendar picker for Quick add: a trigger showing the picked calendar's Calendar dot and name, and a
+// listbox in the shared Popover (full width with a 16px inset on phones, flipping above the bar since the bar is at
+// the bottom of the screen). Rows are 48px tall for thumbs; the picked one carries a check and the chip tint, as the
+// wide radio picker does. Arrow keys move through the rows, Enter/Space picks, Esc closes (Popover) and focus returns
+// to the trigger.
 const CalendarSelect = ({calendars, value, onChange}: TCalendarSelectProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);

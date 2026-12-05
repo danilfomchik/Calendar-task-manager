@@ -8,6 +8,6 @@ export type TDayProps = {
   isOutsideMonth: boolean;
   // below md: Event squares instead of chips
   isMobileScreen: boolean;
-  // from md, a cell too narrow for chips (MonthGrid's useCompactCells): Event squares instead of chips, under the numeral
+  // from md, a cell too narrow for chips (MonthGrid's useCompactCells): bars instead of chips, under the numeral
   isCompact: boolean;
 };
