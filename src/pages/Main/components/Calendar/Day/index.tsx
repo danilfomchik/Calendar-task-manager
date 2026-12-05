@@ -1,6 +1,6 @@
 import {memo} from 'react';
 
-import DottedEventsList from '@/components/common/DottedEventsList';
+import EventSquaresList from '@/components/common/EventSquaresList';
 import {useEventsList} from '@/hooks/useEventsList';
 import {useAgendaPanelActions} from '@/pages/Main/AgendaPanelContext';
 import {DAY_LONG_FORMAT, formatDate, formatEventsCount, getDate} from '@/services/dateUtils';
@@ -45,8 +45,8 @@ const Day = ({date, isTabStop, isSelected, isToday, isOutsideMonth, isMobileScre
           'md:px-1': isCompact,
         },
         'max-md:border-none max-md:items-center max-md:justify-start max-md:min-h-11 max-md:gap-1.5 max-md:p-0 max-md:pt-1.5',
-        // a short phone (the Bottom sheet's peek capped, rows near their 44px minimum): a tighter head, so the dots stay
-        // inside the selection outline
+        // a short phone (the Bottom sheet's peek capped, rows near their 44px minimum): a tighter head, so the Event
+        // squares stay inside the selection outline
         'max-md:[@media(max-height:759px)]:gap-1 max-md:[@media(max-height:759px)]:pt-1',
       )}>
       <div className="flex items-center md:h-7 shrink-0">
@@ -77,7 +77,7 @@ const Day = ({date, isTabStop, isSelected, isToday, isOutsideMonth, isMobileScre
       </div>
 
       {isMobileScreen ? (
-        <DottedEventsList events={events} />
+        <EventSquaresList events={events} />
       ) : isCompact ? (
         // a narrow desktop cell (md to about 1100px with the Agenda panel open): one calendar-coloured bar per event
         // instead of chips cut to a few letters, with "+N" in the numeral row as for chips; the Agenda panel lists the

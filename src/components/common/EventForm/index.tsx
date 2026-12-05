@@ -4,6 +4,7 @@ import {useCallback, useId, useMemo, useState} from 'react';
 import {FormProvider, SubmitHandler, useForm} from 'react-hook-form';
 import {useSelector} from 'react-redux';
 
+import CalendarDot from '@/components/common/CalendarDot';
 import DropdownControl from '@/components/common/formInputs/DropdownControl';
 import InputControl from '@/components/common/formInputs/InputControl';
 import TextareaControl from '@/components/common/formInputs/TextareaControl';
@@ -120,7 +121,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
 
     return (
       <span className="flex w-full items-center gap-2">
-        <span className="size-2 shrink-0 rounded-full" style={{backgroundColor: currentCalendar?.itemColor}} />
+        <CalendarDot color={currentCalendar?.itemColor} />
         <span>{option}</span>
       </span>
     );

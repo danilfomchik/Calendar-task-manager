@@ -73,6 +73,14 @@ On the Day page, the **Coming up** section of the Day board, listing the next th
 **Calendar mix**:
 The day's events split by calendar, in the Agenda panel, the Bottom sheet and the Day page: one segment per calendar, sized by its share of the day's events, so it shows which calendars dominate the day. It ignores the Calendar filter; a filtered-out calendar is shown hatched rather than removed, so the day keeps its shape. A day with no events has no Calendar mix; its place stays empty. Also shown on the Day page, in the Week strip cells and, on mobile, above the events board.
 
+**Calendar dot**:
+The small round mark in a calendar's colour that stands for the calendar itself: beside each calendar in My calendars, in the event form's calendar field, and in Quick add (the swatch at the start of the field and its calendar choice). Round is reserved for calendars: an event is never shown as a dot.
+_Avoid_: event dot
+
+**Event square**:
+The small square mark that stands for a single event, in its calendar's colour: the marks in a Month grid cell on phones, the events listed when a day has none (the next event and After that), and the events in Coming up. In a phone Month grid cell the squares are grouped: one per calendar with events that day, not one per event. A Dimmed event's square is hollow. Bars (an event row's cap, a Month grid chip, Calendar mix segments) are the same square language drawn long, so they are neither Event squares nor Calendar dots.
+_Avoid_: dot (for an event)
+
 **Holiday line**:
 The one line that names the selected day's holiday, taken from the same answer as AI insights: in the header of the Agenda panel and the Bottom sheet, and on the Day page in the Details drawer and in the header of the Details sheet. It is the same component in all of them. It shows only the name, labelled as AI output with where the holiday is observed (a country, or worldwide); selecting it opens a popover with that answer in full (name, description and the fact). It is blank when the day has no holiday or AI insights are switched off; when the answer fails it says why in the same row ("Limit reached", with the wait when it is known; "Not set up" when the key is refused; "Unavailable" when a Retry failed too; otherwise "Couldn't load") and offers Retry only where a Retry could help. On Home and in the Details sheet its space is kept free whenever AI insights are on, so what sits below does not move from one day to the next; in the Details drawer the row is absent on a day with no holiday (nothing loading or failed).
 
