@@ -5,10 +5,10 @@ import CalendarDot from '@/components/common/CalendarDot';
 import {selectFullDate} from '@/redux/date/selectors';
 import {clearActiveCalendars, toggleActiveCalendar} from '@/redux/myCalendars/myCalendarsSlice';
 import {selectActiveCalendars, selectCalendarsList, selectCalendarsMap} from '@/redux/myCalendars/selectors';
+import {TCalendarKey} from '@/redux/myCalendars/types';
 import {useAppDispatch} from '@/redux/store';
 import {eventsNoun, getYearMonthKey} from '@/services/dateUtils';
 import {cx} from '@/services/utils';
-import {CalendarsNames} from '@/types/types';
 
 const MyCalendarsList = () => {
   const dispatch = useAppDispatch();
@@ -23,8 +23,8 @@ const MyCalendarsList = () => {
 
   const labelId = useId();
 
-  const toggleCalendar = (name: CalendarsNames) => {
-    dispatch(toggleActiveCalendar(name));
+  const toggleCalendar = (key: TCalendarKey) => {
+    dispatch(toggleActiveCalendar(key));
   };
 
   // The calendar filter: each row is a toggle button (aria-pressed), so it is announced as a filter switched on or
@@ -55,12 +55,12 @@ const MyCalendarsList = () => {
       </div>
 
       <ul role="group" aria-labelledby={labelId}>
-        {calendarsList?.map(({name, itemColor}) => {
-          const isSelected = activeCalendars.includes(name);
-          const count = currentCalendarsData?.[name];
+        {calendarsList.map(({id, name, color}) => {
+          const isSelected = activeCalendars.includes(id);
+          const count = currentCalendarsData?.[id];
 
           return (
-            <li key={name}>
+            <li key={id}>
               <button
                 type="button"
                 aria-pressed={isSelected}
@@ -71,8 +71,8 @@ const MyCalendarsList = () => {
                       isSelected,
                   },
                 )}
-                onClick={() => toggleCalendar(name)}>
-                <CalendarDot color={itemColor} isSelected={isSelected} />
+                onClick={() => toggleCalendar(id)}>
+                <CalendarDot color={color} isSelected={isSelected} />
                 <span className={cx('text-para-m', isSelected ? 'text-text' : 'text-text-muted')}>{name}</span>
 
                 {!!count && (

@@ -1,64 +1,68 @@
-import {defaultCalendars} from '@/services/constants';
-import {CalendarsNames, TCalendarsList} from '@/types/types';
+import moment from 'moment';
+
+import {NO_CALENDAR} from '@/services/constants';
+import {formatDate} from '@/services/dateUtils';
 
 import {TEvent} from '../events/types';
-import {EventsCountChangeKind, TCalendarEventsCount} from './types';
+import {
+  EventsCountChangeKind,
+  TCalendar,
+  TCalendarEventsCount,
+  TCalendarKey,
+  TMonthCalendarCounts,
+  TMyCalendarsState,
+} from './types';
 
+// The key an event is counted and filtered under: its calendar id, or NO_CALENDAR for a No-calendar event
+export const getEventCalendarKey = (event: Pick<TEvent, 'eventCalendar'>): TCalendarKey =>
+  event.eventCalendar ?? NO_CALENDAR;
+
+// Counts one event in, or out of, the per-month per-calendar count map. Keys and months left without events are
+// dropped, so the map holds only what has events.
 export const handleEventsCountChangeInMap = (
-  eventsCalendarsMap: Record<string, Record<CalendarsNames, number>>,
-  yearMonthKey: string,
-  calendarName: CalendarsNames,
+  calendarsMap: TMyCalendarsState['calendarsMap'],
+  event: Pick<TEvent, 'date' | 'eventCalendar'>,
   kind: EventsCountChangeKind,
-) => {
-  // Deep copy the map to avoid mutating the original
-  const updatedEventsCalendarsMap = Object.keys(eventsCalendarsMap).reduce(
-    (acc, key) => {
-      acc[key] = {...eventsCalendarsMap[key]};
-      return acc;
-    },
-    {} as Record<string, Record<CalendarsNames, number>>,
-  );
+): TMyCalendarsState['calendarsMap'] => {
+  const yearMonthKey = formatDate(moment(event.date), 'YYYY-MM');
+  const calendarKey = getEventCalendarKey(event);
+  const monthCounts: TMonthCalendarCounts = {...calendarsMap[yearMonthKey]};
+  const count = (monthCounts[calendarKey] ?? 0) + (kind === EventsCountChangeKind.ADD ? 1 : -1);
 
-  const currentDateCalendars = updatedEventsCalendarsMap[yearMonthKey];
-
-  if (!currentDateCalendars) {
-    updatedEventsCalendarsMap[yearMonthKey] = defaultCalendars.reduce(
-      (acc, calendar) => ({...acc, [calendar.name]: 0}),
-      {} as Record<CalendarsNames, number>,
-    );
-    updatedEventsCalendarsMap[yearMonthKey][calendarName] = kind === EventsCountChangeKind.ADD ? 1 : 0;
+  if (count > 0) {
+    monthCounts[calendarKey] = count;
   } else {
-    updatedEventsCalendarsMap[yearMonthKey][calendarName] += kind === EventsCountChangeKind.ADD ? 1 : -1;
+    delete monthCounts[calendarKey];
   }
 
-  // indicates that record has no event for any calendar
-  const hasNoEvents =
-    kind === EventsCountChangeKind.DELETE ? Math.max(...Object.values(currentDateCalendars)) === 0 : false;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const {[yearMonthKey]: _, ...otherMonths} = calendarsMap;
 
-  // leave only those records which has events
-  if (hasNoEvents) {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const {[yearMonthKey]: _, ...rest} = updatedEventsCalendarsMap;
-
-    return rest;
-  }
-
-  return updatedEventsCalendarsMap;
+  return Object.keys(monthCounts).length > 0 ? {...otherMonths, [yearMonthKey]: monthCounts} : otherMonths;
 };
 
-// an event is dimmed only when a non-empty calendar filter excludes its calendar
-export const isEventDimmed = (activeCalendars: CalendarsNames[], eventCalendar: CalendarsNames) =>
-  activeCalendars.length > 0 && !activeCalendars.includes(eventCalendar);
+// The count map for the given events
+export const buildCalendarsMap = (events: TEvent[]) =>
+  events.reduce<TMyCalendarsState['calendarsMap']>(
+    (map, event) => handleEventsCountChangeInMap(map, event, EventsCountChangeKind.ADD),
+    {},
+  );
+
+// a calendar (or No calendar) is dimmed only when a non-empty calendar filter excludes it
+export const isCalendarDimmed = (activeCalendars: TCalendarKey[], calendarKey: TCalendarKey) =>
+  activeCalendars.length > 0 && !activeCalendars.includes(calendarKey);
+
+// an event is dimmed when its calendar, or No calendar for a No-calendar event, is dimmed
+export const isEventDimmed = (activeCalendars: TCalendarKey[], event: Pick<TEvent, 'eventCalendar'>) =>
+  isCalendarDimmed(activeCalendars, getEventCalendarKey(event));
 
 // A day's events counted per calendar, in the calendars' own order; calendars without events are left out
-export const countEventsByCalendar = (
-  events: TEvent[] | undefined,
-  calendars: TCalendarsList,
-): TCalendarEventsCount[] =>
+export const countEventsByCalendar = (events: TEvent[] | undefined, calendars: TCalendar[]): TCalendarEventsCount[] =>
   calendars
-    .map(({name, itemColor}) => ({
+    .map(({id, name, color}) => ({
+      id,
       name,
-      color: itemColor,
-      count: events?.filter(event => event.eventCalendar === name).length ?? 0,
+      color,
+      count: events?.filter(event => event.eventCalendar === id).length ?? 0,
     }))
     .filter(calendar => calendar.count > 0);

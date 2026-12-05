@@ -1,17 +1,25 @@
 import {describe, expect, it} from 'vitest';
 
+import {NO_CALENDAR} from '@/services/constants';
 import {buildStoreFromStorage, readStorage} from '@/test/storeFromStorage';
-import {CalendarsNames, StorageKeys} from '@/types/types';
+import {StorageKeys} from '@/types/types';
 
 import {selectDayNote} from './dayNotes/selectors';
 import {addEvent, deleteEvent, editEvent} from './events/eventsSlice';
 import {selectAllEventsByDate, selectDayEvents, selectEventsById} from './events/selectors';
 import {selectGeolocationStatus, selectLocation} from './location/selectors';
-import {selectCalendarsMap} from './myCalendars/selectors';
+import {setCalendarsList} from './myCalendars/myCalendarsSlice';
+import {selectCalendarsList, selectCalendarsMap} from './myCalendars/selectors';
 
-const meeting = {id: 'e1', title: 'Meeting', date: '2026-03-10', eventCalendar: CalendarsNames.work};
-const gym = {id: 'e2', title: 'Gym', date: '2026-03-12', eventCalendar: CalendarsNames.health};
-const dentist = {id: 'e3', title: 'Dentist', date: '2026-04-02', eventCalendar: CalendarsNames.health};
+// The default calendars' fixed ids, as first run creates them
+const WORK = 'default-work';
+const PERSONAL = 'default-personal';
+const HEALTH = 'default-health';
+const HOLIDAYS = 'default-holidays';
+
+const meeting = {id: 'e1', title: 'Meeting', date: '2026-03-10', eventCalendar: WORK};
+const gym = {id: 'e2', title: 'Gym', date: '2026-03-12', eventCalendar: HEALTH};
+const dentist = {id: 'e3', title: 'Dentist', date: '2026-04-02', eventCalendar: HEALTH};
 
 const storedEvents = {
   [StorageKeys.eventsById]: {e1: meeting, e2: gym, e3: dentist},
@@ -35,8 +43,8 @@ describe('store hydrated from localStorage', () => {
     const store = buildStoreFromStorage(storedEvents);
 
     expect(selectCalendarsMap(store.getState())).toEqual({
-      '2026-03': {Work: 1, Personal: 0, Health: 1, Holidays: 0},
-      '2026-04': {Work: 0, Personal: 0, Health: 1, Holidays: 0},
+      '2026-03': {[WORK]: 1, [HEALTH]: 1},
+      '2026-04': {[HEALTH]: 1},
     });
   });
 
@@ -76,15 +84,128 @@ describe('store hydrated from localStorage', () => {
   });
 });
 
+describe('calendars hydrated from localStorage', () => {
+  it('creates Work, Personal, Health and Holidays in their colours on first run', () => {
+    const store = buildStoreFromStorage();
+
+    expect(selectCalendarsList(store.getState())).toEqual([
+      {id: 'default-work', name: 'Work', color: '#8b5cf6'},
+      {id: 'default-personal', name: 'Personal', color: '#e046e8'},
+      {id: 'default-health', name: 'Health', color: '#facc15'},
+      {id: 'default-holidays', name: 'Holidays', color: '#c2410c'},
+    ]);
+  });
+
+  it('loads a saved calendar list as it is, in its order', () => {
+    const calendars = [
+      {id: 'a1b2c3', name: 'Garden', color: '#c2410c'},
+      {id: WORK, name: 'Job', color: '#8b5cf6'},
+    ];
+
+    const store = buildStoreFromStorage({[StorageKeys.calendars]: calendars});
+
+    expect(selectCalendarsList(store.getState())).toEqual(calendars);
+  });
+
+  it('saves a changed calendar list, and a reload brings it back', () => {
+    const store = buildStoreFromStorage();
+    const calendars = [{id: 'a1b2c3', name: 'Garden', color: '#c2410c'}];
+
+    store.dispatch(setCalendarsList(calendars));
+
+    expect(readStorage(StorageKeys.calendars)).toEqual(calendars);
+    expect(selectCalendarsList(buildStoreFromStorage().getState())).toEqual(calendars);
+  });
+
+  it('keeps a saved empty calendar list empty, so deleted defaults never come back', () => {
+    const store = buildStoreFromStorage({[StorageKeys.calendars]: []});
+
+    expect(selectCalendarsList(store.getState())).toEqual([]);
+  });
+});
+
+describe('events saved before calendars had ids', () => {
+  const oldStoredEvents = {
+    [StorageKeys.eventsById]: {
+      e1: {id: 'e1', title: 'Meeting', date: '2026-03-10', eventCalendar: 'Work'},
+      e2: {id: 'e2', title: 'Gym', date: '2026-03-12', eventCalendar: 'Health'},
+      e3: {id: 'e3', title: 'Trip', date: '2026-04-02', eventCalendar: 'Holidays'},
+    },
+    [StorageKeys.eventsByDate]: {'2026-03-10': ['e1'], '2026-03-12': ['e2'], '2026-04-02': ['e3']},
+  };
+
+  it('puts events saved with an old calendar name in the matching default calendar', () => {
+    const store = buildStoreFromStorage(oldStoredEvents);
+
+    expect(selectEventsById(store.getState())).toEqual({
+      e1: {id: 'e1', title: 'Meeting', date: '2026-03-10', eventCalendar: WORK},
+      e2: {id: 'e2', title: 'Gym', date: '2026-03-12', eventCalendar: HEALTH},
+      e3: {id: 'e3', title: 'Trip', date: '2026-04-02', eventCalendar: HOLIDAYS},
+    });
+    expect(selectCalendarsMap(store.getState())).toEqual({
+      '2026-03': {[WORK]: 1, [HEALTH]: 1},
+      '2026-04': {[HOLIDAYS]: 1},
+    });
+  });
+
+  it('turns events with no usable calendar, like ones carrying only their own colour, into No-calendar events', () => {
+    const store = buildStoreFromStorage({
+      [StorageKeys.calendars]: [{id: 'a1b2c3', name: 'Garden', color: '#c2410c'}],
+      [StorageKeys.eventsById]: {
+        e1: {id: 'e1', title: 'Old', date: '2026-03-10', color: '#123456'},
+        e2: {id: 'e2', title: 'Gone', date: '2026-03-10', eventCalendar: 'deadbeef'},
+        e3: {id: 'e3', title: 'Deleted default', date: '2026-03-11', eventCalendar: 'Work'},
+        e4: {id: 'e4', title: 'Seeds', date: '2026-03-11', eventCalendar: 'a1b2c3'},
+      },
+      [StorageKeys.eventsByDate]: {'2026-03-10': ['e1', 'e2'], '2026-03-11': ['e3', 'e4']},
+    });
+
+    expect(selectEventsById(store.getState())).toEqual({
+      e1: {id: 'e1', title: 'Old', date: '2026-03-10', eventCalendar: null},
+      e2: {id: 'e2', title: 'Gone', date: '2026-03-10', eventCalendar: null},
+      e3: {id: 'e3', title: 'Deleted default', date: '2026-03-11', eventCalendar: null},
+      e4: {id: 'e4', title: 'Seeds', date: '2026-03-11', eventCalendar: 'a1b2c3'},
+    });
+    expect(selectCalendarsMap(store.getState())).toEqual({'2026-03': {[NO_CALENDAR]: 3, a1b2c3: 1}});
+  });
+
+  it('leaves storage as it was at load, and writes the new shape at the next event save', () => {
+    const store = buildStoreFromStorage({
+      ...oldStoredEvents,
+      [StorageKeys.eventsById]: {
+        ...oldStoredEvents[StorageKeys.eventsById],
+        e4: {id: 'e4', title: 'Old', date: '2026-04-02', color: '#123456'},
+      },
+      [StorageKeys.eventsByDate]: {...oldStoredEvents[StorageKeys.eventsByDate], '2026-04-02': ['e3', 'e4']},
+    });
+
+    expect(readStorage(StorageKeys.eventsById)).toEqual({
+      e1: {id: 'e1', title: 'Meeting', date: '2026-03-10', eventCalendar: 'Work'},
+      e2: {id: 'e2', title: 'Gym', date: '2026-03-12', eventCalendar: 'Health'},
+      e3: {id: 'e3', title: 'Trip', date: '2026-04-02', eventCalendar: 'Holidays'},
+      e4: {id: 'e4', title: 'Old', date: '2026-04-02', color: '#123456'},
+    });
+    expect(readStorage(StorageKeys.calendars)).toBeUndefined();
+
+    store.dispatch(deleteEvent({id: 'e2', title: 'Gym', date: '2026-03-12', eventCalendar: HEALTH}));
+
+    expect(readStorage(StorageKeys.eventsById)).toEqual({
+      e1: {id: 'e1', title: 'Meeting', date: '2026-03-10', eventCalendar: WORK},
+      e3: {id: 'e3', title: 'Trip', date: '2026-04-02', eventCalendar: HOLIDAYS},
+      e4: {id: 'e4', title: 'Old', date: '2026-04-02', eventCalendar: null},
+    });
+  });
+});
+
 describe('event actions on a hydrated store', () => {
   it('adding an event shows it, counts it and saves it', () => {
     const store = buildStoreFromStorage(storedEvents);
-    const lunch = {id: 'e4', title: 'Lunch', date: '2026-03-10', eventCalendar: CalendarsNames.personal};
+    const lunch = {id: 'e4', title: 'Lunch', date: '2026-03-10', eventCalendar: PERSONAL};
 
     store.dispatch(addEvent(lunch));
 
     expect(selectDayEvents(store.getState(), '2026-03-10')).toEqual([meeting, lunch]);
-    expect(selectCalendarsMap(store.getState())['2026-03']).toEqual({Work: 1, Personal: 1, Health: 1, Holidays: 0});
+    expect(selectCalendarsMap(store.getState())['2026-03']).toEqual({[WORK]: 1, [PERSONAL]: 1, [HEALTH]: 1});
     expect(readStorage(StorageKeys.eventsById)).toEqual({e1: meeting, e2: gym, e3: dentist, e4: lunch});
     expect(readStorage(StorageKeys.eventsByDate)).toEqual({
       '2026-03-10': ['e1', 'e4'],
@@ -95,15 +216,15 @@ describe('event actions on a hydrated store', () => {
 
   it('editing an event into another month and calendar moves it, recounts and saves it', () => {
     const store = buildStoreFromStorage(storedEvents);
-    const movedGym = {...gym, date: '2026-04-20', eventCalendar: CalendarsNames.personal};
+    const movedGym = {...gym, date: '2026-04-20', eventCalendar: PERSONAL};
 
     store.dispatch(editEvent({oldEvent: gym, newEvent: movedGym}));
 
     expect(selectDayEvents(store.getState(), '2026-03-12')).toBeUndefined();
     expect(selectDayEvents(store.getState(), '2026-04-20')).toEqual([movedGym]);
     expect(selectCalendarsMap(store.getState())).toEqual({
-      '2026-03': {Work: 1, Personal: 0, Health: 0, Holidays: 0},
-      '2026-04': {Work: 0, Personal: 1, Health: 1, Holidays: 0},
+      '2026-03': {[WORK]: 1},
+      '2026-04': {[PERSONAL]: 1, [HEALTH]: 1},
     });
     expect(readStorage(StorageKeys.eventsById)).toEqual({e1: meeting, e2: movedGym, e3: dentist});
     expect(readStorage(StorageKeys.eventsByDate)).toEqual({
@@ -121,7 +242,7 @@ describe('event actions on a hydrated store', () => {
     expect(selectEventsById(store.getState())).toEqual({e1: meeting, e2: gym});
     expect(selectDayEvents(store.getState(), '2026-04-02')).toBeUndefined();
     expect(selectCalendarsMap(store.getState())).toEqual({
-      '2026-03': {Work: 1, Personal: 0, Health: 1, Holidays: 0},
+      '2026-03': {[WORK]: 1, [HEALTH]: 1},
     });
     expect(readStorage(StorageKeys.eventsById)).toEqual({e1: meeting, e2: gym});
     expect(readStorage(StorageKeys.eventsByDate)).toEqual({'2026-03-10': ['e1'], '2026-03-12': ['e2']});
@@ -129,7 +250,7 @@ describe('event actions on a hydrated store', () => {
 
   it('saved events survive a reload: a store built from what was saved shows the same events and counts', () => {
     const store = buildStoreFromStorage(storedEvents);
-    const lunch = {id: 'e4', title: 'Lunch', date: '2026-05-01', eventCalendar: CalendarsNames.holidays};
+    const lunch = {id: 'e4', title: 'Lunch', date: '2026-05-01', eventCalendar: HOLIDAYS};
 
     store.dispatch(addEvent(lunch));
     store.dispatch(deleteEvent(meeting));
@@ -138,9 +259,9 @@ describe('event actions on a hydrated store', () => {
 
     expect(selectEventsById(reloaded.getState())).toEqual(selectEventsById(store.getState()));
     expect(selectCalendarsMap(reloaded.getState())).toEqual({
-      '2026-03': {Work: 0, Personal: 0, Health: 1, Holidays: 0},
-      '2026-04': {Work: 0, Personal: 0, Health: 1, Holidays: 0},
-      '2026-05': {Work: 0, Personal: 0, Health: 0, Holidays: 1},
+      '2026-03': {[HEALTH]: 1},
+      '2026-04': {[HEALTH]: 1},
+      '2026-05': {[HOLIDAYS]: 1},
     });
   });
 });

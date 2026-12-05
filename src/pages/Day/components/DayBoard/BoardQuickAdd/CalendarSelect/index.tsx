@@ -4,7 +4,8 @@ import CalendarDot from '@/components/common/CalendarDot';
 import Popover from '@/components/common/Popover';
 import ArrowDown from '@/components/ui/icons/ArrowDown';
 import CheckIcon from '@/components/ui/icons/CheckIcon';
-import {getCalendarColor} from '@/services/calendars';
+import {TCalendar} from '@/redux/myCalendars/types';
+import {getCalendarColor, getCalendarName} from '@/services/calendars';
 import {cx} from '@/services/utils';
 
 import {TCalendarSelectProps} from './types';
@@ -19,8 +20,10 @@ const CalendarSelect = ({calendars, value, onChange}: TCalendarSelectProps) => {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listId = useId();
 
-  const pick = (name: TCalendarSelectProps['value']) => {
-    onChange(name);
+  const valueName = getCalendarName(calendars, value) ?? 'No calendar';
+
+  const pick = (calendarId: TCalendar['id']) => {
+    onChange(calendarId);
     setIsOpen(false);
   };
 
@@ -42,11 +45,11 @@ const CalendarSelect = ({calendars, value, onChange}: TCalendarSelectProps) => {
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-controls={isOpen ? listId : undefined}
-        aria-label={`Calendar: ${value}`}
+        aria-label={`Calendar: ${valueName}`}
         onClick={() => setIsOpen(prev => !prev)}
         className="flex h-12 max-w-36 cursor-pointer items-center gap-1.5 border-l border-line pr-2 pl-2.5 text-para-m text-text transition-colors hover:bg-surface-raised focus-visible:-outline-offset-2 motion-reduce:transition-none max-[340px]:max-w-none">
-        <CalendarDot color={getCalendarColor(value)} />
-        <span className="truncate max-[340px]:sr-only">{value}</span>
+        <CalendarDot color={getCalendarColor(calendars, value)} />
+        <span className="truncate max-[340px]:sr-only">{valueName}</span>
         <span
           aria-hidden
           className={cx(
@@ -66,23 +69,23 @@ const CalendarSelect = ({calendars, value, onChange}: TCalendarSelectProps) => {
         width={224}
         className="p-1">
         <div role="listbox" aria-label="Calendar" className="flex flex-col">
-          {calendars.map(({name, itemColor}) => {
-            const isPicked = name === value;
+          {calendars.map(({id, name, color}) => {
+            const isPicked = id === value;
 
             return (
               <button
-                key={name}
+                key={id}
                 type="button"
                 role="option"
                 aria-selected={isPicked}
                 autoFocus={isPicked}
-                onClick={() => pick(name)}
+                onClick={() => pick(id)}
                 onKeyDown={handleOptionKeyDown}
                 className={cx(
                   'flex h-12 w-full cursor-pointer items-center gap-3 px-3 text-left text-para-m transition-colors hover:bg-chip motion-reduce:transition-none',
                   isPicked ? 'bg-chip text-text' : 'text-text-muted',
                 )}>
-                <CalendarDot color={itemColor} className="size-2.5" />
+                <CalendarDot color={color} className="size-2.5" />
                 <span className="min-w-0 flex-1 truncate">{name}</span>
                 {isPicked && (
                   <span aria-hidden className="text-action">

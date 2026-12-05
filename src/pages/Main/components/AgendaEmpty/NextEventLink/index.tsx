@@ -2,7 +2,7 @@ import moment from 'moment';
 
 import EventSquare from '@/components/common/EventSquare';
 import ArrowRight from '@/components/ui/icons/ArrowRight';
-import {getEventColor} from '@/services/calendars';
+import {useCalendarLookup} from '@/hooks/useCalendarLookup';
 import {formatDay} from '@/services/dateUtils';
 
 import {useShowDay} from '../useShowDay';
@@ -12,6 +12,7 @@ import {TNextEventLinkProps} from './types';
 // somewhere. Selecting it shows that day (useShowDay) and highlights the event's row.
 const NextEventLink = ({event}: TNextEventLinkProps) => {
   const showDay = useShowDay();
+  const {colorOf} = useCalendarLookup();
 
   const day = moment(event.date);
   const shortDate = formatDay(day, 'compact');
@@ -25,7 +26,7 @@ const NextEventLink = ({event}: TNextEventLinkProps) => {
       title={`Show ${shortDate}`}
       className="group flex min-h-11 w-full cursor-pointer items-center gap-2.5 border border-line px-3 text-left transition-colors hover:border-line-strong hover:bg-surface-raised focus-visible:outline-offset-0! motion-reduce:transition-none">
       <span className="shrink-0 text-caption text-text-faint">Next</span>
-      <EventSquare color={getEventColor(event)} />
+      <EventSquare color={colorOf(event)} />
       <span className="min-w-0 flex-1 truncate text-h6 text-text">{event.title}</span>
       <span className="shrink-0 text-caption text-text-muted">{shortDate}</span>
       <ArrowRight

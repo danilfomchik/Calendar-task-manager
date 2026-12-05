@@ -45,9 +45,7 @@ const DayEventsList = ({events, date, variant = 'chips', className}: TDayEventsL
       activeCalendars.length === 0
         ? events
         : [...events].sort(
-            (a, b) =>
-              Number(isEventDimmed(activeCalendars, a.eventCalendar)) -
-              Number(isEventDimmed(activeCalendars, b.eventCalendar)),
+            (a, b) => Number(isEventDimmed(activeCalendars, a)) - Number(isEventDimmed(activeCalendars, b)),
           ),
     [activeCalendars, events],
   );
@@ -85,14 +83,9 @@ const DayEventsList = ({events, date, variant = 'chips', className}: TDayEventsL
         .slice(0, visibleEventsCount)
         .map(event =>
           isBars ? (
-            <EventBar key={event.id} event={event} isDisabled={isEventDimmed(activeCalendars, event.eventCalendar)} />
+            <EventBar key={event.id} event={event} isDisabled={isEventDimmed(activeCalendars, event)} />
           ) : (
-            <Event
-              key={event.id}
-              event={event}
-              date={date}
-              isDisabled={isEventDimmed(activeCalendars, event.eventCalendar)}
-            />
+            <Event key={event.id} event={event} date={date} isDisabled={isEventDimmed(activeCalendars, event)} />
           ),
         )}
 

@@ -1,9 +1,26 @@
-import {CalendarsNames, TCalendarsList} from '@/types/types';
+import type {NO_CALENDAR} from '@/services/constants';
+
+// A calendar's fixed id: it never changes, so events keep pointing to their calendar through renames (docs/adr/0002)
+export type TCalendarId = string;
+
+// A calendar; its position is its place in the calendar list
+export type TCalendar = {
+  id: TCalendarId;
+  name: string;
+  color: string;
+};
+
+// A calendar id, or NO_CALENDAR for No-calendar events: the keys of the Calendar filter and of the count map
+export type TCalendarKey = TCalendarId | typeof NO_CALENDAR;
+
+// One month's events per calendar key; only keys with events are present
+export type TMonthCalendarCounts = Record<TCalendarKey, number>;
 
 export type TMyCalendarsState = {
-  calendarsList: TCalendarsList;
-  activeCalendars: CalendarsNames[];
-  calendarsMap: Record<string, Record<CalendarsNames, number>>;
+  calendarsList: TCalendar[];
+  activeCalendars: TCalendarKey[];
+  // 'YYYY-MM' → that month's counts; only months with events are present
+  calendarsMap: Record<string, TMonthCalendarCounts>;
 };
 
 export enum EventsCountChangeKind {
@@ -12,7 +29,8 @@ export enum EventsCountChangeKind {
 }
 
 export type TCalendarEventsCount = {
-  name: CalendarsNames;
+  id: TCalendarId;
+  name: string;
   color: string;
   count: number;
 };

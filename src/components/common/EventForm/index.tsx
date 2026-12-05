@@ -12,14 +12,14 @@ import CloseIcon from '@/components/ui/icons/CloseIcon';
 import DeleteIcon from '@/components/ui/icons/DeleteIcon';
 import {selectDay, selectMonth, selectYear} from '@/redux/date/selectors';
 import {addEvent, deleteEvent, editEvent} from '@/redux/events/eventsSlice';
+import {selectCalendarsList} from '@/redux/myCalendars/selectors';
 import {useAppDispatch} from '@/redux/store';
-import {EVENT_FORM_TITLE_ID, defaultCalendars} from '@/services/constants';
+import {EVENT_FORM_TITLE_ID} from '@/services/constants';
 import {createDate, formatDate, getDays, getMonthsOptions, getYearsOptions} from '@/services/dateUtils';
 import {createEventObj, editEventObj} from '@/services/eventUtils';
 import {HAIRLINE_CONTROL_BASE_CLASS, HAIRLINE_CONTROL_CLASS, PRIMARY_ACTION_CLASS} from '@/services/styles';
 import {cx} from '@/services/utils';
 import {FormActionType} from '@/types/eventFormTypes';
-import {CalendarsNames} from '@/types/types';
 
 import {DELETE_ACTION_CLASS, FIELD_TRIGGER_CLASS} from './constants';
 import {validation} from './form';
@@ -30,6 +30,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
   const year = useSelector(selectYear);
   const month = useSelector(selectMonth);
   const day = useSelector(selectDay);
+  const calendarsList = useSelector(selectCalendarsList);
 
   const defaultValues = {
     eventTitle: event?.title ?? '',
@@ -37,7 +38,8 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     eventYear: formatDate(moment(event?.date || date), 'YYYY') || year || '',
     eventMonth: formatDate(moment(event?.date || date), 'MMMM') || month || '',
     eventDay: formatDate(moment(event?.date || date), 'D') || (day ? String(Number(day)) : ''),
-    eventCalendar: event?.eventCalendar ?? CalendarsNames.personal,
+    // the field holds a calendar id; a No-calendar event, or a new one, starts on the first calendar
+    eventCalendar: event?.eventCalendar ?? calendarsList[0]?.id ?? '',
   };
 
   const methods = useForm<TFormValues>({
@@ -68,7 +70,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     () => getDays(formYearValue || '', formMonthValue || ''),
     [formYearValue, formMonthValue],
   );
-  const calendarOptions = Object.values(CalendarsNames);
+  const calendarOptions = useMemo(() => calendarsList.map(calendar => calendar.id), [calendarsList]);
 
   const handleCreateEvent = (eventData: TFormValues) => {
     const {eventTitle, eventYear, eventMonth, eventDay, eventDescription, eventCalendar} = eventData;
@@ -116,16 +118,20 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     handleModalClose();
   };
 
-  const customEventCalendarOption = useCallback((option: string) => {
-    const currentCalendar = defaultCalendars.find(c => c.name === option);
+  // options are calendar ids, shown as the calendar's Calendar dot and name
+  const customEventCalendarOption = useCallback(
+    (option: string) => {
+      const currentCalendar = calendarsList.find(calendar => calendar.id === option);
 
-    return (
-      <span className="flex w-full items-center gap-2">
-        <CalendarDot color={currentCalendar?.itemColor} />
-        <span>{option}</span>
-      </span>
-    );
-  }, []);
+      return (
+        <span className="flex w-full items-center gap-2">
+          <CalendarDot color={currentCalendar?.color} />
+          <span>{currentCalendar?.name}</span>
+        </span>
+      );
+    },
+    [calendarsList],
+  );
 
   const isEdit = actionType === FormActionType.edit;
   const formDay = watch('eventDay');

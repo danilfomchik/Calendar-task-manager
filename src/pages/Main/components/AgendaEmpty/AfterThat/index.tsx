@@ -3,8 +3,8 @@ import {useId, useMemo} from 'react';
 import {useSelector} from 'react-redux';
 
 import EventSquare from '@/components/common/EventSquare';
+import {useCalendarLookup} from '@/hooks/useCalendarLookup';
 import {selectAllEventsByDate, selectEventsById} from '@/redux/events/selectors';
-import {getEventColor} from '@/services/calendars';
 import {getDayCellLabel} from '@/services/dateUtils';
 import {getUpcomingDays} from '@/services/upcomingDays';
 
@@ -19,6 +19,7 @@ const AfterThat = ({after}: TAfterThatProps) => {
   const eventsByDate = useSelector(selectAllEventsByDate);
   const eventsById = useSelector(selectEventsById);
   const showDay = useShowDay();
+  const {colorOf} = useCalendarLookup();
   const headingId = useId();
 
   const days = useMemo(
@@ -53,7 +54,7 @@ const AfterThat = ({after}: TAfterThatProps) => {
                 <span aria-hidden className="flex min-w-0 flex-col gap-1 pr-1">
                   {day.events.map(event => (
                     <span key={event.id} className="flex min-w-0 items-center gap-2">
-                      <EventSquare color={getEventColor(event)} className="size-1.5" />
+                      <EventSquare color={colorOf(event)} className="size-1.5" />
                       <span className="truncate text-para-s text-text">{event.title}</span>
                     </span>
                   ))}

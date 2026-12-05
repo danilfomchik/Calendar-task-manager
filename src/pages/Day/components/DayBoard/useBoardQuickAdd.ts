@@ -5,13 +5,14 @@ import {useTransientFlag} from '@/hooks/useTransientFlag';
 import {useTransientValue} from '@/hooks/useTransientValue';
 import {addEvent} from '@/redux/events/eventsSlice';
 import {selectActiveCalendars, selectCalendarsList} from '@/redux/myCalendars/selectors';
+import {TCalendarId} from '@/redux/myCalendars/types';
 import {useAppDispatch} from '@/redux/store';
+import {getCalendarColor, getCalendarName} from '@/services/calendars';
 import {TDateKey} from '@/services/dateUtils';
 import {createEventObj} from '@/services/eventUtils';
-import {CalendarsNames} from '@/types/types';
 
 // Calendar last used with Quick add in this session (module state: survives day navigation, not a reload)
-let lastUsedCalendar: CalendarsNames | null = null;
+let lastUsedCalendar: TCalendarId | null = null;
 
 // How long an empty submission keeps the field in its invalid state
 const EMPTY_NUDGE_MS = 1600;
@@ -34,11 +35,16 @@ export const useBoardQuickAdd = (date: TDateKey) => {
   // The last add, for the polite status line; `id` re-mounts the message so two identical adds both announce
   const [added, setAdded] = useTransientValue<{id: number; message: string}>(ADDED_STATUS_MS);
   const filterKey = activeCalendars.join('|');
-  const [picked, setPicked] = useState<{calendar: CalendarsNames; filterKey: string} | null>(null);
+  const [picked, setPicked] = useState<{calendar: TCalendarId; filterKey: string} | null>(null);
 
+  const isCalendar = (id: TCalendarId | null | undefined): id is TCalendarId =>
+    calendarsList.some(calendar => calendar.id === id);
   const defaultCalendar =
-    activeCalendars.length === 1 ? activeCalendars[0] : (lastUsedCalendar ?? calendarsList[0].name);
-  const calendar = picked?.filterKey === filterKey ? picked.calendar : defaultCalendar;
+    [activeCalendars.length === 1 ? activeCalendars[0] : null, lastUsedCalendar, calendarsList[0]?.id].find(
+      isCalendar,
+    ) ?? null;
+  const calendar = picked?.filterKey === filterKey && isCalendar(picked.calendar) ? picked.calendar : defaultCalendar;
+  const calendarName = getCalendarName(calendarsList, calendar) ?? 'No calendar';
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -53,7 +59,7 @@ export const useBoardQuickAdd = (date: TDateKey) => {
 
     dispatch(addEvent(createEventObj({title, date, eventCalendar: calendar})));
     lastUsedCalendar = calendar;
-    setAdded(prev => ({id: (prev?.id ?? 0) + 1, message: `Added “${title.trim()}” to ${calendar}`}));
+    setAdded(prev => ({id: (prev?.id ?? 0) + 1, message: `Added “${title.trim()}” to ${calendarName}`}));
     setTitle('');
   };
 
@@ -61,6 +67,8 @@ export const useBoardQuickAdd = (date: TDateKey) => {
     inputRef,
     calendarsList,
     calendar,
+    calendarName,
+    calendarColor: getCalendarColor(calendarsList, calendar),
     title,
     isEmptyNudge,
     added,
@@ -69,6 +77,6 @@ export const useBoardQuickAdd = (date: TDateKey) => {
       setTitle(value);
       clearEmptyNudge();
     },
-    pickCalendar: (name: CalendarsNames) => setPicked({calendar: name, filterKey}),
+    pickCalendar: (calendarId: TCalendarId) => setPicked({calendar: calendarId, filterKey}),
   };
 };

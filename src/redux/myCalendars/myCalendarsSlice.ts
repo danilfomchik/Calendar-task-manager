@@ -1,34 +1,29 @@
 import {PayloadAction, createSlice} from '@reduxjs/toolkit';
-import moment from 'moment';
-
-import {defaultCalendars} from '@/services/constants';
-import {formatDate} from '@/services/dateUtils';
-import {CalendarsNames, TCalendarsList} from '@/types/types';
 
 import {addEvent, deleteEvent, editEvent} from '../events/eventsSlice';
 import {SliceNames} from '../types';
-import {handleEventsCountChangeInMap} from './helpers';
-import {EventsCountChangeKind, TMyCalendarsState} from './types';
+import {getEventCalendarKey, handleEventsCountChangeInMap} from './helpers';
+import {EventsCountChangeKind, TCalendar, TCalendarKey, TMyCalendarsState} from './types';
 
 const reducers = {
-  setCalendarsList: (state: TMyCalendarsState, action: PayloadAction<TCalendarsList>) => {
+  setCalendarsList: (state: TMyCalendarsState, action: PayloadAction<TCalendar[]>) => {
     state.calendarsList = action.payload;
   },
-  toggleActiveCalendar: (state: TMyCalendarsState, action: PayloadAction<CalendarsNames>) => {
-    const name = action.payload;
+  toggleActiveCalendar: (state: TMyCalendarsState, action: PayloadAction<TCalendarKey>) => {
+    const key = action.payload;
 
-    state.activeCalendars = state.activeCalendars.includes(name)
-      ? state.activeCalendars.filter(calendar => calendar !== name)
-      : [...state.activeCalendars, name];
+    state.activeCalendars = state.activeCalendars.includes(key)
+      ? state.activeCalendars.filter(calendar => calendar !== key)
+      : [...state.activeCalendars, key];
   },
   clearActiveCalendars: (state: TMyCalendarsState) => {
     state.activeCalendars = [];
   },
 };
 
-// The count map is built from the saved events by loadPreloadedState (redux/hydration.ts)
+// The calendar list and the count map come from loadPreloadedState (redux/hydration.ts)
 const initialState: TMyCalendarsState = {
-  calendarsList: defaultCalendars,
+  calendarsList: [],
   activeCalendars: [],
   calendarsMap: {},
 };
@@ -40,44 +35,26 @@ const myCalendarsSlice = createSlice({
   extraReducers(builder) {
     builder
       .addCase(addEvent, (state, action) => {
-        const event = action.payload;
-
-        const yearMonthKey = formatDate(moment(event.date), 'YYYY-MM');
-
         state.calendarsMap = handleEventsCountChangeInMap(
           state.calendarsMap,
-          yearMonthKey,
-          event.eventCalendar,
+          action.payload,
           EventsCountChangeKind.ADD,
         );
       })
       .addCase(deleteEvent, (state, action) => {
-        const event = action.payload;
-
-        const yearMonthKey = formatDate(moment(event.date), 'YYYY-MM');
-
         state.calendarsMap = handleEventsCountChangeInMap(
           state.calendarsMap,
-          yearMonthKey,
-          event.eventCalendar,
+          action.payload,
           EventsCountChangeKind.DELETE,
         );
       })
       .addCase(editEvent, (state, action) => {
         const {oldEvent, newEvent} = action.payload;
-        const oldCalendar = oldEvent.eventCalendar;
-        const newCalendar = newEvent.eventCalendar;
 
-        if (oldCalendar !== newCalendar || oldEvent.date !== newEvent.date) {
-          const oldEventYearMonthKey = formatDate(moment(oldEvent.date), 'YYYY-MM');
-          const newEventYearMonthKey = formatDate(moment(newEvent.date), 'YYYY-MM');
-
-          const calendarsMap = state.calendarsMap;
-
+        if (getEventCalendarKey(oldEvent) !== getEventCalendarKey(newEvent) || oldEvent.date !== newEvent.date) {
           state.calendarsMap = handleEventsCountChangeInMap(
-            handleEventsCountChangeInMap(calendarsMap, newEventYearMonthKey, newCalendar, EventsCountChangeKind.ADD),
-            oldEventYearMonthKey,
-            oldCalendar,
+            handleEventsCountChangeInMap(state.calendarsMap, newEvent, EventsCountChangeKind.ADD),
+            oldEvent,
             EventsCountChangeKind.DELETE,
           );
         }

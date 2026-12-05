@@ -42,7 +42,7 @@ Defined in `src/index.css` under `@theme`, dark only, named by role. Used as Tai
 
 Tokens are named by role, not value, so the Day page redesign can reuse them and a light theme later is a token change. No theme toggle. Hues may still be tuned.
 
-Calendar colours are not tokens; they live in `defaultCalendars` (`src/services/constants.ts`): the Jewel palette, Work violet `#8b5cf6`, Personal magenta `#e046e8`, Health yellow `#facc15`, Holidays rust `#c2410c` (chosen over muted Earth and neutral Ink variants because its four hues separate best on the dark surface). Before it: orchid / purple / lemon / amber, and earlier Work `#4a6cf7` and Health `#34d399` until they were moved off the info blue and action green (see the colour rule in `overview.md`).
+Calendar colours are not tokens; the first-run defaults live in `DEFAULT_CALENDARS` (`src/services/constants.ts`) and each calendar's colour is then saved with it: the Jewel palette, Work violet `#8b5cf6`, Personal magenta `#e046e8`, Health yellow `#facc15`, Holidays rust `#c2410c` (chosen over muted Earth and neutral Ink variants because its four hues separate best on the dark surface). Before it: orchid / purple / lemon / amber, and earlier Work `#4a6cf7` and Health `#34d399` until they were moved off the info blue and action green (see the colour rule in `overview.md`).
 
 ### Typography
 
