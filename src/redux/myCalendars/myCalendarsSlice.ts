@@ -5,7 +5,7 @@ import {getCalendarNameError, isPaletteColor, pickNewCalendarColor} from '@/serv
 
 import {addEvent, deleteEvent, editEvent} from '../events/eventsSlice';
 import {SliceNames} from '../types';
-import {deleteCalendar, isDeleteCalendarValid} from './actions';
+import {deleteCalendar} from './actions';
 import {getEventCalendarKey, handleEventsCountChangeInMap, moveCalendarCountsInMap} from './helpers';
 import {EventsCountChangeKind, TCalendar, TCalendarId, TCalendarKey, TMyCalendarsState} from './types';
 
@@ -80,10 +80,9 @@ const myCalendarsSlice = createSlice({
   reducers,
   extraReducers(builder) {
     builder
-      // The calendar leaves the list and the Calendar filter; its counts are dropped or added to the move target's
+      // The calendar leaves the list and the Calendar filter; its counts are dropped or added to the move target's.
+      // An invalid deletion never reaches here (isDeleteCalendarValid, checked by the store).
       .addCase(deleteCalendar, (state, action) => {
-        if (!isDeleteCalendarValid(action.payload)) return;
-
         const {id, events} = action.payload;
 
         state.calendarsList = state.calendarsList.filter(calendar => calendar.id !== id);
