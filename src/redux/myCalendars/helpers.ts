@@ -41,6 +41,24 @@ export const handleEventsCountChangeInMap = (
   return Object.keys(monthCounts).length > 0 ? {...otherMonths, [yearMonthKey]: monthCounts} : otherMonths;
 };
 
+// A calendar's counts taken out of every month of the count map, and added to another key's when one is given (its
+// events moved there); months left without events are dropped
+export const moveCalendarCountsInMap = (
+  calendarsMap: TMyCalendarsState['calendarsMap'],
+  fromKey: TCalendarKey,
+  toKey: TCalendarKey | null,
+): TMyCalendarsState['calendarsMap'] =>
+  Object.entries(calendarsMap).reduce<TMyCalendarsState['calendarsMap']>((map, [month, monthCounts]) => {
+    const {[fromKey]: moved = 0, ...rest} = monthCounts;
+    const counts: TMonthCalendarCounts = toKey && moved > 0 ? {...rest, [toKey]: (rest[toKey] ?? 0) + moved} : rest;
+
+    if (Object.keys(counts).length > 0) {
+      map[month] = counts;
+    }
+
+    return map;
+  }, {});
+
 // The count map for the given events
 export const buildCalendarsMap = (events: TEvent[]) =>
   events.reduce<TMyCalendarsState['calendarsMap']>(
