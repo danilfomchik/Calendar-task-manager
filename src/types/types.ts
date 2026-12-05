@@ -13,6 +13,7 @@ export enum StorageKeys {
   eventsByDate = 'eventsByDate',
   dayNotes = 'dayNotes',
   conditionsLocation = 'conditionsLocation',
+  calendars = 'calendars',
   dayDrawerOpen = 'dayDrawerOpen',
   dayDrawerFolded = 'dayDrawerFolded',
 }
@@ -22,15 +23,3 @@ export enum RouterPaths {
   day = '/day/:date',
   notFound = '*',
 }
-
-export enum CalendarsNames {
-  work = 'Work',
-  personal = 'Personal',
-  health = 'Health',
-  holidays = 'Holidays',
-}
-
-export type TCalendarsList = {
-  name: CalendarsNames;
-  itemColor: string;
-}[];

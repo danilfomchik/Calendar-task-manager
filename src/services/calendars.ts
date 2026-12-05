@@ -1,22 +1,15 @@
-import {TEvent, TLegacyEvent} from '@/redux/events/types';
-import {CalendarsNames} from '@/types/types';
+import {TCalendar, TCalendarId} from '@/redux/myCalendars/types';
 
-import {isCalendarColorAllowed} from './colorDistance';
-import {defaultCalendars} from './constants';
+import {NO_CALENDAR_COLOR} from './constants';
 
-// The mark for an event whose calendar is unknown: a neutral, faint ink rather than a calendar hue, so it never reads
-// as a calendar or as interface colour (overview.md, "Two colour channels")
-export const UNKNOWN_CALENDAR_COLOR = 'var(--color-text-faint)';
+// An event's calendar in the calendar list; undefined for a No-calendar event
+export const findCalendar = (calendars: TCalendar[], calendarId: TCalendarId | null) =>
+  calendarId === null ? undefined : calendars.find(calendar => calendar.id === calendarId);
 
-export const getCalendarColor = (calendar: CalendarsNames | undefined): string =>
-  defaultCalendars.find(c => c.name === calendar)?.itemColor ?? UNKNOWN_CALENDAR_COLOR;
+// The colour an event's marks are drawn in: its calendar's, or solid ink for a No-calendar event
+export const getCalendarColor = (calendars: TCalendar[], calendarId: TCalendarId | null): string =>
+  findCalendar(calendars, calendarId)?.color ?? NO_CALENDAR_COLOR;
 
-// Events saved before calendars existed have no `eventCalendar`, only their own `color` (a random hex). Use it when it
-// keeps clear of the interface channels; otherwise fall back to the neutral mark. Stored data is never rewritten.
-export const getEventColor = (event: TEvent): string => {
-  if (defaultCalendars.some(c => c.name === event.eventCalendar)) return getCalendarColor(event.eventCalendar);
-
-  const legacyColor = (event as TLegacyEvent).color;
-
-  return typeof legacyColor === 'string' && isCalendarColorAllowed(legacyColor) ? legacyColor : UNKNOWN_CALENDAR_COLOR;
-};
+// The calendar's name, shown beside an event; undefined for a No-calendar event
+export const getCalendarName = (calendars: TCalendar[], calendarId: TCalendarId | null) =>
+  findCalendar(calendars, calendarId)?.name;

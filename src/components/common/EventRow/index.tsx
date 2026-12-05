@@ -2,9 +2,9 @@ import {useEffect, useRef} from 'react';
 
 import EventRowCap from '@/components/common/EventRowCap';
 import EventRowText from '@/components/common/EventRowText';
+import {useCalendarLookup} from '@/hooks/useCalendarLookup';
 import {useOpenEventForm} from '@/hooks/useOpenEventForm';
 import {usePrefersReducedMotion} from '@/hooks/usePrefersReducedMotion';
-import {getEventColor} from '@/services/calendars';
 import {EVENT_ROW_CAP_STACK_CLASS, EVENT_ROW_CLASS, EVENT_ROW_CONTROL_CLASS} from '@/services/eventRowClasses';
 import {formatEventCaption} from '@/services/eventUtils';
 import {calendarBarClass, calendarColorStyle} from '@/services/styles';
@@ -32,6 +32,7 @@ const REST_CAP_CLASS: Record<TEventRowSurface, string | undefined> = {base: unde
 // it fades back once the highlight clears (cleared at once, and scrolled without smoothing, under reduced motion).
 const EventRow = ({event, position, isDimmed, isHighlighted = false, surface = 'base'}: TEventRowProps) => {
   const {openEdit} = useOpenEventForm();
+  const {colorOf, nameOf} = useCalendarLookup();
   const reduceMotion = usePrefersReducedMotion();
   const ref = useRef<HTMLButtonElement>(null);
 
@@ -48,7 +49,7 @@ const EventRow = ({event, position, isDimmed, isHighlighted = false, surface = '
       aria-disabled={isDimmed || undefined}
       title={isDimmed ? `${event.title} (filtered out)` : `Edit ${event.title}`}
       onClick={isDimmed ? undefined : () => openEdit(event)}
-      style={calendarColorStyle(getEventColor(event))}
+      style={calendarColorStyle(colorOf(event))}
       className={cx(
         EVENT_ROW_CLASS,
         EVENT_ROW_CONTROL_CLASS,
@@ -85,7 +86,7 @@ const EventRow = ({event, position, isDimmed, isHighlighted = false, surface = '
       </EventRowCap>
       <EventRowText
         title={event.title}
-        caption={formatEventCaption(event.eventCalendar, event.description)}
+        caption={formatEventCaption(nameOf(event), event.description)}
         titleClassName={isDimmed ? 'text-text-faint italic' : 'text-text'}
         className="pr-4"
       />

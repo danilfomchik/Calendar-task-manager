@@ -67,7 +67,7 @@ export const isCalendarColorAllowed = (color: string) => getInterfaceColorCollis
 
 // Dev-only assertion: throws when a calendar colour drifts into an interface channel, or when the mirror above no
 // longer matches the CSS tokens it copies. Both are code mistakes, so failing loudly in dev is the point.
-export const assertCalendarColorsAreDistinct = (calendars: {name: string; itemColor: string}[]) => {
+export const assertCalendarColorsAreDistinct = (calendars: {name: string; color: string}[]) => {
   const rootStyle = getComputedStyle(document.documentElement);
   const problems: string[] = [];
 
@@ -77,10 +77,10 @@ export const assertCalendarColorsAreDistinct = (calendars: {name: string; itemCo
       problems.push(`--color-${channel} is ${token} but RESERVED_INTERFACE_COLORS has ${hex}`);
   }
 
-  for (const {name, itemColor} of calendars) {
-    for (const {channel, distance} of getInterfaceColorCollisions(itemColor)) {
+  for (const {name, color} of calendars) {
+    for (const {channel, distance} of getInterfaceColorCollisions(color)) {
       problems.push(
-        `${name} (${itemColor}) is ${distance.toFixed(3)} ΔEOK from ${channel}; keep it at least ${MIN_CALENDAR_INTERFACE_DELTA_E} away`,
+        `${name} (${color}) is ${distance.toFixed(3)} ΔEOK from ${channel}; keep it at least ${MIN_CALENDAR_INTERFACE_DELTA_E} away`,
       );
     }
   }

@@ -7,9 +7,9 @@ import './moment.config';
 import ReduxProvider from './providers/redux-provider';
 import {router} from './routes/router';
 import {assertCalendarColorsAreDistinct} from './services/colorDistance';
-import {defaultCalendars} from './services/constants';
+import {DEFAULT_CALENDARS} from './services/constants';
 
-if (import.meta.env.DEV) assertCalendarColorsAreDistinct(defaultCalendars);
+if (import.meta.env.DEV) assertCalendarColorsAreDistinct(DEFAULT_CALENDARS);
 
 createRoot(document.getElementById('root')!).render(
   <ReduxProvider>

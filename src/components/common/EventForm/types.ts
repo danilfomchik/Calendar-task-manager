@@ -1,6 +1,6 @@
 import {TEvent} from '@/redux/events/types';
+import {TCalendarId} from '@/redux/myCalendars/types';
 import {FormActionType} from '@/types/eventFormTypes';
-import {CalendarsNames} from '@/types/types';
 
 export type TEventFormProps = {
   actionType?: FormActionType;
@@ -14,6 +14,6 @@ export type TFormValues = {
   eventYear: string;
   eventMonth: string;
   eventDay: string;
-  eventCalendar: CalendarsNames;
+  eventCalendar: TCalendarId;
   eventDescription?: string;
 };

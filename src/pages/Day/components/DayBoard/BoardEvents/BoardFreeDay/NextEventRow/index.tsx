@@ -4,8 +4,8 @@ import {Link} from 'react-router';
 import EventRowCap from '@/components/common/EventRowCap';
 import EventRowText from '@/components/common/EventRowText';
 import ArrowRight from '@/components/ui/icons/ArrowRight';
+import {useCalendarLookup} from '@/hooks/useCalendarLookup';
 import {getRelativeWhen} from '@/pages/Day/components/DayBoard/getRelativeWhen';
-import {getEventColor} from '@/services/calendars';
 import {formatDay, getDayPath} from '@/services/dateUtils';
 import {EVENT_ROW_CAP_STACK_CLASS, EVENT_ROW_CLASS, EVENT_ROW_CONTROL_CLASS} from '@/services/eventRowClasses';
 import {formatEventCaption} from '@/services/eventUtils';
@@ -19,6 +19,7 @@ import {TNextEventRowProps} from './types';
 // getRelativeWhen) and "+N more" when its day holds other events, and an arrow, since the row opens that day rather
 // than editing the event.
 const NextEventRow = ({event, moreCount, viewedDate}: TNextEventRowProps) => {
+  const {colorOf, nameOf} = useCalendarLookup();
   const day = moment(event.date);
   const more = moreCount > 0 ? `+${moreCount} more` : null;
 
@@ -26,7 +27,7 @@ const NextEventRow = ({event, moreCount, viewedDate}: TNextEventRowProps) => {
     <Link
       to={getDayPath(event.date)}
       aria-label={`Next event: ${event.title}${moreCount > 0 ? ` and ${moreCount} more` : ''}, ${formatDay(day)}. Open that day`}
-      style={calendarColorStyle(getEventColor(event))}
+      style={calendarColorStyle(colorOf(event))}
       className={cx(EVENT_ROW_CLASS, EVENT_ROW_CONTROL_CLASS, 'hover:bg-surface-raised motion-reduce:transition-none')}>
       <EventRowCap
         // a tighter cap than EventRow's: it holds two lines, the month over the day
@@ -37,7 +38,7 @@ const NextEventRow = ({event, moreCount, viewedDate}: TNextEventRowProps) => {
       </EventRowCap>
       <EventRowText
         title={event.title}
-        caption={[formatEventCaption(event.eventCalendar, getRelativeWhen(event.date, viewedDate)), more]
+        caption={[formatEventCaption(nameOf(event), getRelativeWhen(event.date, viewedDate)), more]
           .filter(Boolean)
           .join(' · ')}
         isDecorative

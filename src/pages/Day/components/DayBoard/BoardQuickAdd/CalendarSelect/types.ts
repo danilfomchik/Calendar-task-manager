@@ -1,7 +1,8 @@
-import {CalendarsNames, TCalendarsList} from '@/types/types';
+import {TCalendar, TCalendarId} from '@/redux/myCalendars/types';
 
 export type TCalendarSelectProps = {
-  calendars: TCalendarsList;
-  value: CalendarsNames;
-  onChange: (calendar: CalendarsNames) => void;
+  calendars: TCalendar[];
+  // the picked calendar's id; null for No calendar
+  value: TCalendarId | null;
+  onChange: (calendarId: TCalendarId) => void;
 };

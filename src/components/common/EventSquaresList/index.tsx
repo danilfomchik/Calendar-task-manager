@@ -1,7 +1,7 @@
 import {useMemo} from 'react';
 import {useSelector} from 'react-redux';
 
-import {countEventsByCalendar, isEventDimmed} from '@/redux/myCalendars/helpers';
+import {countEventsByCalendar, isCalendarDimmed} from '@/redux/myCalendars/helpers';
 import {selectActiveCalendars, selectCalendarsList} from '@/redux/myCalendars/selectors';
 import {cx} from '@/services/utils';
 
@@ -23,9 +23,9 @@ const EventSquaresList = ({events, className}: TEventSquaresListProps) => {
     <div className={cx('w-full flex justify-center items-center gap-1 h-2', className)}>
       {calendars.slice(0, MAX_SQUARES).map(calendar => (
         <EventSquaresListItem
-          key={calendar.name}
+          key={calendar.id}
           color={calendar.color}
-          isDimmed={isEventDimmed(activeCalendars, calendar.name)}
+          isDimmed={isCalendarDimmed(activeCalendars, calendar.id)}
         />
       ))}
 

@@ -2,7 +2,7 @@ import {useMemo} from 'react';
 import {useSelector} from 'react-redux';
 
 import {useEventsList} from '@/hooks/useEventsList';
-import {countEventsByCalendar, isEventDimmed} from '@/redux/myCalendars/helpers';
+import {countEventsByCalendar, isCalendarDimmed} from '@/redux/myCalendars/helpers';
 import {selectActiveCalendars, selectCalendarsList} from '@/redux/myCalendars/selectors';
 import {calendarBarClass, calendarColorStyle} from '@/services/styles';
 import {cx} from '@/services/utils';
@@ -24,7 +24,7 @@ const CalendarMix = ({date, isPast = false, tall = false, className}: TCalendarM
     () =>
       countEventsByCalendar(events, calendarsList).map(segment => ({
         ...segment,
-        isDimmed: isEventDimmed(activeCalendars, segment.name),
+        isDimmed: isCalendarDimmed(activeCalendars, segment.id),
       })),
     [calendarsList, activeCalendars, events],
   );
@@ -39,7 +39,7 @@ const CalendarMix = ({date, isPast = false, tall = false, className}: TCalendarM
     <div aria-hidden className={cx('flex gap-0.5', mixHeight, className)}>
       {segments.map(segment => (
         <span
-          key={segment.name}
+          key={segment.id}
           style={{...calendarColorStyle(segment.color), flexGrow: segment.count}}
           className={cx('basis-0', isPast ? 'bg-line-strong' : calendarBarClass(segment.isDimmed))}
         />
