@@ -6,13 +6,14 @@ import dateSlice from './date/dateSlice';
 import {holidaysApi} from './dateHolidaysGenerator/holidaysApi';
 import dayNotesSlice from './dayNotes/dayNotesSlice';
 import eventsSlice from './events/eventsSlice';
+import {loadPreloadedState} from './hydration';
 import {listenerMiddleware} from './listenerMiddleware';
 import './listenersMiddleware';
 import locationSlice from './location/locationSlice';
 import myCalendarsSlice from './myCalendars/myCalendarsSlice';
 import overflowSlice from './overflow/overflowSlice';
 import sidebarSlice from './sidebar/sidebarSlice';
-import {PreloadedState, SliceNames} from './types';
+import {SliceNames} from './types';
 
 const combinedReducer = combineReducers({
   [SliceNames.eventsSlice]: eventsSlice.reducer,
@@ -26,7 +27,7 @@ const combinedReducer = combineReducers({
   [conditionsApi.reducerPath]: conditionsApi.reducer,
 });
 
-export const setupStore = (preloadedState?: PreloadedState) => {
+export const setupStore = (preloadedState?: Partial<RootState>) => {
   return configureStore({
     reducer: combinedReducer,
     middleware: getDefaultMiddleware =>
@@ -35,7 +36,8 @@ export const setupStore = (preloadedState?: PreloadedState) => {
   });
 };
 
-const store = setupStore();
+// The app store, hydrated from localStorage (tests build their own the same way)
+const store = setupStore(loadPreloadedState());
 
 export type AppStoreState = ReturnType<typeof store.getState>;
 export type RootState = ReturnType<typeof combinedReducer>;

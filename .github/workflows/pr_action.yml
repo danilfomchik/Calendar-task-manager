@@ -25,6 +25,8 @@ jobs:
         run: npm run format:all
       - name: Lint code
         run: npm run lint:all
+      - name: Run tests
+        run: npm test
       - name: Prepare
         run: npm run prepare
       - name: Build the React app

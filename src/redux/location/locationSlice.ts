@@ -1,27 +1,17 @@
 import {PayloadAction, createAsyncThunk, createSlice} from '@reduxjs/toolkit';
 
-import {getLocalStoredValues} from '@/services/storage';
-import {StorageKeys} from '@/types/types';
-
 import {SliceNames} from '../types';
-import {roundCoordinate, toGeolocationFailure, toPersistedGeolocationStatus} from './helpers';
+import {roundCoordinate, toGeolocationFailure} from './helpers';
 import {TGeolocationFailure, TLocation, TLocationState} from './types';
 
 const GEOLOCATION_TIMEOUT_MS = 15_000;
 
-const getInitialState = (): TLocationState => {
-  try {
-    const stored = getLocalStoredValues(StorageKeys.conditionsLocation, null) as Partial<TLocationState> | null;
-
-    return {
-      location: stored?.location ?? null,
-      geolocationStatus: toPersistedGeolocationStatus(stored?.geolocationStatus),
-      geolocationFailure: null,
-      answerBeforeRequest: null,
-    };
-  } catch {
-    return {location: null, geolocationStatus: 'idle', geolocationFailure: null, answerBeforeRequest: null};
-  }
+// The saved location and answer are loaded by loadPreloadedState (redux/hydration.ts), not here
+const initialState: TLocationState = {
+  location: null,
+  geolocationStatus: 'idle',
+  geolocationFailure: null,
+  answerBeforeRequest: null,
 };
 
 type TLocationThunkState = {[SliceNames.locationSlice]: TLocationState};
@@ -97,7 +87,7 @@ export const requestDeviceLocation = createAsyncThunk<
 
 const locationSlice = createSlice({
   name: SliceNames.locationSlice,
-  initialState: getInitialState,
+  initialState,
   reducers: {
     // A location chosen by the user (city search, #76); replaces the device position
     setLocation: (state, action: PayloadAction<TLocation>) => {
