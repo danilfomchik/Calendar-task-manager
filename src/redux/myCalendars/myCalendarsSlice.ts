@@ -5,7 +5,8 @@ import {getCalendarNameError, isPaletteColor, pickNewCalendarColor} from '@/serv
 
 import {addEvent, deleteEvent, editEvent} from '../events/eventsSlice';
 import {SliceNames} from '../types';
-import {getEventCalendarKey, handleEventsCountChangeInMap} from './helpers';
+import {deleteCalendar, isDeleteCalendarValid} from './actions';
+import {getEventCalendarKey, handleEventsCountChangeInMap, moveCalendarCountsInMap} from './helpers';
 import {EventsCountChangeKind, TCalendar, TCalendarId, TCalendarKey, TMyCalendarsState} from './types';
 
 const reducers = {
@@ -68,6 +69,20 @@ const myCalendarsSlice = createSlice({
   reducers,
   extraReducers(builder) {
     builder
+      // The calendar leaves the list and the Calendar filter; its counts are dropped or added to the move target's
+      .addCase(deleteCalendar, (state, action) => {
+        if (!isDeleteCalendarValid(action.payload)) return;
+
+        const {id, events} = action.payload;
+
+        state.calendarsList = state.calendarsList.filter(calendar => calendar.id !== id);
+        state.activeCalendars = state.activeCalendars.filter(key => key !== id);
+        state.calendarsMap = moveCalendarCountsInMap(
+          state.calendarsMap,
+          id,
+          events.kind === 'move' ? getEventCalendarKey({eventCalendar: events.to}) : null,
+        );
+      })
       .addCase(addEvent, (state, action) => {
         state.calendarsMap = handleEventsCountChangeInMap(
           state.calendarsMap,
@@ -96,6 +111,7 @@ const myCalendarsSlice = createSlice({
   },
 });
 
+export {deleteCalendar};
 export const {
   toggleActiveCalendar,
   clearActiveCalendars,

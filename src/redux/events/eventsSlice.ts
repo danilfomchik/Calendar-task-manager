@@ -1,5 +1,6 @@
 import {PayloadAction, createSlice} from '@reduxjs/toolkit';
 
+import {deleteCalendar, isDeleteCalendarValid} from '../myCalendars/actions';
 import {SliceNames} from '../types';
 import {TEvent, TEventsState} from './types';
 
@@ -79,6 +80,33 @@ const eventsSlice = createSlice({
   name: SliceNames.eventsSlice,
   initialState,
   reducers,
+  extraReducers(builder) {
+    // A deleted calendar's events are deleted, or re-pointed to the target calendar or to No calendar
+    builder.addCase(deleteCalendar, (state, action) => {
+      if (!isDeleteCalendarValid(action.payload)) return;
+
+      const {id, events} = action.payload;
+      const calendarEvents = Object.values(state.eventsById).filter(event => event.eventCalendar === id);
+
+      calendarEvents.forEach(event => {
+        if (events.kind === 'move') {
+          event.eventCalendar = events.to;
+
+          return;
+        }
+
+        delete state.eventsById[event.id];
+
+        const dateEvents = state.eventsByDate[event.date]?.filter(eventId => eventId !== event.id);
+
+        if (dateEvents?.length) {
+          state.eventsByDate[event.date] = dateEvents;
+        } else {
+          delete state.eventsByDate[event.date];
+        }
+      });
+    });
+  },
 });
 
 export const {addEvent, editEvent, deleteEvent, setEventsById, setEventFormData} = eventsSlice.actions;
