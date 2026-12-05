@@ -18,7 +18,7 @@ Keep it this way: a design concept goes in the page document that owns it, a sha
 3. **Meaning is never colour alone.** Every colour signal has a second one: a filled numeral (Home's Month grid, mini-calendar, month picker and the Day page Week strip) plus a "Today" label for today, a 2px frame for the selected day, no Calendar mix on an empty day (with a lighter numeral), a dashed outline plus hollow bar plus italic text for a Dimmed event, names in `title` / sr-only text for Calendar dots. Day cells are labelled "Monday 9 November, 3 events".
 4. **Totals ignore the Calendar filter, lists dim.** The filter produces Dimmed events (visible, never hidden, disabled). Counts, summaries and Calendar mix always count everything.
 5. **The selected or viewed day is a place, not a hidden state.** On Home the selected date lives in Redux and opens the Agenda panel; on the Day page the URL (`/day/YYYY-MM-DD`) is the Viewed day and nothing keeps a second copy. Browsing (swiping a week, stepping the sidebar month) never changes it; only picking a day does.
-6. **Primary actions are reachable by touch and keyboard.** Nothing is hover-only. Mobile controls are 44px targets (a Quick add dot is 28px wide by 44px high).
+6. **Primary actions are reachable by touch and keyboard.** Nothing is hover-only. Mobile controls are 44px targets (Quick add's calendar select and add button are 48px high).
 
 ## 2. Visual system
 

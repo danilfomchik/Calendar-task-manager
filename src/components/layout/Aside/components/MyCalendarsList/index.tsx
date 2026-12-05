@@ -28,7 +28,7 @@ const MyCalendarsList = () => {
   };
 
   // The calendar filter: each row is a toggle button (aria-pressed), so it is announced as a filter switched on or
-  // off rather than as a selected option. Pressed rows keep their raised fill, green left bar and ringed dot.
+  // off rather than as a selected option. Pressed rows keep their raised fill, green left bar and ringed Calendar dot.
   return (
     <div className="px-4 py-5">
       <div className="flex items-center justify-between mb-2.5 min-h-5">

@@ -74,7 +74,7 @@ On the Day page, the **Coming up** section of the Day board, listing the next th
 The day's events split by calendar, in the Agenda panel, the Bottom sheet and the Day page: one segment per calendar, sized by its share of the day's events, so it shows which calendars dominate the day. It ignores the Calendar filter; a filtered-out calendar is shown hatched rather than removed, so the day keeps its shape. A day with no events has no Calendar mix; its place stays empty. Also shown on the Day page, in the Week strip cells and, on mobile, above the events board.
 
 **Calendar dot**:
-The small round mark in a calendar's colour that stands for the calendar itself: beside each calendar in My calendars, in the event form's calendar field, and in Quick add's calendar choice. Round is reserved for calendars: an event is never shown as a dot.
+The small round mark in a calendar's colour that stands for the calendar itself: beside each calendar in My calendars, in the event form's calendar field, and in Quick add (the swatch at the start of the field and its calendar choice). Round is reserved for calendars: an event is never shown as a dot.
 _Avoid_: event dot
 
 **Event square**:
