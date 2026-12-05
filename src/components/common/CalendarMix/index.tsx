@@ -10,7 +10,7 @@ import {cx} from '@/services/utils';
 import {TCalendarMixProps} from './types';
 
 // Calendar mix: the selected day's events split by calendar, as one bar with a segment per calendar sized by its
-// count. Counts ignore the Calendar filter; a filtered-out calendar stays in the bar, hatched instead of filled, so
+// count; No-calendar events take one segment of their own in solid ink, always last. Counts ignore the Calendar filter; a filtered-out calendar stays in the bar, hatched instead of filled, so
 // filtering never changes the shape of the day. An empty day has no mix: an empty box at the bar's height keeps its
 // place, so nothing below moves (the numeral and the events total already say the day is free). `isPast` greys the
 // segments (a compact Week strip day before today); `tall` is the Viewed day's thicker bar. Decorative: the events list
