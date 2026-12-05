@@ -7,7 +7,7 @@ import {TNoCalendarRowProps} from './types';
 // The read-only "No calendar" row that closes the list while No-calendar events exist, so the user can see where
 // events moved to No calendar went. "No calendar" is not a calendar: no swatch, no rename. Its dot is solid ink.
 const NoCalendarRow = ({count}: TNoCalendarRowProps) => (
-  <li className="flex min-h-14 items-center gap-2 border-b border-line pr-3 md:min-h-12">
+  <li className="flex min-h-14 items-center gap-2 border-b border-line pr-3 pl-13 md:min-h-12 md:pl-9">
     <span className="flex size-11 shrink-0 items-center justify-center md:size-9">
       <CalendarDot color={NO_CALENDAR_COLOR} className="size-3" />
     </span>

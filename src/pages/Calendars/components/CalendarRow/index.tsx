@@ -6,16 +6,19 @@ import {selectCalendarsList} from '@/redux/myCalendars/selectors';
 import {useAppDispatch} from '@/redux/store';
 import {getCalendarNameError} from '@/services/calendars';
 import {formatEventsCount} from '@/services/dateUtils';
+import {cx} from '@/services/utils';
 
+import {CALENDAR_ROW_ATTRIBUTE} from '../../useCalendarReorder';
 import CalendarNameField from '../CalendarNameField';
 import {TNameSubmitVia} from '../CalendarNameField/types';
 import NameRefusal from '../NameRefusal';
 import ColorSwatch from './ColorSwatch';
+import ReorderHandle from './ReorderHandle';
 import {TCalendarRowProps} from './types';
 
-// One calendar on the Calendars page: its swatch (the palette), its name (click to rename in place) and its events
+// One calendar on the Calendars page: its drag handle (useCalendarReorder), its swatch (the palette), its name (click to rename in place) and its events
 // across all dates. A refused name goes back to the previous one and says why under the row.
-const CalendarRow = ({calendar, count}: TCalendarRowProps) => {
+const CalendarRow = ({calendar, count, reorder}: TCalendarRowProps) => {
   const dispatch = useAppDispatch();
   const calendars = useSelector(selectCalendarsList);
   const [isEditing, setIsEditing] = useState(false);
@@ -38,9 +41,19 @@ const CalendarRow = ({calendar, count}: TCalendarRowProps) => {
     stopEditing(via);
   };
 
+  const {offsetY, isDragged, isDragging} = reorder;
+
   return (
-    <li className="border-b border-line">
+    <li
+      {...{[CALENDAR_ROW_ATTRIBUTE]: ''}}
+      style={offsetY ? {transform: `translateY(${offsetY}px)`} : undefined}
+      className={cx(
+        'relative border-b border-line bg-surface-base',
+        isDragging && !isDragged && 'motion-safe:transition-transform motion-safe:duration-150',
+        isDragged && 'z-10 bg-surface-raised outline outline-line-strong',
+      )}>
       <div className="flex min-h-14 items-center gap-2 pr-3 md:min-h-12">
+        <ReorderHandle name={calendar.name} reorder={reorder} />
         <ColorSwatch calendar={calendar} />
 
         <div className="min-w-0 flex-1">

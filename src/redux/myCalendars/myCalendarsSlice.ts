@@ -43,6 +43,17 @@ const reducers = {
 
     calendar.color = color;
   },
+  // Moves a calendar to another place in the user's order (drag, or one step up/down from the keyboard). A place
+  // outside the list, or an unknown id, changes nothing.
+  moveCalendar: (state: TMyCalendarsState, action: PayloadAction<{id: TCalendarId; toIndex: number}>) => {
+    const {id, toIndex} = action.payload;
+    const fromIndex = state.calendarsList.findIndex(item => item.id === id);
+
+    if (fromIndex === -1 || toIndex < 0 || toIndex >= state.calendarsList.length || toIndex === fromIndex) return;
+
+    const [calendar] = state.calendarsList.splice(fromIndex, 1);
+    state.calendarsList.splice(toIndex, 0, calendar);
+  },
   toggleActiveCalendar: (state: TMyCalendarsState, action: PayloadAction<TCalendarKey>) => {
     const key = action.payload;
 
@@ -103,5 +114,6 @@ export const {
   createCalendar,
   renameCalendar,
   recolourCalendar,
+  moveCalendar,
 } = myCalendarsSlice.actions;
 export default myCalendarsSlice;
