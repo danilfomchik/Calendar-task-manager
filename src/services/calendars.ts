@@ -25,7 +25,7 @@ export const getCalendarNameError = (calendars: TCalendar[], name: string, ownId
 
   const taken = calendars.find(calendar => calendar.id !== ownId && toNameKey(calendar.name) === key);
 
-  return taken ? `"${taken.name}" is already a calendar.` : null;
+  return taken ? `“${taken.name}” is already a calendar.` : null;
 };
 
 // The colour a new calendar gets: the first palette colour no calendar uses yet. Once every colour is used, the
