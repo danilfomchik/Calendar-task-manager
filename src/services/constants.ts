@@ -23,5 +23,8 @@ export const DEFAULT_CALENDARS: TCalendar[] = [
 // generated calendar ids are lowercase hex (uid), so it can never collide with a real id.
 export const NO_CALENDAR = '__no-calendar__';
 
+// What a No-calendar event shows wherever a calendar name would show
+export const NO_CALENDAR_NAME = 'No calendar';
+
 // A No-calendar event's marks are drawn solid in the ink colour (GLOSSARY.md, No-calendar event)
 export const NO_CALENDAR_COLOR = 'var(--color-text)';
