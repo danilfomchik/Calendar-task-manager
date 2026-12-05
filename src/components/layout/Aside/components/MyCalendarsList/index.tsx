@@ -5,10 +5,13 @@ import CalendarDot from '@/components/common/CalendarDot';
 import {selectFullDate} from '@/redux/date/selectors';
 import {clearActiveCalendars, toggleActiveCalendar} from '@/redux/myCalendars/myCalendarsSlice';
 import {selectActiveCalendars, selectCalendarsList, selectCalendarsMap} from '@/redux/myCalendars/selectors';
+import {TCalendarKey} from '@/redux/myCalendars/types';
 import {useAppDispatch} from '@/redux/store';
+import {NO_CALENDAR, NO_CALENDAR_COLOR, NO_CALENDAR_NAME} from '@/services/constants';
 import {eventsNoun, getYearMonthKey} from '@/services/dateUtils';
 import {cx} from '@/services/utils';
-import {CalendarsNames} from '@/types/types';
+
+import ManageCalendarsLink from './ManageCalendarsLink';
 
 const MyCalendarsList = () => {
   const dispatch = useAppDispatch();
@@ -20,11 +23,18 @@ const MyCalendarsList = () => {
   const yearMonthKey = getYearMonthKey(fullDate);
   const currentCalendarsData = calendarsMap[yearMonthKey];
   const hasActiveCalendars = activeCalendars.length > 0;
+  // "No calendar" is listed last while No-calendar events exist in any month, and while it is in the filter so it can
+  // always be switched off
+  const hasNoCalendarEntry =
+    activeCalendars.includes(NO_CALENDAR) || Object.values(calendarsMap).some(month => !!month[NO_CALENDAR]);
+  const entries = hasNoCalendarEntry
+    ? [...calendarsList, {id: NO_CALENDAR, name: NO_CALENDAR_NAME, color: NO_CALENDAR_COLOR}]
+    : calendarsList;
 
   const labelId = useId();
 
-  const toggleCalendar = (name: CalendarsNames) => {
-    dispatch(toggleActiveCalendar(name));
+  const toggleCalendar = (key: TCalendarKey) => {
+    dispatch(toggleActiveCalendar(key));
   };
 
   // The calendar filter: each row is a toggle button (aria-pressed), so it is announced as a filter switched on or
@@ -55,12 +65,12 @@ const MyCalendarsList = () => {
       </div>
 
       <ul role="group" aria-labelledby={labelId}>
-        {calendarsList?.map(({name, itemColor}) => {
-          const isSelected = activeCalendars.includes(name);
-          const count = currentCalendarsData?.[name];
+        {entries.map(({id, name, color}) => {
+          const isSelected = activeCalendars.includes(id);
+          const count = currentCalendarsData?.[id];
 
           return (
-            <li key={name}>
+            <li key={id}>
               <button
                 type="button"
                 aria-pressed={isSelected}
@@ -71,8 +81,8 @@ const MyCalendarsList = () => {
                       isSelected,
                   },
                 )}
-                onClick={() => toggleCalendar(name)}>
-                <CalendarDot color={itemColor} isSelected={isSelected} />
+                onClick={() => toggleCalendar(id)}>
+                <CalendarDot color={color} isSelected={isSelected} />
                 <span className={cx('text-para-m', isSelected ? 'text-text' : 'text-text-muted')}>{name}</span>
 
                 {!!count && (
@@ -86,6 +96,8 @@ const MyCalendarsList = () => {
           );
         })}
       </ul>
+
+      <ManageCalendarsLink />
     </div>
   );
 };
