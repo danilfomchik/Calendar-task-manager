@@ -7,6 +7,7 @@ import {clearActiveCalendars, toggleActiveCalendar} from '@/redux/myCalendars/my
 import {selectActiveCalendars, selectCalendarsList, selectCalendarsMap} from '@/redux/myCalendars/selectors';
 import {TCalendarKey} from '@/redux/myCalendars/types';
 import {useAppDispatch} from '@/redux/store';
+import {NO_CALENDAR, NO_CALENDAR_COLOR, NO_CALENDAR_NAME} from '@/services/constants';
 import {eventsNoun, getYearMonthKey} from '@/services/dateUtils';
 import {cx} from '@/services/utils';
 
@@ -22,6 +23,13 @@ const MyCalendarsList = () => {
   const yearMonthKey = getYearMonthKey(fullDate);
   const currentCalendarsData = calendarsMap[yearMonthKey];
   const hasActiveCalendars = activeCalendars.length > 0;
+  // "No calendar" is listed last while No-calendar events exist in any month, and while it is in the filter so it can
+  // always be switched off
+  const hasNoCalendarEntry =
+    activeCalendars.includes(NO_CALENDAR) || Object.values(calendarsMap).some(month => !!month[NO_CALENDAR]);
+  const entries = hasNoCalendarEntry
+    ? [...calendarsList, {id: NO_CALENDAR, name: NO_CALENDAR_NAME, color: NO_CALENDAR_COLOR}]
+    : calendarsList;
 
   const labelId = useId();
 
@@ -57,7 +65,7 @@ const MyCalendarsList = () => {
       </div>
 
       <ul role="group" aria-labelledby={labelId}>
-        {calendarsList.map(({id, name, color}) => {
+        {entries.map(({id, name, color}) => {
           const isSelected = activeCalendars.includes(id);
           const count = currentCalendarsData?.[id];
 

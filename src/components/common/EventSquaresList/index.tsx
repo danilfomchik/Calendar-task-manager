@@ -11,7 +11,7 @@ import {TEventSquaresListProps} from './types';
 const MAX_SQUARES = 4;
 
 // The mobile day cell's Calendar mix: one Event square per calendar that has events that day, in the calendars' own
-// order (the same order as the sidebar and the Calendar mix bar), so a week reads as columns of comparable marks. A `+`
+// order (the same order as the sidebar and the Calendar mix bar) with No-calendar events' ink square last, so a week reads as columns of comparable marks. A `+`
 // follows when more calendars than MAX_SQUARES have events. Hollow for a calendar the Calendar filter leaves out.
 const EventSquaresList = ({events, className}: TEventSquaresListProps) => {
   const activeCalendars = useSelector(selectActiveCalendars);

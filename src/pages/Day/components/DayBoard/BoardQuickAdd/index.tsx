@@ -35,7 +35,8 @@ const BoardQuickAdd = ({date}: TBoardQuickAddProps) => {
     pickCalendar,
   } = useBoardQuickAdd(date);
 
-  // under 360px the calendar name no longer fits beside a readable title, so the placeholder drops it
+  // under 360px the calendar name no longer fits beside a readable title, so the placeholder drops it; it drops "No
+  // calendar" too, which the select beside it already shows
   const isNarrow = useMatchMedia('(max-width: 359px)');
 
   return (
@@ -55,7 +56,13 @@ const BoardQuickAdd = ({date}: TBoardQuickAddProps) => {
           onChange={e => changeTitle(e.target.value)}
           aria-label={`Event title, adds to ${calendarName}`}
           aria-invalid={isEmptyNudge || undefined}
-          placeholder={isEmptyNudge ? 'Type a title first' : isNarrow ? 'Add event' : `Add to ${calendarName}…`}
+          placeholder={
+            isEmptyNudge
+              ? 'Type a title first'
+              : isNarrow || calendar === null
+                ? 'Add event'
+                : `Add to ${calendarName}…`
+          }
           enterKeyHint="done"
           className={cx(
             'h-12 min-w-0 flex-1 bg-transparent text-para-m focus-visible:outline-none! md:text-para-s',

@@ -4,8 +4,9 @@ import CalendarDot from '@/components/common/CalendarDot';
 import Popover from '@/components/common/Popover';
 import ArrowDown from '@/components/ui/icons/ArrowDown';
 import CheckIcon from '@/components/ui/icons/CheckIcon';
-import {TCalendar} from '@/redux/myCalendars/types';
+import {TCalendarId} from '@/redux/myCalendars/types';
 import {getCalendarColor, getCalendarName} from '@/services/calendars';
+import {NO_CALENDAR, NO_CALENDAR_COLOR, NO_CALENDAR_NAME} from '@/services/constants';
 import {cx} from '@/services/utils';
 
 import {TCalendarSelectProps} from './types';
@@ -14,15 +15,16 @@ import {TCalendarSelectProps} from './types';
 // listbox in the shared Popover (full width with a 16px inset on phones, flipping above the bar since the bar is at
 // the bottom of the screen). Rows are 48px tall for thumbs; the picked one carries a check and the chip tint, as the
 // wide radio picker does. Arrow keys move through the rows, Enter/Space picks, Esc closes (Popover) and focus returns
-// to the trigger.
+// to the trigger. "No calendar" leads the list, before the calendars in their order.
 const CalendarSelect = ({calendars, value, onChange}: TCalendarSelectProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listId = useId();
 
-  const valueName = getCalendarName(calendars, value) ?? 'No calendar';
+  const valueName = getCalendarName(calendars, value);
+  const options = [{id: null, name: NO_CALENDAR_NAME, color: NO_CALENDAR_COLOR}, ...calendars];
 
-  const pick = (calendarId: TCalendar['id']) => {
+  const pick = (calendarId: TCalendarId | null) => {
     onChange(calendarId);
     setIsOpen(false);
   };
@@ -69,12 +71,12 @@ const CalendarSelect = ({calendars, value, onChange}: TCalendarSelectProps) => {
         width={224}
         className="p-1">
         <div role="listbox" aria-label="Calendar" className="flex flex-col">
-          {calendars.map(({id, name, color}) => {
+          {options.map(({id, name, color}) => {
             const isPicked = id === value;
 
             return (
               <button
-                key={id}
+                key={id ?? NO_CALENDAR}
                 type="button"
                 role="option"
                 aria-selected={isPicked}

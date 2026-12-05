@@ -1,5 +1,5 @@
 import CalendarDot from '@/components/common/CalendarDot';
-import {NO_CALENDAR_COLOR} from '@/services/constants';
+import {NO_CALENDAR_COLOR, NO_CALENDAR_NAME} from '@/services/constants';
 import {formatEventsCount} from '@/services/dateUtils';
 
 import {TNoCalendarRowProps} from './types';
@@ -11,7 +11,7 @@ const NoCalendarRow = ({count}: TNoCalendarRowProps) => (
     <span className="flex size-11 shrink-0 items-center justify-center md:size-9">
       <CalendarDot color={NO_CALENDAR_COLOR} className="size-3" />
     </span>
-    <span className="min-w-0 flex-1 truncate px-2 text-para-m text-text-muted">No calendar</span>
+    <span className="min-w-0 flex-1 truncate px-2 text-para-m text-text-muted">{NO_CALENDAR_NAME}</span>
     <span className="shrink-0 text-caption text-text-faint tabular-nums">{formatEventsCount(count)}</span>
   </li>
 );

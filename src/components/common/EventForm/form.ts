@@ -8,6 +8,6 @@ export const validation = object().shape({
   eventMonth: string().required(),
   eventDay: string().required(),
   eventDescription: string(),
-  // a calendar id; the field only offers the calendars in the list
+  // a calendar id, or NO_CALENDAR; the field only offers those
   eventCalendar: string().required('Calendar is required'),
 });

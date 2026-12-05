@@ -28,8 +28,9 @@ export enum EventsCountChangeKind {
   DELETE = 'delete',
 }
 
+// A calendar's events counted, or No-calendar events' (id NO_CALENDAR)
 export type TCalendarEventsCount = {
-  id: TCalendarId;
+  id: TCalendarKey;
   name: string;
   color: string;
   count: number;

@@ -12,9 +12,10 @@ import CloseIcon from '@/components/ui/icons/CloseIcon';
 import DeleteIcon from '@/components/ui/icons/DeleteIcon';
 import {selectDay, selectMonth, selectYear} from '@/redux/date/selectors';
 import {addEvent, deleteEvent, editEvent} from '@/redux/events/eventsSlice';
-import {selectCalendarsList} from '@/redux/myCalendars/selectors';
+import {selectCalendarsList, selectNewEventCalendar} from '@/redux/myCalendars/selectors';
 import {useAppDispatch} from '@/redux/store';
-import {EVENT_FORM_TITLE_ID} from '@/services/constants';
+import {getCalendarColor, getCalendarName, toCalendarKey, toEventCalendar} from '@/services/calendars';
+import {EVENT_FORM_TITLE_ID, NO_CALENDAR} from '@/services/constants';
 import {createDate, formatDate, getDays, getMonthsOptions, getYearsOptions} from '@/services/dateUtils';
 import {createEventObj, editEventObj} from '@/services/eventUtils';
 import {HAIRLINE_CONTROL_BASE_CLASS, HAIRLINE_CONTROL_CLASS, PRIMARY_ACTION_CLASS} from '@/services/styles';
@@ -31,6 +32,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
   const month = useSelector(selectMonth);
   const day = useSelector(selectDay);
   const calendarsList = useSelector(selectCalendarsList);
+  const newEventCalendar = useSelector(selectNewEventCalendar);
 
   const defaultValues = {
     eventTitle: event?.title ?? '',
@@ -38,8 +40,8 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     eventYear: formatDate(moment(event?.date || date), 'YYYY') || year || '',
     eventMonth: formatDate(moment(event?.date || date), 'MMMM') || month || '',
     eventDay: formatDate(moment(event?.date || date), 'D') || (day ? String(Number(day)) : ''),
-    // the field holds a calendar id; a No-calendar event, or a new one, starts on the first calendar
-    eventCalendar: event?.eventCalendar ?? calendarsList[0]?.id ?? '',
+    // the field holds a calendar id or NO_CALENDAR; a new event starts on the shared default (selectNewEventCalendar)
+    eventCalendar: toCalendarKey(event ? event.eventCalendar : newEventCalendar),
   };
 
   const methods = useForm<TFormValues>({
@@ -70,7 +72,8 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     () => getDays(formYearValue || '', formMonthValue || ''),
     [formYearValue, formMonthValue],
   );
-  const calendarOptions = useMemo(() => calendarsList.map(calendar => calendar.id), [calendarsList]);
+  // "No calendar" first, then the calendars in their order
+  const calendarOptions = useMemo(() => [NO_CALENDAR, ...calendarsList.map(calendar => calendar.id)], [calendarsList]);
 
   const handleCreateEvent = (eventData: TFormValues) => {
     const {eventTitle, eventYear, eventMonth, eventDay, eventDescription, eventCalendar} = eventData;
@@ -79,7 +82,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
       title: eventTitle,
       date: createDate(+eventYear, eventMonth, +eventDay),
       description: eventDescription,
-      eventCalendar,
+      eventCalendar: toEventCalendar(eventCalendar),
     });
 
     dispatch(addEvent(newEvent));
@@ -94,7 +97,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
         title: eventTitle,
         date: createDate(+eventYear, eventMonth, +eventDay),
         description: eventDescription,
-        eventCalendar,
+        eventCalendar: toEventCalendar(eventCalendar),
       },
     });
 
@@ -118,15 +121,15 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     handleModalClose();
   };
 
-  // options are calendar ids, shown as the calendar's Calendar dot and name
+  // options are calendar ids or NO_CALENDAR, shown as the Calendar dot (ink for No calendar) and name
   const customEventCalendarOption = useCallback(
     (option: string) => {
-      const currentCalendar = calendarsList.find(calendar => calendar.id === option);
+      const calendarId = toEventCalendar(option);
 
       return (
         <span className="flex w-full items-center gap-2">
-          <CalendarDot color={currentCalendar?.color} />
-          <span>{currentCalendar?.name}</span>
+          <CalendarDot color={getCalendarColor(calendarsList, calendarId)} />
+          <span>{getCalendarName(calendarsList, calendarId)}</span>
         </span>
       );
     },

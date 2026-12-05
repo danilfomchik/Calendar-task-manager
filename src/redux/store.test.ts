@@ -8,8 +8,13 @@ import {selectDayNote} from './dayNotes/selectors';
 import {addEvent, deleteEvent, editEvent} from './events/eventsSlice';
 import {selectAllEventsByDate, selectDayEvents, selectEventsById} from './events/selectors';
 import {selectGeolocationStatus, selectLocation} from './location/selectors';
-import {setCalendarsList} from './myCalendars/myCalendarsSlice';
-import {selectCalendarsList, selectCalendarsMap} from './myCalendars/selectors';
+import {clearActiveCalendars, setCalendarsList, toggleActiveCalendar} from './myCalendars/myCalendarsSlice';
+import {
+  selectActiveCalendars,
+  selectCalendarsList,
+  selectCalendarsMap,
+  selectNewEventCalendar,
+} from './myCalendars/selectors';
 
 // The default calendars' fixed ids, as first run creates them
 const WORK = 'default-work';
@@ -263,5 +268,93 @@ describe('event actions on a hydrated store', () => {
       '2026-04': {[HEALTH]: 1},
       '2026-05': {[HOLIDAYS]: 1},
     });
+  });
+});
+
+describe('the calendar a new event goes to', () => {
+  it('is No calendar when no calendar is Active', () => {
+    const store = buildStoreFromStorage();
+
+    expect(selectNewEventCalendar(store.getState())).toBeNull();
+  });
+
+  it('is the Active calendar when exactly one is chosen', () => {
+    const store = buildStoreFromStorage();
+
+    store.dispatch(toggleActiveCalendar(HEALTH));
+
+    expect(selectNewEventCalendar(store.getState())).toBe(HEALTH);
+  });
+
+  it('is No calendar when several calendars are Active', () => {
+    const store = buildStoreFromStorage();
+
+    store.dispatch(toggleActiveCalendar(HEALTH));
+    store.dispatch(toggleActiveCalendar(WORK));
+
+    expect(selectNewEventCalendar(store.getState())).toBeNull();
+  });
+
+  it('is No calendar when the only Active entry is No calendar', () => {
+    const store = buildStoreFromStorage();
+
+    store.dispatch(toggleActiveCalendar(NO_CALENDAR));
+
+    expect(selectNewEventCalendar(store.getState())).toBeNull();
+  });
+});
+
+describe('No-calendar events', () => {
+  const errand = {id: 'n1', title: 'Errand', date: '2026-03-15', eventCalendar: null};
+
+  it('adding one counts it in the No-calendar bucket and saves it', () => {
+    const store = buildStoreFromStorage(storedEvents);
+
+    store.dispatch(addEvent(errand));
+
+    expect(selectCalendarsMap(store.getState())['2026-03']).toEqual({[WORK]: 1, [HEALTH]: 1, [NO_CALENDAR]: 1});
+    expect(readStorage(StorageKeys.eventsById)).toEqual({e1: meeting, e2: gym, e3: dentist, n1: errand});
+  });
+
+  it('editing an event out of its calendar, and back into one, moves its count between buckets', () => {
+    const store = buildStoreFromStorage(storedEvents);
+    const gymWithoutCalendar = {...gym, eventCalendar: null};
+
+    store.dispatch(editEvent({oldEvent: gym, newEvent: gymWithoutCalendar}));
+
+    expect(selectCalendarsMap(store.getState())['2026-03']).toEqual({[WORK]: 1, [NO_CALENDAR]: 1});
+    expect(readStorage(StorageKeys.eventsById)).toEqual({e1: meeting, e2: gymWithoutCalendar, e3: dentist});
+
+    store.dispatch(editEvent({oldEvent: gymWithoutCalendar, newEvent: {...gym, eventCalendar: PERSONAL}}));
+
+    expect(selectCalendarsMap(store.getState())['2026-03']).toEqual({[WORK]: 1, [PERSONAL]: 1});
+  });
+
+  it('deleting the last one empties the No-calendar bucket', () => {
+    const store = buildStoreFromStorage(storedEvents);
+
+    store.dispatch(addEvent(errand));
+    store.dispatch(deleteEvent(errand));
+
+    expect(selectCalendarsMap(store.getState())['2026-03']).toEqual({[WORK]: 1, [HEALTH]: 1});
+    expect(readStorage(StorageKeys.eventsById)).toEqual({e1: meeting, e2: gym, e3: dentist});
+  });
+
+  it('"No calendar" toggles in and out of the Calendar filter, and Clear filter removes it', () => {
+    const store = buildStoreFromStorage();
+
+    store.dispatch(toggleActiveCalendar(NO_CALENDAR));
+    store.dispatch(toggleActiveCalendar(WORK));
+
+    expect(selectActiveCalendars(store.getState())).toEqual([NO_CALENDAR, WORK]);
+
+    store.dispatch(toggleActiveCalendar(NO_CALENDAR));
+
+    expect(selectActiveCalendars(store.getState())).toEqual([WORK]);
+
+    store.dispatch(toggleActiveCalendar(NO_CALENDAR));
+    store.dispatch(clearActiveCalendars());
+
+    expect(selectActiveCalendars(store.getState())).toEqual([]);
   });
 });

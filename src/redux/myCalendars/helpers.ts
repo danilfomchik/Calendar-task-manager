@@ -1,6 +1,6 @@
 import moment from 'moment';
 
-import {NO_CALENDAR} from '@/services/constants';
+import {NO_CALENDAR, NO_CALENDAR_COLOR, NO_CALENDAR_NAME} from '@/services/constants';
 import {formatDate} from '@/services/dateUtils';
 
 import {TEvent} from '../events/types';
@@ -56,13 +56,20 @@ export const isCalendarDimmed = (activeCalendars: TCalendarKey[], calendarKey: T
 export const isEventDimmed = (activeCalendars: TCalendarKey[], event: Pick<TEvent, 'eventCalendar'>) =>
   isCalendarDimmed(activeCalendars, getEventCalendarKey(event));
 
-// A day's events counted per calendar, in the calendars' own order; calendars without events are left out
+// A day's events counted per calendar, in the calendars' own order, with No-calendar events always last in their own
+// entry (ink colour); calendars without events are left out
 export const countEventsByCalendar = (events: TEvent[] | undefined, calendars: TCalendar[]): TCalendarEventsCount[] =>
-  calendars
-    .map(({id, name, color}) => ({
+  [
+    ...calendars.map(({id, name, color}) => ({
       id,
       name,
       color,
       count: events?.filter(event => event.eventCalendar === id).length ?? 0,
-    }))
-    .filter(calendar => calendar.count > 0);
+    })),
+    {
+      id: NO_CALENDAR,
+      name: NO_CALENDAR_NAME,
+      color: NO_CALENDAR_COLOR,
+      count: events?.filter(event => event.eventCalendar === null).length ?? 0,
+    },
+  ].filter(calendar => calendar.count > 0);
