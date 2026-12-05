@@ -47,7 +47,7 @@ The spec is written for mobile; from `md` some elements step up the same scale (
 Month grid numerals (Home and the sidebar mini-calendar) have no leading zero. Their weight is a deliberate override
 that carries the day's load: `font-bold` on a day with events, `font-normal` on an empty one, and `font-normal` in
 `text-text-faint` for a neighbouring month's day. The mini-calendar keeps its numerals at `text-caption` to fit the
-210px sidebar (with the same weight rule, plus its event dot); only the Home Month grid uses `text-h6` / `md:text-h4`.
+210px sidebar (with the same weight rule, plus its small has-events square); only the Home Month grid uses `text-h6` / `md:text-h4`.
 
 ## Headline styles
 
