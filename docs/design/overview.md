@@ -47,7 +47,7 @@ AA text contrast on dark surfaces; one `<h1>` per page; labelled day cells with 
 
 ## 5. Verification
 
-There is no test runner. After a design change: check desktop width and a 390px viewport with seeded events in all four calendars, a keyboard-only pass, reduced motion, and contrast and target-size spot checks. `npm run build`, `npm run lint:all` (0 warnings) and formatting must pass. Page-specific checklists are in each page document.
+`npm test` (Vitest) covers store behaviour through the store-from-localStorage seam (`src/test/storeFromStorage.ts`); UI is checked by hand. After a design change: check desktop width and a 390px viewport with seeded events in all four calendars, a keyboard-only pass, reduced motion, and contrast and target-size spot checks. `npm test`, `npm run build`, `npm run lint:all` (0 warnings) and formatting must pass. Page-specific checklists are in each page document.
 
 ## 6. Adding to the docs
 
