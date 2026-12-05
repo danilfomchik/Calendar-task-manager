@@ -50,7 +50,7 @@ const NewCalendarRow = () => {
   return (
     <li className="border-b border-line">
       {isAdding ? (
-        <div className="flex min-h-14 items-center gap-2 pr-3 md:min-h-12">
+        <div className="flex min-h-14 items-center gap-2 pr-3 pl-13 md:min-h-12 md:pl-9">
           <span className="flex size-11 shrink-0 items-center justify-center md:size-9">
             <CalendarDot color={pickNewCalendarColor(calendars)} className="size-3" />
           </span>
@@ -71,7 +71,7 @@ const NewCalendarRow = () => {
           ref={addButtonRef}
           type="button"
           onClick={() => setIsAdding(true)}
-          className="flex min-h-14 w-full cursor-pointer items-center gap-2 pr-3 text-left text-para-m text-text-muted transition-colors hover:bg-surface-raised hover:text-text md:min-h-12">
+          className="flex min-h-14 w-full cursor-pointer items-center gap-2 pr-3 pl-13 text-left text-para-m text-text-muted transition-colors hover:bg-surface-raised hover:text-text md:min-h-12 md:pl-9">
           <span aria-hidden className="flex size-11 shrink-0 items-center justify-center md:size-9">
             <PlusIcon size="size-4" />
           </span>

@@ -9,7 +9,7 @@ const NameRefusal = ({id, message}: TNameRefusalProps) => (
   <p
     id={id}
     role="status"
-    className={cx('flex items-center gap-1.5 pl-15 text-caption text-danger md:pl-13', message && 'pb-2.5')}>
+    className={cx('flex items-center gap-1.5 pl-28 text-caption text-danger md:pl-22', message && 'pb-2.5')}>
     {message && (
       <>
         <span className="shrink-0">

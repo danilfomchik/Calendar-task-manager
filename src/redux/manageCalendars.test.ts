@@ -6,7 +6,13 @@ import {buildStoreFromStorage, readStorage} from '@/test/storeFromStorage';
 import {StorageKeys} from '@/types/types';
 
 import {selectEventsById} from './events/selectors';
-import {createCalendar, recolourCalendar, renameCalendar, toggleActiveCalendar} from './myCalendars/myCalendarsSlice';
+import {
+  createCalendar,
+  moveCalendar,
+  recolourCalendar,
+  renameCalendar,
+  toggleActiveCalendar,
+} from './myCalendars/myCalendarsSlice';
 import {selectActiveCalendars, selectAllTimeEventCounts, selectCalendarsList} from './myCalendars/selectors';
 
 const work = {id: 'default-work', name: 'Work', color: '#8b5cf6'};
@@ -125,5 +131,30 @@ describe('all-time event counts on the Calendars page', () => {
     });
 
     expect(selectAllTimeEventCounts(store.getState())).toEqual({[work.id]: 2, [NO_CALENDAR]: 1});
+  });
+});
+
+describe('reordering calendars', () => {
+  const health = {id: 'default-health', name: 'Health', color: '#22c55e'};
+
+  it('moves a calendar to a new place, saves the order and keeps it after a reload', () => {
+    const store = buildStoreFromStorage({[StorageKeys.calendars]: [work, garden, health]});
+
+    store.dispatch(moveCalendar({id: health.id, toIndex: 0}));
+
+    expect(selectCalendarsList(store.getState())).toEqual([health, work, garden]);
+    expect(readStorage(StorageKeys.calendars)).toEqual([health, work, garden]);
+    expect(selectCalendarsList(buildStoreFromStorage().getState())).toEqual([health, work, garden]);
+  });
+
+  it('leaves the order alone when a calendar is moved past either end or does not exist', () => {
+    const store = buildStoreFromStorage({[StorageKeys.calendars]: [work, garden, health]});
+
+    store.dispatch(moveCalendar({id: work.id, toIndex: -1}));
+    store.dispatch(moveCalendar({id: health.id, toIndex: 3}));
+    store.dispatch(moveCalendar({id: 'gone', toIndex: 0}));
+
+    expect(selectCalendarsList(store.getState())).toEqual([work, garden, health]);
+    expect(readStorage(StorageKeys.calendars)).toEqual([work, garden, health]);
   });
 });
