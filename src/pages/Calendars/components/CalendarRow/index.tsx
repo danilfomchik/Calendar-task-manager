@@ -1,11 +1,15 @@
 import {useId, useRef, useState} from 'react';
 import {useSelector} from 'react-redux';
 
+import Modal from '@/components/common/Modal';
+import DeleteIcon from '@/components/ui/icons/DeleteIcon';
+import {useOpeningItem} from '@/hooks/useOpeningItem';
 import {renameCalendar} from '@/redux/myCalendars/myCalendarsSlice';
 import {selectCalendarsList} from '@/redux/myCalendars/selectors';
 import {useAppDispatch} from '@/redux/store';
 import {getCalendarNameError} from '@/services/calendars';
 import {formatEventsCount} from '@/services/dateUtils';
+import {HAIRLINE_CONTROL_BASE_CLASS} from '@/services/styles';
 import {cx} from '@/services/utils';
 
 import {CALENDAR_ROW_ATTRIBUTE} from '../../useCalendarReorder';
@@ -13,11 +17,13 @@ import CalendarNameField from '../CalendarNameField';
 import {TNameSubmitVia} from '../CalendarNameField/types';
 import NameRefusal from '../NameRefusal';
 import ColorSwatch from './ColorSwatch';
+import DeleteCalendarDialog from './DeleteCalendarDialog';
 import ReorderHandle from './ReorderHandle';
 import {TCalendarRowProps} from './types';
 
-// One calendar on the Calendars page: its drag handle (useCalendarReorder), its swatch (the palette), its name (click to rename in place) and its events
-// across all dates. A refused name goes back to the previous one and says why under the row.
+// One calendar on the Calendars page: its drag handle (useCalendarReorder), its swatch (the palette), its name (click
+// to rename in place) and its events across all dates, then its delete control, which opens the delete confirmation.
+// A refused name goes back to the previous one and says why under the row.
 const CalendarRow = ({calendar, count, reorder}: TCalendarRowProps) => {
   const dispatch = useAppDispatch();
   const calendars = useSelector(selectCalendarsList);
@@ -25,6 +31,9 @@ const CalendarRow = ({calendar, count, reorder}: TCalendarRowProps) => {
   const [refusal, setRefusal] = useState<string | null>(null);
   const nameButtonRef = useRef<HTMLButtonElement>(null);
   const refusalId = useId();
+  const deleteTitleId = useId();
+  const {ref: deleteDialogRef, isOpen: isDeleting, handleOpen: openDelete, handleClose} = useOpeningItem();
+  const closeDelete = () => handleClose();
 
   const stopEditing = (via?: TNameSubmitVia) => {
     setIsEditing(false);
@@ -81,9 +90,27 @@ const CalendarRow = ({calendar, count, reorder}: TCalendarRowProps) => {
         </div>
 
         <span className="shrink-0 text-caption text-text-faint tabular-nums">{formatEventsCount(count)}</span>
+
+        <button
+          type="button"
+          aria-label={`Delete ${calendar.name}`}
+          title="Delete calendar"
+          onClick={openDelete}
+          className={cx(
+            HAIRLINE_CONTROL_BASE_CLASS,
+            'flex size-11 shrink-0 border-transparent hover:border-danger/40 hover:text-danger md:size-9',
+          )}>
+          <DeleteIcon size="size-4" aria-hidden />
+        </button>
       </div>
 
       <NameRefusal id={refusalId} message={refusal} />
+
+      {isDeleting && (
+        <Modal refItem={deleteDialogRef} labelledBy={deleteTitleId} onClose={closeDelete}>
+          <DeleteCalendarDialog calendar={calendar} count={count} titleId={deleteTitleId} onClose={closeDelete} />
+        </Modal>
+      )}
     </li>
   );
 };

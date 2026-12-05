@@ -48,5 +48,10 @@ export const getPaletteColorName = (color: string) => findPaletteColor(color)?.n
 // A form or picker value (a calendar id, or NO_CALENDAR) as an event's calendar: null for No calendar
 export const toEventCalendar = (key: TCalendarKey): TCalendarId | null => (key === NO_CALENDAR ? null : key);
 
+// A form value as an event's calendar, but only while that calendar still exists: a value left on a calendar deleted
+// meanwhile becomes No calendar (which is what the field already shows for it), so no event points at a deleted id
+export const toExistingEventCalendar = (calendars: TCalendar[], key: TCalendarKey): TCalendarId | null =>
+  findCalendar(calendars, toEventCalendar(key))?.id ?? null;
+
 // An event's calendar as a form or picker value: NO_CALENDAR for a No-calendar event
 export const toCalendarKey = (calendarId: TCalendarId | null): TCalendarKey => calendarId ?? NO_CALENDAR;
