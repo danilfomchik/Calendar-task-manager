@@ -55,3 +55,9 @@ export const toExistingEventCalendar = (calendars: TCalendar[], key: TCalendarKe
 
 // An event's calendar as a form or picker value: NO_CALENDAR for a No-calendar event
 export const toCalendarKey = (calendarId: TCalendarId | null): TCalendarKey => calendarId ?? NO_CALENDAR;
+
+// A calendar dropdown's values: "No calendar" first, then the calendars in their order
+export const toCalendarOptions = (calendars: TCalendar[]): TCalendarKey[] => [
+  NO_CALENDAR,
+  ...calendars.map(calendar => calendar.id),
+];

@@ -4,7 +4,7 @@ import {useCallback, useId, useMemo, useState} from 'react';
 import {FormProvider, SubmitHandler, useForm} from 'react-hook-form';
 import {useSelector} from 'react-redux';
 
-import CalendarDot from '@/components/common/CalendarDot';
+import CalendarOptionLabel from '@/components/common/CalendarOptionLabel';
 import DropdownControl from '@/components/common/formInputs/DropdownControl';
 import InputControl from '@/components/common/formInputs/InputControl';
 import TextareaControl from '@/components/common/formInputs/TextareaControl';
@@ -15,14 +15,8 @@ import {selectDay, selectMonth, selectYear} from '@/redux/date/selectors';
 import {addEvent, deleteEvent, editEvent} from '@/redux/events/eventsSlice';
 import {selectCalendarsList, selectNewEventCalendar} from '@/redux/myCalendars/selectors';
 import {useAppDispatch} from '@/redux/store';
-import {
-  getCalendarColor,
-  getCalendarName,
-  toCalendarKey,
-  toEventCalendar,
-  toExistingEventCalendar,
-} from '@/services/calendars';
-import {EVENT_FORM_TITLE_ID, NO_CALENDAR} from '@/services/constants';
+import {toCalendarKey, toCalendarOptions, toExistingEventCalendar} from '@/services/calendars';
+import {EVENT_FORM_TITLE_ID} from '@/services/constants';
 import {createDate, formatDate, getDays, getMonthsOptions, getYearsOptions} from '@/services/dateUtils';
 import {createEventObj, editEventObj} from '@/services/eventUtils';
 import {
@@ -86,10 +80,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     [formYearValue, formMonthValue],
   );
   // "No calendar" first, then the calendars in their order, ending with "+ New calendar"
-  const calendarOptions = useMemo(
-    () => [NO_CALENDAR, ...calendarsList.map(calendar => calendar.id), NEW_CALENDAR_OPTION],
-    [calendarsList],
-  );
+  const calendarOptions = useMemo(() => [...toCalendarOptions(calendarsList), NEW_CALENDAR_OPTION], [calendarsList]);
 
   const handleCreateEvent = (eventData: TFormValues) => {
     const {eventTitle, eventYear, eventMonth, eventDay, eventDescription, eventCalendar} = eventData;
@@ -150,14 +141,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
         );
       }
 
-      const calendarId = toEventCalendar(option);
-
-      return (
-        <span className="flex w-full items-center gap-2">
-          <CalendarDot color={getCalendarColor(calendarsList, calendarId)} />
-          <span>{getCalendarName(calendarsList, calendarId)}</span>
-        </span>
-      );
+      return <CalendarOptionLabel calendars={calendarsList} option={option} />;
     },
     [calendarsList],
   );

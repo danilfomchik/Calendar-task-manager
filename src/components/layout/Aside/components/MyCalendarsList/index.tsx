@@ -7,7 +7,7 @@ import {clearActiveCalendars, toggleActiveCalendar} from '@/redux/myCalendars/my
 import {selectActiveCalendars, selectCalendarsList, selectCalendarsMap} from '@/redux/myCalendars/selectors';
 import {TCalendarKey} from '@/redux/myCalendars/types';
 import {useAppDispatch} from '@/redux/store';
-import {NO_CALENDAR, NO_CALENDAR_COLOR, NO_CALENDAR_NAME} from '@/services/constants';
+import {NO_CALENDAR, NO_CALENDAR_ENTRY} from '@/services/constants';
 import {eventsNoun, getYearMonthKey} from '@/services/dateUtils';
 import {cx} from '@/services/utils';
 
@@ -27,9 +27,7 @@ const MyCalendarsList = () => {
   // always be switched off
   const hasNoCalendarEntry =
     activeCalendars.includes(NO_CALENDAR) || Object.values(calendarsMap).some(month => !!month[NO_CALENDAR]);
-  const entries = hasNoCalendarEntry
-    ? [...calendarsList, {id: NO_CALENDAR, name: NO_CALENDAR_NAME, color: NO_CALENDAR_COLOR}]
-    : calendarsList;
+  const entries = hasNoCalendarEntry ? [...calendarsList, NO_CALENDAR_ENTRY] : calendarsList;
 
   const labelId = useId();
 

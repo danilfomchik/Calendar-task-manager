@@ -6,7 +6,8 @@ import ArrowDown from '@/components/ui/icons/ArrowDown';
 import CheckIcon from '@/components/ui/icons/CheckIcon';
 import {TCalendarId} from '@/redux/myCalendars/types';
 import {getCalendarColor, getCalendarName} from '@/services/calendars';
-import {NO_CALENDAR, NO_CALENDAR_COLOR, NO_CALENDAR_NAME} from '@/services/constants';
+import {NO_CALENDAR, NO_CALENDAR_ENTRY} from '@/services/constants';
+import {focusSiblingOption} from '@/services/dom';
 import {cx} from '@/services/utils';
 
 import {TCalendarSelectProps} from './types';
@@ -22,7 +23,7 @@ const CalendarSelect = ({calendars, value, onChange}: TCalendarSelectProps) => {
   const listId = useId();
 
   const valueName = getCalendarName(calendars, value);
-  const options = [{id: null, name: NO_CALENDAR_NAME, color: NO_CALENDAR_COLOR}, ...calendars];
+  const options = [{...NO_CALENDAR_ENTRY, id: null}, ...calendars];
 
   const pick = (calendarId: TCalendarId | null) => {
     onChange(calendarId);
@@ -34,9 +35,7 @@ const CalendarSelect = ({calendars, value, onChange}: TCalendarSelectProps) => {
     if (!move) return;
 
     e.preventDefault();
-    const options = Array.from(e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role=option]') ?? []);
-    const next = options[(options.indexOf(e.currentTarget) + move + options.length) % options.length];
-    next?.focus();
+    focusSiblingOption(e.currentTarget, move);
   };
 
   return (

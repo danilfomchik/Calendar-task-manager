@@ -1,14 +1,14 @@
 import {useCallback, useId, useMemo, useState} from 'react';
 import {useSelector} from 'react-redux';
 
-import CalendarDot from '@/components/common/CalendarDot';
+import CalendarOptionLabel from '@/components/common/CalendarOptionLabel';
 import Dropdown from '@/components/common/inputs/Dropdown';
 import CloseIcon from '@/components/ui/icons/CloseIcon';
 import {deleteCalendar} from '@/redux/myCalendars/myCalendarsSlice';
 import {selectCalendarsList} from '@/redux/myCalendars/selectors';
 import {TCalendarKey} from '@/redux/myCalendars/types';
 import {useAppDispatch} from '@/redux/store';
-import {getCalendarColor, getCalendarName, toEventCalendar} from '@/services/calendars';
+import {toCalendarOptions, toEventCalendar} from '@/services/calendars';
 import {NO_CALENDAR} from '@/services/constants';
 import {formatEventsCount} from '@/services/dateUtils';
 import {
@@ -34,21 +34,12 @@ const DeleteCalendarDialog = ({calendar, count, titleId, onClose}: TDeleteCalend
 
   // "No calendar" first, then the other calendars in their order (the event form's order)
   const moveOptions = useMemo(
-    () => [NO_CALENDAR, ...calendars.filter(item => item.id !== calendar.id).map(item => item.id)],
+    () => toCalendarOptions(calendars.filter(item => item.id !== calendar.id)),
     [calendars, calendar.id],
   );
 
   const moveOption = useCallback(
-    (option: string) => {
-      const calendarId = toEventCalendar(option);
-
-      return (
-        <span className="flex w-full items-center gap-2">
-          <CalendarDot color={getCalendarColor(calendars, calendarId)} />
-          <span className="truncate">{getCalendarName(calendars, calendarId)}</span>
-        </span>
-      );
-    },
+    (option: string) => <CalendarOptionLabel calendars={calendars} option={option} />,
     [calendars],
   );
 

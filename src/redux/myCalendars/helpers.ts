@@ -1,6 +1,6 @@
 import moment from 'moment';
 
-import {NO_CALENDAR, NO_CALENDAR_COLOR, NO_CALENDAR_NAME} from '@/services/constants';
+import {NO_CALENDAR, NO_CALENDAR_ENTRY} from '@/services/constants';
 import {formatDate} from '@/services/dateUtils';
 
 import {TEvent} from '../events/types';
@@ -9,8 +9,8 @@ import {
   TCalendar,
   TCalendarEventsCount,
   TCalendarKey,
+  TCalendarsMap,
   TMonthCalendarCounts,
-  TMyCalendarsState,
 } from './types';
 
 // The key an event is counted and filtered under: its calendar id, or NO_CALENDAR for a No-calendar event
@@ -20,10 +20,10 @@ export const getEventCalendarKey = (event: Pick<TEvent, 'eventCalendar'>): TCale
 // Counts one event in, or out of, the per-month per-calendar count map. Keys and months left without events are
 // dropped, so the map holds only what has events.
 export const handleEventsCountChangeInMap = (
-  calendarsMap: TMyCalendarsState['calendarsMap'],
+  calendarsMap: TCalendarsMap,
   event: Pick<TEvent, 'date' | 'eventCalendar'>,
   kind: EventsCountChangeKind,
-): TMyCalendarsState['calendarsMap'] => {
+): TCalendarsMap => {
   const yearMonthKey = formatDate(moment(event.date), 'YYYY-MM');
   const calendarKey = getEventCalendarKey(event);
   const monthCounts: TMonthCalendarCounts = {...calendarsMap[yearMonthKey]};
@@ -44,11 +44,11 @@ export const handleEventsCountChangeInMap = (
 // A calendar's counts taken out of every month of the count map, and added to another key's when one is given (its
 // events moved there); months left without events are dropped
 export const moveCalendarCountsInMap = (
-  calendarsMap: TMyCalendarsState['calendarsMap'],
+  calendarsMap: TCalendarsMap,
   fromKey: TCalendarKey,
   toKey: TCalendarKey | null,
-): TMyCalendarsState['calendarsMap'] =>
-  Object.entries(calendarsMap).reduce<TMyCalendarsState['calendarsMap']>((map, [month, monthCounts]) => {
+): TCalendarsMap =>
+  Object.entries(calendarsMap).reduce<TCalendarsMap>((map, [month, monthCounts]) => {
     const {[fromKey]: moved = 0, ...rest} = monthCounts;
     const counts: TMonthCalendarCounts = toKey && moved > 0 ? {...rest, [toKey]: (rest[toKey] ?? 0) + moved} : rest;
 
@@ -61,10 +61,7 @@ export const moveCalendarCountsInMap = (
 
 // The count map for the given events
 export const buildCalendarsMap = (events: TEvent[]) =>
-  events.reduce<TMyCalendarsState['calendarsMap']>(
-    (map, event) => handleEventsCountChangeInMap(map, event, EventsCountChangeKind.ADD),
-    {},
-  );
+  events.reduce<TCalendarsMap>((map, event) => handleEventsCountChangeInMap(map, event, EventsCountChangeKind.ADD), {});
 
 // a calendar (or No calendar) is dimmed only when a non-empty calendar filter excludes it
 export const isCalendarDimmed = (activeCalendars: TCalendarKey[], calendarKey: TCalendarKey) =>
@@ -85,9 +82,7 @@ export const countEventsByCalendar = (events: TEvent[] | undefined, calendars: T
       count: events?.filter(event => event.eventCalendar === id).length ?? 0,
     })),
     {
-      id: NO_CALENDAR,
-      name: NO_CALENDAR_NAME,
-      color: NO_CALENDAR_COLOR,
+      ...NO_CALENDAR_ENTRY,
       count: events?.filter(event => event.eventCalendar === null).length ?? 0,
     },
   ].filter(calendar => calendar.count > 0);

@@ -9,6 +9,7 @@ import {selectCalendarsList} from '@/redux/myCalendars/selectors';
 import {useAppDispatch} from '@/redux/store';
 import {getPaletteColorName} from '@/services/calendars';
 import {CALENDAR_PALETTE} from '@/services/constants';
+import {focusSiblingOption} from '@/services/dom';
 import {cx} from '@/services/utils';
 
 import {TColorSwatchProps} from './types';
@@ -36,8 +37,7 @@ const ColorSwatch = ({calendar}: TColorSwatchProps) => {
     if (!move) return;
 
     e.preventDefault();
-    const options = Array.from(e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role=option]') ?? []);
-    options[(options.indexOf(e.currentTarget) + move + options.length) % options.length]?.focus();
+    focusSiblingOption(e.currentTarget, move);
   };
 
   return (

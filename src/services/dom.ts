@@ -28,3 +28,11 @@ export const focusFirstControl = (root: Element | null | undefined) => {
 
   control?.focus({preventScroll: true});
 };
+
+// Listbox arrow keys: moves focus `step` options on from the focused one within its listbox, wrapping at the ends.
+// For option buttons that keep real focus (the palette, Quick add's calendar picker), not aria-activedescendant.
+export const focusSiblingOption = (option: HTMLElement, step: number) => {
+  const options = Array.from(option.closest('[role=listbox]')?.querySelectorAll<HTMLElement>('[role=option]') ?? []);
+
+  options[(options.indexOf(option) + step + options.length) % options.length]?.focus();
+};
