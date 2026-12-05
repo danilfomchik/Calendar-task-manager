@@ -112,7 +112,7 @@ const MonthGrid = () => {
       </div>
       {/* in the gap between the third week's numerals and the fourth's (mobile cells have no borders, so it needs no
           box): the gap's centre sits half the numeral head above the row boundary, 8px on a regular phone and 2px on a
-          short one, where the 44px rows leave 2px either side. Only shown when the month is empty, so no dots sit
+          short one, where the 44px rows leave 2px either side. Only shown when the month is empty, so no Event squares sit
           under it. leading-none so that centring maths works on the glyphs, not the caption's taller line box */}
       <EmptyMonthNote className="absolute top-1/2 left-1/2 -mt-2 -translate-x-1/2 -translate-y-1/2 leading-none whitespace-nowrap [@media(max-height:759px)]:-mt-0.5" />
     </div>

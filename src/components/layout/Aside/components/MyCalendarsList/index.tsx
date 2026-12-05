@@ -1,6 +1,7 @@
 import {useId} from 'react';
 import {useSelector} from 'react-redux';
 
+import CalendarDot from '@/components/common/CalendarDot';
 import {selectFullDate} from '@/redux/date/selectors';
 import {clearActiveCalendars, toggleActiveCalendar} from '@/redux/myCalendars/myCalendarsSlice';
 import {selectActiveCalendars, selectCalendarsList, selectCalendarsMap} from '@/redux/myCalendars/selectors';
@@ -71,14 +72,7 @@ const MyCalendarsList = () => {
                   },
                 )}
                 onClick={() => toggleCalendar(name)}>
-                <span
-                  aria-hidden
-                  className="size-2 shrink-0 rounded-full"
-                  style={{
-                    backgroundColor: itemColor,
-                    boxShadow: isSelected ? `0 0 0 2px var(--color-surface-raised), 0 0 0 3px ${itemColor}` : '',
-                  }}
-                />
+                <CalendarDot color={itemColor} isSelected={isSelected} />
                 <span className={cx('text-para-m', isSelected ? 'text-text' : 'text-text-muted')}>{name}</span>
 
                 {!!count && (

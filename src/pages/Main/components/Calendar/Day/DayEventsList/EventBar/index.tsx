@@ -10,7 +10,7 @@ import {TEventBarProps} from './types';
 // edge, without the title), so the cell still reads as that day's list (how many, from which calendars) when a chip's
 // title would be cut to a few letters, and colour stays on the edge instead of filling the cell. Decorative: the cell
 // selects the day and the Agenda panel lists the events by name. A Dimmed event is a hollow bar (shape, not only
-// colour), as a filtered-out calendar's dot is.
+// colour), as a filtered-out calendar's Event square is.
 const EventBar = ({event, isDisabled}: TEventBarProps) => (
   <span
     aria-hidden
