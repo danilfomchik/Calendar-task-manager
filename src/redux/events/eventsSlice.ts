@@ -1,8 +1,5 @@
 import {PayloadAction, createSlice} from '@reduxjs/toolkit';
 
-import {getLocalStoredValues} from '@/services/storage';
-import {StorageKeys} from '@/types/types';
-
 import {SliceNames} from '../types';
 import {TEvent, TEventsState} from './types';
 
@@ -71,12 +68,10 @@ const reducers = {
   },
 };
 
-const initialEventsById = getLocalStoredValues(StorageKeys.eventsById, {});
-const initialEventsByDate = getLocalStoredValues(StorageKeys.eventsByDate, {});
-
+// Saved events are loaded by loadPreloadedState (redux/hydration.ts), not here
 const initialState: TEventsState = {
-  eventsById: initialEventsById,
-  eventsByDate: initialEventsByDate,
+  eventsById: {},
+  eventsByDate: {},
   eventFormData: null,
 };
 

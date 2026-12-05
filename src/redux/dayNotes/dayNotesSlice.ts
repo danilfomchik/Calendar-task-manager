@@ -1,14 +1,11 @@
 import {PayloadAction, createSlice} from '@reduxjs/toolkit';
 
-import {getLocalStoredValues} from '@/services/storage';
-import {StorageKeys} from '@/types/types';
-
 import {SliceNames} from '../types';
 import {TDayNotesState, TSetDayNotePayload} from './types';
 
-// Hydrated synchronously at start-up, like the events slice
+// Saved notes are loaded by loadPreloadedState (redux/hydration.ts), not here
 const initialState: TDayNotesState = {
-  notesByDate: getLocalStoredValues(StorageKeys.dayNotes, {}),
+  notesByDate: {},
 };
 
 const dayNotesSlice = createSlice({

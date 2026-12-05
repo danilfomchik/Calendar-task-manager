@@ -14,12 +14,6 @@ const reducers = {
   setCalendarsList: (state: TMyCalendarsState, action: PayloadAction<TCalendarsList>) => {
     state.calendarsList = action.payload;
   },
-  setCalendarsMap: (
-    state: TMyCalendarsState,
-    action: PayloadAction<Record<string, Record<CalendarsNames, number>>>,
-  ) => {
-    state.calendarsMap = action.payload;
-  },
   toggleActiveCalendar: (state: TMyCalendarsState, action: PayloadAction<CalendarsNames>) => {
     const name = action.payload;
 
@@ -32,6 +26,7 @@ const reducers = {
   },
 };
 
+// The count map is built from the saved events by loadPreloadedState (redux/hydration.ts)
 const initialState: TMyCalendarsState = {
   calendarsList: defaultCalendars,
   activeCalendars: [],
@@ -90,5 +85,5 @@ const myCalendarsSlice = createSlice({
   },
 });
 
-export const {toggleActiveCalendar, clearActiveCalendars, setCalendarsList, setCalendarsMap} = myCalendarsSlice.actions;
+export const {toggleActiveCalendar, clearActiveCalendars, setCalendarsList} = myCalendarsSlice.actions;
 export default myCalendarsSlice;
