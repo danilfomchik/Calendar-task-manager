@@ -2,10 +2,10 @@ import moment from 'moment';
 import {useId, useMemo} from 'react';
 import {useSelector} from 'react-redux';
 
+import EventSquare from '@/components/common/EventSquare';
 import {selectAllEventsByDate, selectEventsById} from '@/redux/events/selectors';
 import {getEventColor} from '@/services/calendars';
 import {getDayCellLabel} from '@/services/dateUtils';
-import {calendarColorStyle} from '@/services/styles';
 import {getUpcomingDays} from '@/services/upcomingDays';
 
 import {useShowDay} from '../useShowDay';
@@ -52,11 +52,8 @@ const AfterThat = ({after}: TAfterThatProps) => {
                 </span>
                 <span aria-hidden className="flex min-w-0 flex-col gap-1 pr-1">
                   {day.events.map(event => (
-                    <span
-                      key={event.id}
-                      style={calendarColorStyle(getEventColor(event))}
-                      className="flex min-w-0 items-center gap-2">
-                      <span className="size-1.5 shrink-0 rounded-full bg-(--calendar-color)" />
+                    <span key={event.id} className="flex min-w-0 items-center gap-2">
+                      <EventSquare color={getEventColor(event)} className="size-1.5" />
                       <span className="truncate text-para-s text-text">{event.title}</span>
                     </span>
                   ))}

@@ -6,8 +6,8 @@ export type TDayProps = {
   isToday: boolean;
   // a neighbouring month's day shown to fill the grid's weeks
   isOutsideMonth: boolean;
-  // below md: dots instead of chips
+  // below md: Event squares instead of chips
   isMobileScreen: boolean;
-  // from md, a cell too narrow for chips (MonthGrid's useCompactCells): dots instead of chips, under the numeral
+  // from md, a cell too narrow for chips (MonthGrid's useCompactCells): Event squares instead of chips, under the numeral
   isCompact: boolean;
 };

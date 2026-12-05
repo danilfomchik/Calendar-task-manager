@@ -1,6 +1,6 @@
 import {TEvent} from '@/redux/events/types';
 
-export interface IDottedEventsListProps {
+export type TEventSquaresListProps = {
   events: TEvent[];
   className?: string;
-}
+};
