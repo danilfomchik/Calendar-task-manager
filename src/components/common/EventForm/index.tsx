@@ -15,7 +15,13 @@ import {selectDay, selectMonth, selectYear} from '@/redux/date/selectors';
 import {addEvent, deleteEvent, editEvent} from '@/redux/events/eventsSlice';
 import {selectCalendarsList, selectNewEventCalendar} from '@/redux/myCalendars/selectors';
 import {useAppDispatch} from '@/redux/store';
-import {getCalendarColor, getCalendarName, toCalendarKey, toEventCalendar} from '@/services/calendars';
+import {
+  getCalendarColor,
+  getCalendarName,
+  toCalendarKey,
+  toEventCalendar,
+  toExistingEventCalendar,
+} from '@/services/calendars';
 import {EVENT_FORM_TITLE_ID, NO_CALENDAR} from '@/services/constants';
 import {createDate, formatDate, getDays, getMonthsOptions, getYearsOptions} from '@/services/dateUtils';
 import {createEventObj, editEventObj} from '@/services/eventUtils';
@@ -87,7 +93,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
       title: eventTitle,
       date: createDate(+eventYear, eventMonth, +eventDay),
       description: eventDescription,
-      eventCalendar: toEventCalendar(eventCalendar),
+      eventCalendar: toExistingEventCalendar(calendarsList, eventCalendar),
     });
 
     dispatch(addEvent(newEvent));
@@ -102,7 +108,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
         title: eventTitle,
         date: createDate(+eventYear, eventMonth, +eventDay),
         description: eventDescription,
-        eventCalendar: toEventCalendar(eventCalendar),
+        eventCalendar: toExistingEventCalendar(calendarsList, eventCalendar),
       },
     });
 

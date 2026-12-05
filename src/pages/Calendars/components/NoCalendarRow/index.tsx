@@ -13,6 +13,8 @@ const NoCalendarRow = ({count}: TNoCalendarRowProps) => (
     </span>
     <span className="min-w-0 flex-1 truncate px-2 text-para-m text-text-muted">{NO_CALENDAR_NAME}</span>
     <span className="shrink-0 text-caption text-text-faint tabular-nums">{formatEventsCount(count)}</span>
+    {/* the calendar rows' delete slot, left empty so the counts line up: No calendar can't be deleted */}
+    <span aria-hidden className="size-11 shrink-0 md:size-9" />
   </li>
 );
 
