@@ -19,6 +19,25 @@ export const DEFAULT_CALENDARS: TCalendar[] = [
   {id: 'default-holidays', name: 'Holidays', color: '#c2410c'},
 ];
 
+// The fixed colours a calendar can take (no free picker), each named so the palette never relies on colour alone.
+// It holds the default calendars' colours first; a new calendar takes the first one no calendar uses yet. Every colour
+// stays MIN_CALENDAR_INTERFACE_DELTA_E (services/colorDistance.ts) from the interface channels, and the blue and green
+// families are left out altogether so no calendar reads as "today" or as an action.
+export const CALENDAR_PALETTE = [
+  {name: 'Violet', color: '#8b5cf6'},
+  {name: 'Magenta', color: '#e046e8'},
+  {name: 'Yellow', color: '#facc15'},
+  {name: 'Rust', color: '#c2410c'},
+  {name: 'Petrol', color: '#0e7490'},
+  {name: 'Raspberry', color: '#be185d'},
+  {name: 'Moss', color: '#4d7c0f'},
+  {name: 'Peach', color: '#fdba74'},
+  {name: 'Plum', color: '#86198f'},
+  {name: 'Ochre', color: '#a16207'},
+  {name: 'Orchid', color: '#f0abfc'},
+  {name: 'Indigo', color: '#6d28d9'},
+] as const;
+
 // "No calendar" as a Calendar filter entry and a count-map bucket. It is not a calendar and never stored as one;
 // generated calendar ids are lowercase hex (uid), so it can never collide with a real id.
 export const NO_CALENDAR = '__no-calendar__';

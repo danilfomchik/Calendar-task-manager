@@ -11,6 +11,8 @@ import {NO_CALENDAR, NO_CALENDAR_COLOR, NO_CALENDAR_NAME} from '@/services/const
 import {eventsNoun, getYearMonthKey} from '@/services/dateUtils';
 import {cx} from '@/services/utils';
 
+import ManageCalendarsLink from './ManageCalendarsLink';
+
 const MyCalendarsList = () => {
   const dispatch = useAppDispatch();
   const calendarsList = useSelector(selectCalendarsList);
@@ -94,6 +96,8 @@ const MyCalendarsList = () => {
           );
         })}
       </ul>
+
+      <ManageCalendarsLink />
     </div>
   );
 };

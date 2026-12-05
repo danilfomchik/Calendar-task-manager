@@ -8,9 +8,11 @@ const MARGIN = 8;
 const MOBILE_MAX_WIDTH = 640;
 const MOBILE_INSET = 16;
 
+export type TPopoverAlign = 'start' | 'end';
+
 export type TPopoverPosition = {top: number; left: number; width: number; maxHeight: number};
 
-// Anchors the panel under the trigger, right-aligned (full width with a 16px inset below 640px), inside the visible
+// Anchors the panel under the trigger, right-aligned by default or left-aligned with align 'start' (full width with a 16px inset below 640px), inside the visible
 // part of the screen. Works in layout viewport coordinates (what position: fixed uses) but clamps to the visual
 // viewport, so a pinch-zoom or the mobile keyboard never hides it. Flips above the trigger when it does not fit below and there is more room above; when
 // neither side fits, maxHeight caps it on the roomier side and the panel scrolls.
@@ -19,6 +21,7 @@ export const usePopoverPosition = (
   anchorRef: RefObject<HTMLElement>,
   panelRef: RefObject<HTMLElement>,
   width: number,
+  align: TPopoverAlign = 'end',
 ) => {
   const [position, setPosition] = useState<TPopoverPosition | null>(null);
 
@@ -44,7 +47,7 @@ export const usePopoverPosition = (
       const panelWidth = isMobile ? viewWidth - inset * 2 : Math.min(width, viewWidth - inset * 2);
       const minLeft = viewLeft + inset;
       const maxLeft = viewLeft + viewWidth - inset - panelWidth;
-      const left = Math.min(Math.max(minLeft, rect.right - panelWidth), maxLeft);
+      const left = Math.min(Math.max(minLeft, align === 'start' ? rect.left : rect.right - panelWidth), maxLeft);
 
       const spaceBelow = viewTop + viewHeight - MARGIN - (rect.bottom + GAP);
       const spaceAbove = rect.top - GAP - (viewTop + MARGIN);
@@ -82,7 +85,7 @@ export const usePopoverPosition = (
       window.visualViewport?.removeEventListener('resize', place);
       window.visualViewport?.removeEventListener('scroll', place);
     };
-  }, [isOpen, anchorRef, panelRef, width]);
+  }, [isOpen, anchorRef, panelRef, width, align]);
 
   // a stale position from the last opening is replaced before paint by the layout effect
   return isOpen ? position : null;

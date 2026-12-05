@@ -21,5 +21,6 @@ export enum StorageKeys {
 export enum RouterPaths {
   home = '/',
   day = '/day/:date',
+  calendars = '/calendars',
   notFound = '*',
 }

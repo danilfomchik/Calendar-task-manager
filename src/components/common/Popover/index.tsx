@@ -25,11 +25,12 @@ const Popover = ({
   label,
   id,
   width = 340,
+  align,
   className,
   children,
 }: TPopoverProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
-  const position = usePopoverPosition(isOpen, anchorRef, panelRef, width);
+  const position = usePopoverPosition(isOpen, anchorRef, panelRef, width, align);
   const openedItems = useSelector(selectOpenedItems);
 
   // latest onClose without re-running the listeners below when the caller passes a new function

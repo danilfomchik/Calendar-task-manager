@@ -1,13 +1,47 @@
 import {PayloadAction, createSlice} from '@reduxjs/toolkit';
+import {uid} from 'uid';
+
+import {getCalendarNameError, isPaletteColor, pickNewCalendarColor} from '@/services/calendars';
 
 import {addEvent, deleteEvent, editEvent} from '../events/eventsSlice';
 import {SliceNames} from '../types';
 import {getEventCalendarKey, handleEventsCountChangeInMap} from './helpers';
-import {EventsCountChangeKind, TCalendar, TCalendarKey, TMyCalendarsState} from './types';
+import {EventsCountChangeKind, TCalendar, TCalendarId, TCalendarKey, TMyCalendarsState} from './types';
 
 const reducers = {
   setCalendarsList: (state: TMyCalendarsState, action: PayloadAction<TCalendar[]>) => {
     state.calendarsList = action.payload;
+  },
+  // Adds a calendar at the end of the list in the first unused palette colour. The id is made when the action is
+  // created, so a caller can select the new calendar from the returned action. A name refused by getCalendarNameError
+  // changes nothing: check it first to tell the user why.
+  createCalendar: {
+    reducer: (state: TMyCalendarsState, action: PayloadAction<{id: TCalendarId; name: string}>) => {
+      const {id, name} = action.payload;
+
+      if (getCalendarNameError(state.calendarsList, name)) return;
+
+      state.calendarsList.push({id, name: name.trim(), color: pickNewCalendarColor(state.calendarsList)});
+    },
+    prepare: (name: string) => ({payload: {id: uid(), name}}),
+  },
+  // Renames a calendar in place; its events point to its id, so they stay in it. A refused name changes nothing.
+  renameCalendar: (state: TMyCalendarsState, action: PayloadAction<{id: TCalendarId; name: string}>) => {
+    const {id, name} = action.payload;
+    const calendar = state.calendarsList.find(item => item.id === id);
+
+    if (!calendar || getCalendarNameError(state.calendarsList, name, id)) return;
+
+    calendar.name = name.trim();
+  },
+  // Gives a calendar another palette colour (shared colours are allowed); a colour outside the palette changes nothing
+  recolourCalendar: (state: TMyCalendarsState, action: PayloadAction<{id: TCalendarId; color: string}>) => {
+    const {id, color} = action.payload;
+    const calendar = state.calendarsList.find(item => item.id === id);
+
+    if (!calendar || !isPaletteColor(color)) return;
+
+    calendar.color = color;
   },
   toggleActiveCalendar: (state: TMyCalendarsState, action: PayloadAction<TCalendarKey>) => {
     const key = action.payload;
@@ -62,5 +96,12 @@ const myCalendarsSlice = createSlice({
   },
 });
 
-export const {toggleActiveCalendar, clearActiveCalendars, setCalendarsList} = myCalendarsSlice.actions;
+export const {
+  toggleActiveCalendar,
+  clearActiveCalendars,
+  setCalendarsList,
+  createCalendar,
+  renameCalendar,
+  recolourCalendar,
+} = myCalendarsSlice.actions;
 export default myCalendarsSlice;
