@@ -10,6 +10,7 @@ import InputControl from '@/components/common/formInputs/InputControl';
 import TextareaControl from '@/components/common/formInputs/TextareaControl';
 import CloseIcon from '@/components/ui/icons/CloseIcon';
 import DeleteIcon from '@/components/ui/icons/DeleteIcon';
+import PlusIcon from '@/components/ui/icons/PlusIcon';
 import {selectDay, selectMonth, selectYear} from '@/redux/date/selectors';
 import {addEvent, deleteEvent, editEvent} from '@/redux/events/eventsSlice';
 import {selectCalendarsList, selectNewEventCalendar} from '@/redux/myCalendars/selectors';
@@ -22,7 +23,8 @@ import {HAIRLINE_CONTROL_BASE_CLASS, HAIRLINE_CONTROL_CLASS, PRIMARY_ACTION_CLAS
 import {cx} from '@/services/utils';
 import {FormActionType} from '@/types/eventFormTypes';
 
-import {DELETE_ACTION_CLASS, FIELD_TRIGGER_CLASS} from './constants';
+import CalendarField from './CalendarField';
+import {DELETE_ACTION_CLASS, FIELD_TRIGGER_CLASS, NEW_CALENDAR_OPTION} from './constants';
 import {validation} from './form';
 import {TEventFormProps, TFormValues} from './types';
 
@@ -72,8 +74,11 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     () => getDays(formYearValue || '', formMonthValue || ''),
     [formYearValue, formMonthValue],
   );
-  // "No calendar" first, then the calendars in their order
-  const calendarOptions = useMemo(() => [NO_CALENDAR, ...calendarsList.map(calendar => calendar.id)], [calendarsList]);
+  // "No calendar" first, then the calendars in their order, ending with "+ New calendar"
+  const calendarOptions = useMemo(
+    () => [NO_CALENDAR, ...calendarsList.map(calendar => calendar.id), NEW_CALENDAR_OPTION],
+    [calendarsList],
+  );
 
   const handleCreateEvent = (eventData: TFormValues) => {
     const {eventTitle, eventYear, eventMonth, eventDay, eventDescription, eventCalendar} = eventData;
@@ -121,9 +126,19 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     handleModalClose();
   };
 
-  // options are calendar ids or NO_CALENDAR, shown as the Calendar dot (ink for No calendar) and name
+  // options are calendar ids or NO_CALENDAR, shown as the Calendar dot (ink for No calendar) and name, then the
+  // "+ New calendar" action
   const customEventCalendarOption = useCallback(
     (option: string) => {
+      if (option === NEW_CALENDAR_OPTION) {
+        return (
+          <span className="flex w-full items-center gap-2 text-text-muted">
+            <PlusIcon size="size-3" />
+            <span>New calendar</span>
+          </span>
+        );
+      }
+
       const calendarId = toEventCalendar(option);
 
       return (
@@ -217,13 +232,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
 
           <div className="flex flex-col gap-1.5">
             <span className="text-caption text-text-muted">Calendar</span>
-            <DropdownControl
-              control={control}
-              options={calendarOptions}
-              name="eventCalendar"
-              customOption={customEventCalendarOption}
-              triggerClassName={FIELD_TRIGGER_CLASS}
-            />
+            <CalendarField control={control} options={calendarOptions} customOption={customEventCalendarOption} />
           </div>
 
           <div className="flex items-center justify-end gap-2 border-t border-line pt-4 max-sm:flex-col-reverse max-sm:items-stretch">
