@@ -10,6 +10,8 @@ import {useAppDispatch} from '@/redux/store';
 import {eventsNoun, getYearMonthKey} from '@/services/dateUtils';
 import {cx} from '@/services/utils';
 
+import ManageCalendarsLink from './ManageCalendarsLink';
+
 const MyCalendarsList = () => {
   const dispatch = useAppDispatch();
   const calendarsList = useSelector(selectCalendarsList);
@@ -86,6 +88,8 @@ const MyCalendarsList = () => {
           );
         })}
       </ul>
+
+      <ManageCalendarsLink />
     </div>
   );
 };

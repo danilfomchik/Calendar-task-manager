@@ -2,12 +2,13 @@
 
 The shared design language of the app. Each page document describes only what is specific to that page and links back here; rules that apply everywhere live here and are not repeated.
 
-| Document                               | Covers                                                                                             |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| [home-redesign.md](./home-redesign.md) | Month grid, header, Agenda panel, Bottom sheet, sidebar. Also defines the visual system.           |
-| [day-redesign.md](./day-redesign.md)   | Day page: masthead and Week strip, events total, Quick add, details drawer, sidebar mini-calendar. |
-| [`GLOSSARY.md`](../../GLOSSARY.md)     | Domain terms used in the docs, the code and the UI.                                                |
-| [`docs/adr/`](../adr)                  | Hard-to-reverse decisions (for example Open-Meteo for Day conditions).                             |
+| Document                                 | Covers                                                                                             |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [home-redesign.md](./home-redesign.md)   | Month grid, header, Agenda panel, Bottom sheet, sidebar. Also defines the visual system.           |
+| [day-redesign.md](./day-redesign.md)     | Day page: masthead and Week strip, events total, Quick add, details drawer, sidebar mini-calendar. |
+| [calendars-page.md](./calendars-page.md) | Calendars page: rows, editing names in place, the calendar palette.                                |
+| [`GLOSSARY.md`](../../GLOSSARY.md)       | Domain terms used in the docs, the code and the UI.                                                |
+| [`docs/adr/`](../adr)                    | Hard-to-reverse decisions (for example Open-Meteo for Day conditions).                             |
 
 Keep it this way: a design concept goes in the page document that owns it, a shared rule goes here, a term goes in the glossary, and only a hard-to-reverse trade-off becomes an ADR. Update the documents in the same change as the behaviour.
 
