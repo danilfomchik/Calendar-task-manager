@@ -1,6 +1,5 @@
+import {TRowReorder} from '@/pages/Calendars/useCalendarReorder';
 import {TCalendar} from '@/redux/myCalendars/types';
-
-import {TRowReorder} from '../../useCalendarReorder';
 
 export type TCalendarRowProps = {
   calendar: TCalendar;

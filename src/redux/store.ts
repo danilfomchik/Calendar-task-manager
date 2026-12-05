@@ -1,4 +1,4 @@
-import {combineReducers, configureStore} from '@reduxjs/toolkit';
+import {UnknownAction, combineReducers, configureStore} from '@reduxjs/toolkit';
 import {useDispatch} from 'react-redux';
 
 import {conditionsApi} from './conditions/conditionsApi';
@@ -10,6 +10,7 @@ import {loadPreloadedState} from './hydration';
 import {listenerMiddleware} from './listenerMiddleware';
 import './listenersMiddleware';
 import locationSlice from './location/locationSlice';
+import {deleteCalendar, isDeleteCalendarValid} from './myCalendars/actions';
 import myCalendarsSlice from './myCalendars/myCalendarsSlice';
 import overflowSlice from './overflow/overflowSlice';
 import sidebarSlice from './sidebar/sidebarSlice';
@@ -27,9 +28,22 @@ const combinedReducer = combineReducers({
   [conditionsApi.reducerPath]: conditionsApi.reducer,
 });
 
+// deleteCalendar changes two slices, and only here can both the calendar list and the events be seen: an invalid
+// deletion (see isDeleteCalendarValid) is dropped before either slice changes
+const rootReducer = (state: Parameters<typeof combinedReducer>[0], action: UnknownAction): RootState => {
+  const calendarsList = state?.[SliceNames.myCalendarsSlice]?.calendarsList;
+
+  // Once the store exists every slice is in the state, so an ignored action returns it whole
+  if (calendarsList && deleteCalendar.match(action) && !isDeleteCalendarValid(action.payload, calendarsList)) {
+    return state as RootState;
+  }
+
+  return combinedReducer(state, action);
+};
+
 export const setupStore = (preloadedState?: Partial<RootState>) => {
   return configureStore({
-    reducer: combinedReducer,
+    reducer: rootReducer,
     middleware: getDefaultMiddleware =>
       getDefaultMiddleware().concat(holidaysApi.middleware, conditionsApi.middleware, listenerMiddleware.middleware),
     preloadedState,

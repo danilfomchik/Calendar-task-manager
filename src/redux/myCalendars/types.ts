@@ -16,11 +16,13 @@ export type TCalendarKey = TCalendarId | typeof NO_CALENDAR;
 // One month's events per calendar key; only keys with events are present
 export type TMonthCalendarCounts = Record<TCalendarKey, number>;
 
+// The count map: 'YYYY-MM' → that month's counts; only months with events are present
+export type TCalendarsMap = Record<string, TMonthCalendarCounts>;
+
 export type TMyCalendarsState = {
   calendarsList: TCalendar[];
   activeCalendars: TCalendarKey[];
-  // 'YYYY-MM' → that month's counts; only months with events are present
-  calendarsMap: Record<string, TMonthCalendarCounts>;
+  calendarsMap: TCalendarsMap;
 };
 
 export enum EventsCountChangeKind {

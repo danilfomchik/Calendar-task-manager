@@ -142,7 +142,7 @@ Brought onto the tokens in the Home critique pass (it was outside the original r
 - `EventForm`: heading "New event" / "Edit event" with a hairline close button; the **date is always shown** ("Friday 13 November 2026") with **Change** to open day / month / year pickers (they start open only when nothing chose a day); labelled Title, Description (optional) and Calendar fields; footer with hairline **Cancel** and green **Create event** / **Save changes**. A new event can always be submitted (validation says "Give the event a title"); an edit without changes has nothing to save.
 - Text fields and dropdowns: square, sunken, line-strong border, one green ring on focus (the global outline is replaced, not doubled), rose border and caption when invalid.
 
-## 8. Manual verification (no test runner)
+## 8. Manual verification
 
 At desktop width and a 390px viewport with seeded events in all four calendars: a busy day shows several chips and "N more" only on real overflow; day click and "N more" open the panel; Open day reaches the Day page; dimmed events correct in grid and panel, Clear filter restores them; sidebar counts unchanged by the filter; Bottom sheet drags, settles and lists events, docked add works collapsed and expanded, Month swipe changes the month; keyboard-only pass with focus ring; reduced motion; contrast and target-size spot checks. `npm run build`, `npm run lint:all` (0 warnings) and formatting must pass.
 

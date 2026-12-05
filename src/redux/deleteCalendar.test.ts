@@ -91,6 +91,22 @@ describe('deleting a calendar and moving its events', () => {
     expect(selectCalendarsList(store.getState())).toEqual([work, garden]);
     expect(selectEventsById(store.getState())).toEqual(snapshot[StorageKeys.eventsById]);
   });
+
+  it('ignores a move onto a calendar that does not exist, so no event points at a missing calendar', () => {
+    const store = buildStoreFromStorage(snapshot);
+
+    store.dispatch(deleteCalendar({id: work.id, events: {kind: 'move', to: 'gone'}}));
+
+    const state = store.getState();
+    expect(selectCalendarsList(state)).toEqual([work, garden]);
+    expect(selectEventsById(state)).toEqual(snapshot[StorageKeys.eventsById]);
+    expect(selectCalendarsMap(state)).toEqual({
+      '2026-03': {[work.id]: 1, [garden.id]: 1},
+      '2026-04': {[work.id]: 1, [NO_CALENDAR]: 1},
+    });
+    expect(readStorage(StorageKeys.calendars)).toEqual([work, garden]);
+    expect(readStorage(StorageKeys.eventsById)).toEqual(snapshot[StorageKeys.eventsById]);
+  });
 });
 
 describe('deleting a calendar and the Calendar filter', () => {

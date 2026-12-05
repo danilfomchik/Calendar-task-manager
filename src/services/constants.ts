@@ -47,3 +47,6 @@ export const NO_CALENDAR_NAME = 'No calendar';
 
 // A No-calendar event's marks are drawn solid in the ink colour (GLOSSARY.md, No-calendar event)
 export const NO_CALENDAR_COLOR = 'var(--color-text)';
+
+// "No calendar" listed like a calendar (the sidebar filter, a day's counts, pickers); never stored as one
+export const NO_CALENDAR_ENTRY = {id: NO_CALENDAR, name: NO_CALENDAR_NAME, color: NO_CALENDAR_COLOR} as const;

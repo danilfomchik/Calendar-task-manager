@@ -1,6 +1,6 @@
 import {PayloadAction, createSlice} from '@reduxjs/toolkit';
 
-import {deleteCalendar, isDeleteCalendarValid} from '../myCalendars/actions';
+import {deleteCalendar} from '../myCalendars/actions';
 import {SliceNames} from '../types';
 import {TEvent, TEventsState} from './types';
 
@@ -81,10 +81,9 @@ const eventsSlice = createSlice({
   initialState,
   reducers,
   extraReducers(builder) {
-    // A deleted calendar's events are deleted, or re-pointed to the target calendar or to No calendar
+    // A deleted calendar's events are deleted, or re-pointed to the target calendar or to No calendar.
+    // An invalid deletion never reaches here (isDeleteCalendarValid, checked by the store).
     builder.addCase(deleteCalendar, (state, action) => {
-      if (!isDeleteCalendarValid(action.payload)) return;
-
       const {id, events} = action.payload;
       const calendarEvents = Object.values(state.eventsById).filter(event => event.eventCalendar === id);
 

@@ -25,7 +25,7 @@ export const getCalendarNameError = (calendars: TCalendar[], name: string, ownId
 
   const taken = calendars.find(calendar => calendar.id !== ownId && toNameKey(calendar.name) === key);
 
-  return taken ? `"${taken.name}" is already a calendar.` : null;
+  return taken ? `“${taken.name}” is already a calendar.` : null;
 };
 
 // The colour a new calendar gets: the first palette colour no calendar uses yet. Once every colour is used, the
@@ -55,3 +55,9 @@ export const toExistingEventCalendar = (calendars: TCalendar[], key: TCalendarKe
 
 // An event's calendar as a form or picker value: NO_CALENDAR for a No-calendar event
 export const toCalendarKey = (calendarId: TCalendarId | null): TCalendarKey => calendarId ?? NO_CALENDAR;
+
+// A calendar dropdown's values: "No calendar" first, then the calendars in their order
+export const toCalendarOptions = (calendars: TCalendar[]): TCalendarKey[] => [
+  NO_CALENDAR,
+  ...calendars.map(calendar => calendar.id),
+];
