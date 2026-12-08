@@ -13,12 +13,12 @@ const Header = () => {
   return (
     <header
       className={cx(
-        'h-16 md:h-22 shrink-0 flex items-center justify-between gap-3 md:gap-0 px-3 md:px-6 border-b border-line',
+        'h-16 md:h-22 shrink-0 flex items-center justify-between gap-3 md:gap-5 px-3 md:px-6 border-b border-line',
         {
-          'md:gap-5': !isSidebarOpen,
+          'lg:gap-0': isSidebarOpen,
         },
       )}>
-      <SidebarToggle className={cx({'md:hidden': isSidebarOpen})} />
+      <SidebarToggle className={cx({'lg:hidden': isSidebarOpen})} />
 
       {/* min-w-0 lets the month title give way (it truncates) before ‹ Today › is pushed off a 320px screen */}
       <div className="flex min-w-0 flex-1 items-center justify-between gap-3 md:gap-5">

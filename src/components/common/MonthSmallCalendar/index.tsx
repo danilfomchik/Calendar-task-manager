@@ -5,7 +5,7 @@ import {useMatch, useNavigate} from 'react-router';
 
 import ArrowLeft from '@/components/ui/icons/ArrowLeft';
 import ArrowRight from '@/components/ui/icons/ArrowRight';
-import {useMediaQuery} from '@/hooks/useMediaQuery';
+import {useIsSidebarDrawer} from '@/hooks/useIsSidebarDrawer';
 import {useAgendaPanelActions} from '@/pages/Main/AgendaPanelContext';
 import {setFullDate} from '@/redux/date/dateSlice';
 import {selectFullDate, selectSelectedDate, selectTodayRequests} from '@/redux/date/selectors';
@@ -30,7 +30,7 @@ import {RouterPaths} from '@/types/types';
 
 import {TMonthSmallCalendarProps} from './types';
 
-const MONTH_CONTROL_CLASS = cx(HAIRLINE_CONTROL_BASE_CLASS, 'flex size-11 md:size-7');
+const MONTH_CONTROL_CLASS = cx(HAIRLINE_CONTROL_BASE_CLASS, 'flex size-11 lg:size-7');
 
 const DAYS_IN_WEEK = 7;
 
@@ -55,7 +55,8 @@ const MonthSmallCalendar = ({className = ''}: TMonthSmallCalendarProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const {openFor} = useAgendaPanelActions();
-  const isMobileScreen = useMediaQuery({size: 'sm', direction: 'to'});
+  // below lg the sidebar holding this calendar is an overlay drawer, with touch-sized targets
+  const isDrawer = useIsSidebarDrawer();
 
   const fullDate = useSelector(selectFullDate);
   const selectedDate = useSelector(selectSelectedDate);
@@ -64,8 +65,8 @@ const MonthSmallCalendar = ({className = ''}: TMonthSmallCalendarProps) => {
   const viewedDay = useViewedDay();
   const todayRequests = useSelector(selectTodayRequests);
 
-  // The shown month starts from the Viewed day (Day page) or Home's visible month, and the month-step buttons
-  // browse from there without moving Home's Month grid. The offset resets when that anchor changes or Today is requested.
+  // The shown month starts from the Viewed day (Day page) or Home's visible month, and the month-step buttons browse
+  // from there without moving Home's Month grid. The offset resets when that anchor changes or Today is requested.
   const anchor = viewedDay ?? fullDate;
   const [monthOffset, setMonthOffset] = useState({anchor, todayRequests, by: 0});
   const isOffsetCurrent = monthOffset.anchor === anchor && monthOffset.todayRequests === todayRequests;
@@ -101,8 +102,8 @@ const MonthSmallCalendar = ({className = ''}: TMonthSmallCalendarProps) => {
     if (viewedDay) {
       if (date !== viewedDay) navigate(getDayPath(date));
 
-      // on mobile the sidebar covers the Day page, so get out of the way of the day just opened
-      if (isMobileScreen) dispatch(setIsOpenSidebar(false));
+      // the overlay drawer covers the Day page, so get out of the way of the day just opened
+      if (isDrawer) dispatch(setIsOpenSidebar(false));
 
       return;
     }
@@ -130,7 +131,7 @@ const MonthSmallCalendar = ({className = ''}: TMonthSmallCalendarProps) => {
   };
 
   return (
-    <div className={cx('px-3 py-5 md:px-4', className)}>
+    <div className={cx('px-3 py-5 lg:px-4', className)}>
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="text-caption text-text-faint">
           {shownMonthName} {shownYear}
@@ -185,14 +186,14 @@ const MonthSmallCalendar = ({className = ''}: TMonthSmallCalendarProps) => {
               aria-label={`${formatDate(getDate(date), DAY_LONG_FORMAT)}, ${formatEventsCount(eventsCount)}${isToday ? ', today' : ''}`}
               {...(viewedDay ? {'aria-current': isHighlighted ? 'date' : undefined} : {'aria-pressed': isHighlighted})}
               className={cx(
-                'relative flex cursor-pointer flex-col items-center justify-center text-text-muted text-caption font-normal tabular-nums py-1 max-md:min-h-11 transition-colors hover:bg-surface-raised hover:text-text focus-visible:z-10',
+                'relative flex cursor-pointer flex-col items-center justify-center text-text-muted text-caption font-normal tabular-nums py-1 max-lg:min-h-11 transition-colors hover:bg-surface-raised hover:text-text focus-visible:z-10',
                 {
                   // As the Month grid, weight carries the day's load (typography.md): bold on a day with events,
                   // regular when empty, regular and faint for a neighbouring month's day
                   'font-bold text-text': hasEvents && !isOtherMonth,
                   'text-text-faint': isOtherMonth,
-                  // The Month grid's split: selection is the cell's 2px green frame, today the numeral's blue fill, so a
-                  // selected today is frame plus fill, never a ring on the fill. On the Day page the Viewed day, the
+                  // The Month grid's split: selection is the cell's 2px green frame, today the numeral's blue fill, so
+                  // a selected today is frame plus fill, never a ring on the fill. On the Day page the Viewed day, the
                   // page's subject, also takes full-strength text. Keyboard focus moves the frame 2px out, so focus
                   // still reads apart from selection.
                   'outline-2 -outline-offset-2 outline-action focus-visible:outline-offset-2': isHighlighted,

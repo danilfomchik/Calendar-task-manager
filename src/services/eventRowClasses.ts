@@ -12,13 +12,12 @@ export const EVENT_ROW_ITEM_CLASS = 'border-line not-first:border-t';
 // 62px rows on desktop and phone
 export const EVENT_ROW_CLASS = 'flex min-h-15.5 w-full items-stretch';
 
-// a row that is a control (the Event row's button, the Next event's link): the group its cap and text react to on hover,
-// and a focus ring drawn inside the row so the list's hairlines do not cut it
+// a row that is a control (the Event row's button, the Next event's link): the group its cap and text react to on
+// hover, and a focus ring drawn inside the row so the list's hairlines do not cut it
 export const EVENT_ROW_CONTROL_CLASS = 'group transition-colors focus-visible:-outline-offset-2';
 
-// the sunken cap at the left, like the Week strip's end caps, holding a figure or date over the calendar bar
-export const EVENT_ROW_CAP_CLASS =
-  'flex w-12 shrink-0 flex-col border-r border-line bg-surface-sunken px-2.5 pb-3 md:w-16 md:px-3';
+// the cap at the left, transparent like the row, holding a figure or date over the calendar bar
+export const EVENT_ROW_CAP_CLASS = 'flex w-12 shrink-0 flex-col border-r border-line px-2.5 pb-3 md:w-16 md:px-3';
 
 // the cap's stack: its figure or date at the top, the bar on its floor; each row sets its own gap and top padding
 export const EVENT_ROW_CAP_STACK_CLASS = 'items-end justify-between transition-colors';

@@ -10,7 +10,7 @@ import {loadPreloadedState} from './hydration';
 import {listenerMiddleware} from './listenerMiddleware';
 import './listenersMiddleware';
 import locationSlice from './location/locationSlice';
-import {deleteCalendar, isDeleteCalendarValid} from './myCalendars/actions';
+import {deleteCalendar, getApplicableRestore, isDeleteCalendarValid, restoreCalendar} from './myCalendars/actions';
 import myCalendarsSlice from './myCalendars/myCalendarsSlice';
 import overflowSlice from './overflow/overflowSlice';
 import sidebarSlice from './sidebar/sidebarSlice';
@@ -28,14 +28,25 @@ const combinedReducer = combineReducers({
   [conditionsApi.reducerPath]: conditionsApi.reducer,
 });
 
-// deleteCalendar changes two slices, and only here can both the calendar list and the events be seen: an invalid
-// deletion (see isDeleteCalendarValid) is dropped before either slice changes
+// deleteCalendar (and its undo, restoreCalendar) changes two slices, and only here can both the calendar list and the
+// events be seen: an invalid deletion (see isDeleteCalendarValid) is dropped before either slice changes
 const rootReducer = (state: Parameters<typeof combinedReducer>[0], action: UnknownAction): RootState => {
   const calendarsList = state?.[SliceNames.myCalendarsSlice]?.calendarsList;
 
   // Once the store exists every slice is in the state, so an ignored action returns it whole
   if (calendarsList && deleteCalendar.match(action) && !isDeleteCalendarValid(action.payload, calendarsList)) {
     return state as RootState;
+  }
+
+  // restoreCalendar likewise: only what still applies is restored (see getApplicableRestore), or nothing
+  if (calendarsList && restoreCalendar.match(action)) {
+    const applicable = getApplicableRestore(
+      action.payload,
+      calendarsList,
+      state?.[SliceNames.eventsSlice]?.eventsById ?? {},
+    );
+
+    return applicable ? combinedReducer(state, {...action, payload: applicable}) : (state as RootState);
   }
 
   return combinedReducer(state, action);

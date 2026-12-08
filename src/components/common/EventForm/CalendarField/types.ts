@@ -8,4 +8,6 @@ export type TCalendarFieldProps = {
   // NO_CALENDAR, the calendar ids in order, then NEW_CALENDAR_OPTION
   options: string[];
   customOption: (option: string) => ReactNode;
+  // id of the form's "Calendar" caption, which names the dropdown
+  labelledBy: string;
 };

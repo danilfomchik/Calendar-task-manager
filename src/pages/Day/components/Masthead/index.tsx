@@ -3,6 +3,7 @@ import {flushSync} from 'react-dom';
 import {useSelector} from 'react-redux';
 import {useNavigate} from 'react-router';
 
+import BackToMonth from '@/components/common/BackToMonth';
 import SidebarToggle from '@/components/common/SidebarToggle';
 import {useMediaQuery} from '@/hooks/useMediaQuery';
 import {getWeekDates, getWeekMonths} from '@/pages/Day/helpers';
@@ -10,12 +11,11 @@ import {requestToday} from '@/redux/date/dateSlice';
 import {selectIsSidebarOpen} from '@/redux/sidebar/selectors';
 import {useAppDispatch} from '@/redux/store';
 import {TDirection, getDayPath, getTodayKey, shiftDay} from '@/services/dateUtils';
-import {HAIRLINE_CONTROL_CLASS} from '@/services/styles';
+import {HAIRLINE_CONTROL_CLASS, TODAY_CURRENT_CLASS} from '@/services/styles';
 import {cx} from '@/services/utils';
 
 import WeekStrip from '../WeekStrip';
 import AddEventDayButton from './AddEventDayButton';
-import BackToMonth from './BackToMonth';
 import BackToViewedWeek from './BackToViewedWeek';
 import {TMastheadProps} from './types';
 
@@ -62,10 +62,10 @@ const Masthead = ({date}: TMastheadProps) => {
   return (
     <header className="shrink-0">
       <div
-        className={cx('flex h-16 items-center gap-2 border-b border-line px-3 md:h-18 md:gap-0 md:px-6', {
-          'md:gap-5': !isSidebarOpen,
+        className={cx('flex h-16 items-center gap-2 border-b border-line px-3 md:h-18 md:gap-5 md:px-6', {
+          'lg:gap-0': isSidebarOpen,
         })}>
-        <SidebarToggle className={cx({'md:hidden': isSidebarOpen})} />
+        <SidebarToggle className={cx({'lg:hidden': isSidebarOpen})} />
 
         <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-4">
           {/* on phones a browsed week swaps Back to month for Back to {day}, so there is one back arrow at a time, and
@@ -93,10 +93,10 @@ const Masthead = ({date}: TMastheadProps) => {
                 // while the strip is browsed on a very narrow phone, Back to {day} takes Today's room
                 {'max-[380px]:hidden': isBrowsing},
                 // at today it reads as the current state, not as a paler button: no frame (the border goes
-                // transparent, so the size holds), faint text and today's blue mark before the word
+                // transparent, so the size holds), faint text underlined in today's blue
                 'shrink-0 aria-disabled:cursor-default aria-disabled:border-transparent aria-disabled:text-text-faint aria-disabled:hover:border-transparent aria-disabled:hover:text-text-faint',
+                TODAY_CURRENT_CLASS,
               )}>
-              {isAtToday && <span aria-hidden className="size-1.5 shrink-0 bg-info" />}
               Today
             </button>
             <div className="max-md:hidden">

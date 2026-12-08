@@ -1,29 +1,41 @@
 import {useSelector} from 'react-redux';
-import {Link} from 'react-router';
 
+import BackToMonth from '@/components/common/BackToMonth';
 import SidebarToggle from '@/components/common/SidebarToggle';
-import ArrowLeft from '@/components/ui/icons/ArrowLeft';
+import {useCalendarsMonth} from '@/pages/Calendars/CalendarsMonthContext';
 import {selectIsSidebarOpen} from '@/redux/sidebar/selectors';
-import {HAIRLINE_CONTROL_CLASS} from '@/services/styles';
 import {cx} from '@/services/utils';
-import {RouterPaths} from '@/types/types';
 
-// The Calendars page's controls row, built like the Day page's Masthead row. "Back to month" goes Home, which still
-// shows the month and selection it had: this page never touches the date slice.
-const CalendarsHeader = () => {
+import MonthControl from './MonthControl';
+import {TCalendarsHeaderProps} from './types';
+
+// The Calendars page's controls row: the sidebar toggle and one labelled back control, Back to month ("Dec 2026", the
+// month Home shows; this page never touches the date slice), and at the row's end ‹ Today › for the month this page
+// reads (MonthControl), where Home and the Day page keep theirs. Below lg the row stays at the top while the page
+// scrolls, and once the hero has scrolled under it the picked calendar's name docks in its middle (`dockHost`,
+// HeaderDock), so Back and the calendar's name are always in view; below sm Back is its arrow alone meanwhile, so the
+// name fits between it and ‹ Today ›.
+const CalendarsHeader = ({dockRef}: TCalendarsHeaderProps) => {
   const isSidebarOpen = useSelector(selectIsSidebarOpen);
+  const {monthKey} = useCalendarsMonth();
 
   return (
     <header
-      className={cx('flex h-16 shrink-0 items-center gap-2 border-b border-line px-3 md:h-18 md:gap-0 md:px-6', {
-        'md:gap-5': !isSidebarOpen,
-      })}>
-      <SidebarToggle className={cx({'md:hidden': isSidebarOpen})} />
+      className={cx(
+        'group/header flex h-16 shrink-0 items-center gap-2 border-b border-line bg-surface-base px-3 max-lg:sticky max-lg:top-0 max-lg:z-30 md:h-18 md:gap-5 md:px-6',
+        {'lg:gap-0': isSidebarOpen},
+      )}>
+      <SidebarToggle className={cx({'lg:hidden': isSidebarOpen})} />
 
-      <Link to={RouterPaths.home} className={HAIRLINE_CONTROL_CLASS}>
-        <ArrowLeft size="size-4" aria-hidden />
-        Back to month
-      </Link>
+      <BackToMonth
+        date={`${monthKey}-01`}
+        className="shrink-0"
+        labelClassName="max-sm:group-has-[[data-header-dock]]/header:hidden"
+      />
+
+      <div ref={dockRef} className="flex min-w-0 flex-1 justify-center" />
+
+      <MonthControl />
     </header>
   );
 };

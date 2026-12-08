@@ -5,10 +5,19 @@ import {cx} from '@/services/utils';
 
 import {TCalendarNameFieldProps} from './types';
 
-// The in-place calendar name input (a Calendars page row, the event form's calendar field): focused (text selected)
-// when it appears, confirmed with Enter or by leaving it, abandoned with Esc. No Save button: the caller saves on
-// confirm.
-const CalendarNameField = ({defaultValue = '', label, errorId, onSubmit, onCancel}: TCalendarNameFieldProps) => {
+// The in-place calendar name input (the Calendars hero, a new calendar's row, the event form's calendar field): focused
+// when it appears (text selected, or the caret where the name was clicked), confirmed with Enter or by leaving it,
+// abandoned with Esc. No Save button: the caller saves on confirm.
+const CalendarNameField = ({
+  defaultValue = '',
+  label,
+  placeholder,
+  caretAt,
+  className,
+  errorId,
+  onSubmit,
+  onCancel,
+}: TCalendarNameFieldProps) => {
   // Enter and Esc usually unmount the field, which may blur it: settle once, so that blur doesn't submit again. Typing
   // unsettles it, for a name refused on Enter that is then corrected.
   const isSettledRef = useRef(false);
@@ -33,11 +42,15 @@ const CalendarNameField = ({defaultValue = '', label, errorId, onSubmit, onCance
       autoFocus
       defaultValue={defaultValue}
       aria-label={label}
+      placeholder={placeholder}
       aria-invalid={errorId ? true : undefined}
       aria-describedby={errorId}
       maxLength={60}
       enterKeyHint="done"
-      onFocus={e => e.currentTarget.select()}
+      onFocus={e => {
+        if (caretAt === undefined) e.currentTarget.select();
+        else e.currentTarget.setSelectionRange(caretAt, caretAt);
+      }}
       onChange={() => {
         isSettledRef.current = false;
       }}
@@ -45,7 +58,7 @@ const CalendarNameField = ({defaultValue = '', label, errorId, onSubmit, onCance
       onBlur={e => {
         if (!isSettledRef.current) onSubmit(e.currentTarget.value, 'blur');
       }}
-      className={cx(TEXT_FIELD_CLASS, 'h-11 py-0 md:h-9')}
+      className={className ?? cx(TEXT_FIELD_CLASS, 'h-11 py-0 md:h-9')}
     />
   );
 };

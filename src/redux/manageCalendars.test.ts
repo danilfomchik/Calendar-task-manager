@@ -90,10 +90,24 @@ describe('recolouring a calendar', () => {
     expect(selectActiveCalendars(store.getState())).toEqual([garden.id]);
   });
 
-  it('refuses a colour outside the palette', () => {
+  it('saves a custom colour as lowercase hex', () => {
     const store = buildStoreFromStorage({[StorageKeys.calendars]: [work, garden]});
 
-    store.dispatch(recolourCalendar({id: work.id, color: '#35e08a'}));
+    store.dispatch(recolourCalendar({id: work.id, color: '#B45309'}));
+
+    expect(selectCalendarsList(store.getState())[0].color).toBe('#b45309');
+    expect((readStorage(StorageKeys.calendars) as {color: string}[])[0].color).toBe('#b45309');
+  });
+
+  it.each([
+    ['one the interface uses', '#35e08a'],
+    ['one too dark to see', '#101010'],
+    ['white, which No calendar uses', '#ffffff'],
+    ['something that is not a colour', 'rebeccapurple'],
+  ])('refuses %s', (_, color) => {
+    const store = buildStoreFromStorage({[StorageKeys.calendars]: [work, garden]});
+
+    store.dispatch(recolourCalendar({id: work.id, color}));
 
     expect(selectCalendarsList(store.getState())).toEqual([work, garden]);
   });

@@ -14,7 +14,7 @@ import {cx} from '@/services/utils';
 
 import {TNextEventRowProps} from './types';
 
-// The Next event as one board row: the sunken cap holds its date (month over the day's numeral, as a Week strip cell)
+// The Next event as one board row: the cap holds its date (month over the day's numeral, as a Week strip cell)
 // over its calendar's bar, then the title over "Calendar · Tomorrow" ("Next day" seen from any day but today, see
 // getRelativeWhen) and "+N more" when its day holds other events, and an arrow, since the row opens that day rather
 // than editing the event.

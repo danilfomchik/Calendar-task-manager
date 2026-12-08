@@ -20,10 +20,12 @@ const Dropdown = ({
   wrapperClassName = '',
   triggerClassName = '',
   customOption,
+  labelledBy,
   dialogLabel,
   children,
 }: TDropdownProps) => {
   const popupId = useId();
+  const triggerId = useId();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);
   const isDialog = !!children && !!dialogLabel;
@@ -149,6 +151,8 @@ const Dropdown = ({
         }
         onClick={handleToggle}
         type="button"
+        id={triggerId}
+        aria-labelledby={labelledBy ? `${labelledBy} ${triggerId}` : undefined}
         aria-expanded={isOpen}
         aria-haspopup={isDialog ? 'dialog' : undefined}
         aria-controls={isDialog && isOpen ? popupId : undefined}

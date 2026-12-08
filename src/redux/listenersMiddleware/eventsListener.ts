@@ -4,10 +4,10 @@ import {StorageKeys} from '@/types/types';
 
 import {addEvent, deleteEvent, editEvent} from '../events/eventsSlice';
 import {startAppListening} from '../listenerMiddleware';
-import {deleteCalendar} from '../myCalendars/actions';
+import {deleteCalendar, restoreCalendar} from '../myCalendars/actions';
 
 startAppListening({
-  matcher: isAnyOf(addEvent, editEvent, deleteEvent, deleteCalendar),
+  matcher: isAnyOf(addEvent, editEvent, deleteEvent, deleteCalendar, restoreCalendar),
   effect: (_, listenerApi) => {
     const state = listenerApi.getState().eventsData;
 

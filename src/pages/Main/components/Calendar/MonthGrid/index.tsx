@@ -1,9 +1,9 @@
 import moment from 'moment';
-import {KeyboardEvent, Suspense, lazy, useRef} from 'react';
+import {KeyboardEvent, useRef} from 'react';
 import {useSelector} from 'react-redux';
 
+import PhoneMonthFrame from '@/components/common/PhoneMonthFrame';
 import {useMediaQuery} from '@/hooks/useMediaQuery';
-import EmptyMonthNote from '@/pages/Main/components/EmptyMonthNote';
 import {dayCellSelector} from '@/pages/Main/dayCell';
 import {shiftMonth} from '@/redux/date/dateSlice';
 import {selectFullDate, selectMonth, selectSelectedDate, selectYear} from '@/redux/date/selectors';
@@ -15,10 +15,6 @@ import {DAYS_IN_WEEK, GRID_ARROW_STEPS} from './constants';
 import {useCompactCells} from './useCompactCells';
 
 const GRID_CLASS = 'grid grid-rows-6 grid-cols-7 w-full min-h-71.5 h-full md:border-l border-line';
-
-// Month swipe is mobile-only and needs `motion` (drag), so it loads on demand; until it arrives the same rows render
-// in a plain grid of the same class, and the slide itself doesn't animate on mount, so nothing visibly changes
-const SwipeSlide = lazy(() => import('@/components/common/SwipeSlide'));
 
 const MonthGrid = () => {
   const dispatch = useAppDispatch();
@@ -93,29 +89,16 @@ const MonthGrid = () => {
   }
 
   return (
-    // the grid role sits on the swipe's frame; the sliding layer between it and the rows is a plain div, which assistive
-    // tech passes over. The empty-month note sits beside the frame (a grid holds only rows).
-    <div className="relative flex w-full min-h-0 flex-1 flex-col">
-      <div
-        role="grid"
-        aria-label={gridLabel}
-        className="w-full min-h-0 flex-1 overflow-hidden touch-pan-y"
-        onKeyDown={handleKeyDown}>
-        <Suspense fallback={<div className={GRID_CLASS}>{weeks}</div>}>
-          <SwipeSlide
-            slideKey={visibleMonth}
-            onSwipe={direction => dispatch(shiftMonth(direction))}
-            className={GRID_CLASS}>
-            {weeks}
-          </SwipeSlide>
-        </Suspense>
-      </div>
-      {/* in the gap between the third week's numerals and the fourth's (mobile cells have no borders, so it needs no
-          box): the gap's centre sits half the numeral head above the row boundary, 8px on a regular phone and 2px on a
-          short one, where the 44px rows leave 2px either side. Only shown when the month is empty, so no Event squares sit
-          under it. leading-none so that centring maths works on the glyphs, not the caption's taller line box */}
-      <EmptyMonthNote className="absolute top-1/2 left-1/2 -mt-2 -translate-x-1/2 -translate-y-1/2 leading-none whitespace-nowrap [@media(max-height:759px)]:-mt-0.5" />
-    </div>
+    // the grid role sits on the swipe's frame; the sliding layer between it and the rows is a plain div, which
+    // assistive tech passes over
+    <PhoneMonthFrame
+      monthKey={visibleMonth}
+      onSwipe={direction => dispatch(shiftMonth(direction))}
+      gridClassName={GRID_CLASS}
+      frameProps={{role: 'grid', 'aria-label': gridLabel, onKeyDown: handleKeyDown}}
+      className="flex-1">
+      {weeks}
+    </PhoneMonthFrame>
   );
 };
 

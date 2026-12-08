@@ -95,7 +95,8 @@ export type TDateKey = string; // a day written in DATE_KEY_FORMAT
 export const DAY_LONG_FORMAT = 'dddd D MMMM'; // Thursday 26 November
 export const DAY_COMPACT_FORMAT = 'ddd D MMM'; // Thu 26 Nov
 export const DAY_MONTH_FORMAT = 'D MMMM'; // 26 November
-// the narrowest day form, for a one-word reading under its own label (the phone Details sheet's Coming up chip and lead)
+// the narrowest day form, for a one-word reading under its own label (the phone Details sheet's Coming up chip and
+// lead)
 export const DAY_SHORT_FORMAT = 'D MMM'; // 26 Nov
 
 export type TDayForm = 'long' | 'compact';
@@ -119,6 +120,13 @@ export const getDayPath = (date: string) => `/day/${date}`;
 export const eventsNoun = (count: number) => (count === 1 ? 'event' : 'events');
 
 export const formatEventsCount = (count: number) => `${count} ${eventsNoun(count)}`;
+
+// "1 calendar", "4 calendars": the Calendars page's heading, as the Day page's events total reads "3 events"
+export const formatCalendarsCount = (count: number) => `${count} ${count === 1 ? 'calendar' : 'calendars'}`;
+
+// A count with its month, for screen readers where the visible count is a bare number under a month caption (My
+// calendars, the Calendars page list): "1 event this month", "3 events in December 2026"
+export const formatEventsIn = (count: number, when: string) => `${formatEventsCount(count)} ${when}`;
 
 // The date key `days` after (or, negative, before) `date`
 export const shiftDay = (date: string, days: number) => formatDate(moment(date).add(days, 'day'), DATE_KEY_FORMAT);

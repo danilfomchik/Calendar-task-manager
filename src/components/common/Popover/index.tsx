@@ -123,8 +123,10 @@ const Popover = ({
       style={
         position
           ? {top: position.top, left: position.left, width: position.width, maxHeight: position.maxHeight}
-          : {top: 0, left: 0, width, visibility: 'hidden'}
+          : {top: 0, left: 0, width, opacity: 0}
       }
+      // measured before it is shown (opacity, not visibility: a hidden panel cannot take the focus an option's
+      // autoFocus or the effect above gives it on the very first open)
       // the entrance (fade and a 4px drop) is a CSS animation, so Home does not load `motion` for it
       // the panel itself (focused from script on open) shows focus as a green border instead of the global outline;
       // anything focusable inside keeps the global 2px outline at offset 0, so the panel's scroll box never clips it

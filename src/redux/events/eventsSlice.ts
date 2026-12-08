@@ -1,6 +1,6 @@
 import {PayloadAction, createSlice} from '@reduxjs/toolkit';
 
-import {deleteCalendar} from '../myCalendars/actions';
+import {deleteCalendar, restoreCalendar} from '../myCalendars/actions';
 import {SliceNames} from '../types';
 import {TEvent, TEventsState} from './types';
 
@@ -104,6 +104,33 @@ const eventsSlice = createSlice({
           delete state.eventsByDate[event.date];
         }
       });
+    });
+
+    // Undo of a deletion: moved events are pointed back at the calendar; deleted ones are added back at their old place
+    // in their date's list (in ascending order, so each lands where it was). Only events the store found still where
+    // the deletion left them arrive (getApplicableRestore).
+    builder.addCase(restoreCalendar, (state, action) => {
+      const {calendar, events, calendarEvents} = action.payload;
+
+      if (events.kind === 'move') {
+        calendarEvents.forEach(({event}) => {
+          const current = state.eventsById[event.id];
+
+          if (current) current.eventCalendar = calendar.id;
+        });
+
+        return;
+      }
+
+      [...calendarEvents]
+        .sort((a, b) => a.dateIndex - b.dateIndex)
+        .forEach(({event, dateIndex}) => {
+          const dateEvents = state.eventsByDate[event.date] ?? [];
+
+          dateEvents.splice(Math.min(dateIndex, dateEvents.length), 0, event.id);
+          state.eventsById[event.id] = event;
+          state.eventsByDate[event.date] = dateEvents;
+        });
     });
   },
 });

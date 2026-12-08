@@ -40,9 +40,8 @@ const AgendaPanel = () => {
         {events.length === 0 ? (
           <AgendaEmpty date={selectedDate} placement="panel" />
         ) : (
-          // the Day board's framed list, numbered by its rule; on the base surface, so the rows' sunken caps read
-          // against the panel
-          <EventRowList events={events} highlightedEventId={highlightedEventId} className="bg-surface-base" />
+          // the Day board's framed list, numbered by its rule, straight on the panel
+          <EventRowList events={events} highlightedEventId={highlightedEventId} />
         )}
       </div>
 

@@ -1,13 +1,18 @@
-import {KeyboardEvent, useId, useRef, useState} from 'react';
+import {useId, useRef, useState} from 'react';
 
 import CalendarDot from '@/components/common/CalendarDot';
 import Popover from '@/components/common/Popover';
 import ArrowDown from '@/components/ui/icons/ArrowDown';
 import CheckIcon from '@/components/ui/icons/CheckIcon';
-import {TCalendarId} from '@/redux/myCalendars/types';
-import {getCalendarColor, getCalendarName} from '@/services/calendars';
-import {NO_CALENDAR, NO_CALENDAR_ENTRY} from '@/services/constants';
-import {focusSiblingOption} from '@/services/dom';
+import {TCalendarKey} from '@/redux/myCalendars/types';
+import {
+  getCalendarColor,
+  getCalendarName,
+  toCalendarKey,
+  toCalendarOptions,
+  toEventCalendar,
+} from '@/services/calendars';
+import {handleListboxArrowKeys} from '@/services/dom';
 import {cx} from '@/services/utils';
 
 import {TCalendarSelectProps} from './types';
@@ -23,19 +28,11 @@ const CalendarSelect = ({calendars, value, onChange}: TCalendarSelectProps) => {
   const listId = useId();
 
   const valueName = getCalendarName(calendars, value);
-  const options = [{...NO_CALENDAR_ENTRY, id: null}, ...calendars];
+  const valueKey = toCalendarKey(value);
 
-  const pick = (calendarId: TCalendarId | null) => {
-    onChange(calendarId);
+  const pick = (key: TCalendarKey) => {
+    onChange(toEventCalendar(key));
     setIsOpen(false);
-  };
-
-  const handleOptionKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const move = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
-    if (!move) return;
-
-    e.preventDefault();
-    focusSiblingOption(e.currentTarget, move);
   };
 
   return (
@@ -70,24 +67,25 @@ const CalendarSelect = ({calendars, value, onChange}: TCalendarSelectProps) => {
         width={224}
         className="p-1">
         <div role="listbox" aria-label="Calendar" className="flex flex-col">
-          {options.map(({id, name, color}) => {
-            const isPicked = id === value;
+          {toCalendarOptions(calendars).map(key => {
+            const calendarId = toEventCalendar(key);
+            const isPicked = key === valueKey;
 
             return (
               <button
-                key={id ?? NO_CALENDAR}
+                key={key}
                 type="button"
                 role="option"
                 aria-selected={isPicked}
                 autoFocus={isPicked}
-                onClick={() => pick(id)}
-                onKeyDown={handleOptionKeyDown}
+                onClick={() => pick(key)}
+                onKeyDown={e => handleListboxArrowKeys(e, 'vertical')}
                 className={cx(
                   'flex h-12 w-full cursor-pointer items-center gap-3 px-3 text-left text-para-m transition-colors hover:bg-chip motion-reduce:transition-none',
                   isPicked ? 'bg-chip text-text' : 'text-text-muted',
                 )}>
-                <CalendarDot color={color} className="size-2.5" />
-                <span className="min-w-0 flex-1 truncate">{name}</span>
+                <CalendarDot color={getCalendarColor(calendars, calendarId)} className="size-2.5" />
+                <span className="min-w-0 flex-1 truncate">{getCalendarName(calendars, calendarId)}</span>
                 {isPicked && (
                   <span aria-hidden className="text-action">
                     <CheckIcon size="size-4" />

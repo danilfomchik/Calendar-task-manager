@@ -67,6 +67,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
 
   const titleId = useId();
   const descriptionId = useId();
+  const calendarLabelId = useId();
   // with no day chosen (and no event to take one from) the date pickers start open
   const [isPickingDate, setIsPickingDate] = useState(!date && !event);
 
@@ -111,8 +112,8 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     dispatch(editEvent({oldEvent: event!, newEvent: editedEvent}));
   };
 
-  // Delete lives here rather than on the list rows, so it is never one stray tap away; same action, so persistence and the
-  // calendar counts follow as before
+  // Delete lives here rather than on the list rows, so it is never one stray tap away; same action, so persistence and
+  // the calendar counts follow as before
   const handleDeleteEvent = () => {
     dispatch(deleteEvent(event!));
     handleModalClose();
@@ -226,8 +227,15 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-caption text-text-muted">Calendar</span>
-            <CalendarField control={control} options={calendarOptions} customOption={customEventCalendarOption} />
+            <span id={calendarLabelId} className="text-caption text-text-muted">
+              Calendar
+            </span>
+            <CalendarField
+              control={control}
+              options={calendarOptions}
+              customOption={customEventCalendarOption}
+              labelledBy={calendarLabelId}
+            />
           </div>
 
           <div className="flex items-center justify-end gap-2 border-t border-line pt-4 max-sm:flex-col-reverse max-sm:items-stretch">

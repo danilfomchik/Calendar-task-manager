@@ -17,6 +17,8 @@ export type TDropdownBaseProps = {
   className?: string;
   wrapperClassName?: string;
   triggerClassName?: string;
+  // id of the visible caption that names the field: the trigger is announced as that caption, then its value
+  labelledBy?: string;
 };
 
 // what a children render function gets: `close` shuts the popup, so a pick inside it can close it like an option

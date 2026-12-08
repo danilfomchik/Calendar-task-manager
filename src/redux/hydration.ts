@@ -1,3 +1,4 @@
+import {toCalendarColor} from '@/services/calendars';
 import {DEFAULT_CALENDARS} from '@/services/constants';
 import {getLocalStoredValues} from '@/services/storage';
 import {StorageKeys} from '@/types/types';
@@ -36,17 +37,20 @@ const isCalendar = (value: unknown): value is TCalendar => {
   return typeof calendar?.id === 'string' && typeof calendar.name === 'string' && typeof calendar.color === 'string';
 };
 
-// The saved calendar list, as it is (even empty, so deleted defaults never come back). With no list saved (first run,
-// or data from before calendars were saved) the default calendars are made.
+// The saved calendar list, as it is (even empty, so deleted defaults never come back), with colours normalised. With no
+// list saved (first run, or data from before calendars were saved) the default calendars are made.
 const loadCalendarsList = (): TCalendar[] => {
   const stored: unknown = getLocalStoredValues(StorageKeys.calendars, null);
 
-  return Array.isArray(stored) ? stored.filter(isCalendar) : DEFAULT_CALENDARS;
+  return Array.isArray(stored)
+    ? stored.filter(isCalendar).map(calendar => ({...calendar, color: toCalendarColor(calendar.color)}))
+    : DEFAULT_CALENDARS;
 };
 
 // A saved event in the current shape, converted in memory (docs/adr/0002): an old calendar name (Work, Personal,
 // Health, Holidays) becomes the matching default calendar's id. Anything that isn't a calendar in the list, including
-// an old event's own `color` (dropped), leaves a No-calendar event. Storage is rewritten only when events are next saved.
+// an old event's own `color` (dropped), leaves a No-calendar event. Storage is rewritten only when events are next
+// saved.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const toEvent = ({color: _color, eventCalendar, ...event}: TStoredEvent, calendarsList: TCalendar[]): TEvent => {
   const calendarId = DEFAULT_CALENDARS.find(calendar => calendar.name === eventCalendar)?.id ?? eventCalendar;

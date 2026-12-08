@@ -1,5 +1,6 @@
 import {PointerEvent, RefObject, useId, useState} from 'react';
 
+import {usePreview} from '@/pages/Calendars/CalendarsPreviewContext';
 import {moveCalendar} from '@/redux/myCalendars/myCalendarsSlice';
 import {TCalendar} from '@/redux/myCalendars/types';
 import {useAppDispatch} from '@/redux/store';
@@ -31,7 +32,10 @@ export type TRowReorder = {
     onPointerMove: (e: PointerEvent<HTMLElement>) => void;
     onPointerUp: (e: PointerEvent<HTMLElement>) => void;
     onPointerCancel: () => void;
+    onLostPointerCapture: () => void;
   };
+  // abandons a drag in progress (Esc), dropping the row back where it was
+  cancelDrag: () => void;
   // one step up (-1) or down (1), from the keyboard
   moveBy: (step: -1 | 1) => void;
 };
@@ -53,19 +57,24 @@ export const useCalendarReorder = (calendars: TCalendar[], listRef: RefObject<HT
   const [drag, setDrag] = useState<TDrag | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const hintId = useId();
+  const {markSaved} = usePreview();
 
   const total = calendars.length;
   const targetIndex = drag ? getTargetIndex(drag) : null;
 
+  // A live region speaks only when its text changes, so the same message twice in a row gets a trailing no-break space
+  const announce = (message: string) => setAnnouncement(prev => (prev === message ? `${message}\u00A0` : message));
+
   const move = (calendar: TCalendar, fromIndex: number, toIndex: number) => {
     if (toIndex < 0 || toIndex >= total) {
-      setAnnouncement(`${calendar.name} is already ${toIndex < 0 ? 'first' : 'last'}`);
+      announce(`${calendar.name} is already ${toIndex < 0 ? 'first' : 'last'}`);
       return;
     }
     if (toIndex === fromIndex) return;
 
     dispatch(moveCalendar({id: calendar.id, toIndex}));
-    setAnnouncement(`${calendar.name} moved to position ${toIndex + 1} of ${total}`);
+    markSaved(calendar.id, {announce: false});
+    announce(`${calendar.name} moved to position ${toIndex + 1} of ${total}`);
   };
 
   const measureRows = (): TRowBox[] =>
@@ -97,6 +106,8 @@ export const useCalendarReorder = (calendars: TCalendar[], listRef: RefObject<HT
         if (e.button !== 0 || drag) return;
 
         e.preventDefault();
+        // preventDefault stops the press from focusing the handle, and Esc needs it focused to cancel
+        e.currentTarget.focus();
         e.currentTarget.setPointerCapture(e.pointerId);
         setDrag({id: calendar.id, fromIndex: index, startY: e.clientY, deltaY: 0, rows: measureRows()});
       },
@@ -113,8 +124,13 @@ export const useCalendarReorder = (calendars: TCalendar[], listRef: RefObject<HT
         setDrag(null);
       },
       onPointerCancel: () => setDrag(null),
+      // capture lost without a pointerup (the pointer left the window, the handle unmounted): nothing may stay stuck
+      onLostPointerCapture: () => setDrag(null),
     },
-    moveBy: step => move(calendar, index, index + step),
+    cancelDrag: () => setDrag(null),
+    moveBy: step => {
+      if (!drag) move(calendar, index, index + step);
+    },
   });
 
   return {rowReorder, announcement, hintId};

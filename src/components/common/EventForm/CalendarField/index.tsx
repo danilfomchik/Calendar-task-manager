@@ -3,6 +3,7 @@ import {useController} from 'react-hook-form';
 
 import CalendarDot from '@/components/common/CalendarDot';
 import CalendarNameField from '@/components/common/CalendarNameField';
+import {returnFocusAfterNaming} from '@/components/common/CalendarNameField/returnFocus';
 import {TNameSubmitVia} from '@/components/common/CalendarNameField/types';
 import {useNewCalendarName} from '@/components/common/CalendarNameField/useNewCalendarName';
 import NameRefusal from '@/components/common/NameRefusal';
@@ -16,16 +17,15 @@ import {TCalendarFieldProps} from './types';
 // colour the calendar will get; Enter or leaving the field creates it (same name rules and colour as the Calendars
 // page, added at the end of the list) and selects it for the event. The calendar is created at once, so cancelling the
 // form keeps it. Esc, or leaving the field empty, goes back to the calendar chosen before.
-const CalendarField = ({control, options, customOption}: TCalendarFieldProps) => {
+const CalendarField = ({control, options, customOption, labelledBy}: TCalendarFieldProps) => {
   const {field} = useController({name: 'eventCalendar', control});
   const [isNaming, setIsNaming] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   const stopNaming = (via?: TNameSubmitVia) => {
     setIsNaming(false);
-    // a blur means focus has already gone elsewhere; otherwise it goes back to the dropdown's trigger, which Dropdown
-    // doesn't expose a ref to
-    if (via !== 'blur') requestAnimationFrame(() => wrapperRef.current?.querySelector('button')?.focus());
+    // back to the dropdown's trigger, which Dropdown doesn't expose a ref to
+    returnFocusAfterNaming(via, () => wrapperRef.current?.querySelector('button'));
   };
 
   const {color, refusal, refusalId, clearRefusal, fieldProps} = useNewCalendarName(stopNaming, field.onChange);
@@ -56,6 +56,7 @@ const CalendarField = ({control, options, customOption}: TCalendarFieldProps) =>
           selectedOption={field.value}
           onChange={handlePick}
           customOption={customOption}
+          labelledBy={labelledBy}
           triggerClassName={FIELD_TRIGGER_CLASS}
         />
       )}

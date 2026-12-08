@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 
-import {NO_CALENDAR} from '@/services/constants';
+import {CALENDAR_PALETTE, NO_CALENDAR} from '@/services/constants';
 import {buildStoreFromStorage, readStorage} from '@/test/storeFromStorage';
 import {StorageKeys} from '@/types/types';
 
@@ -8,11 +8,18 @@ import {selectDayNote} from './dayNotes/selectors';
 import {addEvent, deleteEvent, editEvent} from './events/eventsSlice';
 import {selectAllEventsByDate, selectDayEvents, selectEventsById} from './events/selectors';
 import {selectGeolocationStatus, selectLocation} from './location/selectors';
-import {clearActiveCalendars, setCalendarsList, toggleActiveCalendar} from './myCalendars/myCalendarsSlice';
+import {
+  clearActiveCalendars,
+  createCalendar,
+  renameCalendar,
+  toggleActiveCalendar,
+} from './myCalendars/myCalendarsSlice';
 import {
   selectActiveCalendars,
+  selectAllTimeEventCounts,
   selectCalendarsList,
   selectCalendarsMap,
+  selectMonthEventCounts,
   selectNewEventCalendar,
 } from './myCalendars/selectors';
 
@@ -113,13 +120,19 @@ describe('calendars hydrated from localStorage', () => {
   });
 
   it('saves a changed calendar list, and a reload brings it back', () => {
-    const store = buildStoreFromStorage();
-    const calendars = [{id: 'a1b2c3', name: 'Garden', color: '#c2410c'}];
+    const store = buildStoreFromStorage({[StorageKeys.calendars]: [{id: 'a1b2c3', name: 'Garden', color: '#c2410c'}]});
+    const calendars = [{id: 'a1b2c3', name: 'Allotment', color: '#c2410c'}];
 
-    store.dispatch(setCalendarsList(calendars));
+    store.dispatch(renameCalendar({id: 'a1b2c3', name: 'Allotment'}));
 
     expect(readStorage(StorageKeys.calendars)).toEqual(calendars);
     expect(selectCalendarsList(buildStoreFromStorage().getState())).toEqual(calendars);
+  });
+
+  it('loads saved calendar colours as lowercase hex, so they match the palette', () => {
+    const store = buildStoreFromStorage({[StorageKeys.calendars]: [{id: 'a1b2c3', name: 'Garden', color: '#C2410C'}]});
+
+    expect(selectCalendarsList(store.getState())).toEqual([{id: 'a1b2c3', name: 'Garden', color: '#c2410c'}]);
   });
 
   it('keeps a saved empty calendar list empty, so deleted defaults never come back', () => {
@@ -356,5 +369,41 @@ describe('No-calendar events', () => {
     store.dispatch(clearActiveCalendars());
 
     expect(selectActiveCalendars(store.getState())).toEqual([]);
+  });
+});
+
+describe('the counts the Calendars page shows', () => {
+  it("has a calendar's events in one month beside its events across all dates", () => {
+    const store = buildStoreFromStorage(storedEvents);
+    const state = store.getState();
+
+    expect(selectMonthEventCounts(state, '2026-03')).toEqual({[WORK]: 1, [HEALTH]: 1});
+    expect(selectMonthEventCounts(state, '2026-04')).toEqual({[HEALTH]: 1});
+    expect(selectAllTimeEventCounts(state)).toEqual({[WORK]: 1, [HEALTH]: 2});
+  });
+
+  it('has nothing for a month without events, and follows an added event', () => {
+    const store = buildStoreFromStorage(storedEvents);
+
+    expect(selectMonthEventCounts(store.getState(), '2026-05')).toEqual({});
+
+    store.dispatch(addEvent({id: 'e9', title: 'Run', date: '2026-05-01', eventCalendar: HEALTH}));
+
+    expect(selectMonthEventCounts(store.getState(), '2026-05')).toEqual({[HEALTH]: 1});
+    expect(selectAllTimeEventCounts(store.getState())[HEALTH]).toBe(3);
+  });
+});
+
+describe('a calendar created in a colour picked first', () => {
+  it('gets that palette colour, else the first unused one', () => {
+    const store = buildStoreFromStorage({});
+    const [first] = CALENDAR_PALETTE;
+
+    store.dispatch(createCalendar('Garden', first.color));
+    store.dispatch(createCalendar('Reading', '#123456'));
+
+    const [garden, reading] = selectCalendarsList(store.getState()).slice(-2);
+    expect(garden.color).toBe(first.color);
+    expect(CALENDAR_PALETTE.some(({color}) => color === reading.color)).toBe(true);
   });
 });
