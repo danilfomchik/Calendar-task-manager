@@ -15,7 +15,7 @@ import {cx} from '@/services/utils';
 import {RouterPaths} from '@/types/types';
 
 import Aside from '../Aside';
-import DataInitWrapper from '../DataInitWrapper';
+import SidebarScreenSync from '../SidebarScreenSync';
 import DayPageSkeleton from './DayPageSkeleton';
 import SkipLink from './SkipLink';
 
@@ -53,14 +53,14 @@ const MainLayout = () => {
 
   return (
     <AgendaPanelProvider>
-      <DataInitWrapper />
+      <SidebarScreenSync />
 
       {isHome && <SkipLink />}
 
       <Aside />
       <main
         className={cx('ml-0 h-full flex-1 overflow-y-auto', {
-          'md:ml-60': isSidebarOpen,
+          'lg:ml-60': isSidebarOpen,
         })}>
         <Suspense fallback={isDay ? <DayPageSkeleton date={dayMatch?.params.date} /> : <Loading />}>
           <Outlet />

@@ -2,13 +2,11 @@ import {uid} from 'uid';
 
 import {TEvent} from '@/redux/events/types';
 
-import {CalendarsNames} from '../types/types';
-
 type EventAttribs = {
   title: string;
   description?: string;
   date: string;
-  eventCalendar: CalendarsNames;
+  eventCalendar: TEvent['eventCalendar'];
 };
 
 type TEditEventAttribs = {
@@ -40,10 +38,10 @@ export const editEventObj = ({event, updatedEvent}: TEditEventAttribs) => {
   return editedEvent;
 };
 
-// The "Calendar · detail" line under an event's title in a row. An event saved before calendars existed has no
-// calendar name, and the detail (a description, a relative day) may be empty: either is left out with its separator.
-export const formatEventCaption = (calendar: TEvent['eventCalendar'] | undefined, detail?: string | null) =>
-  [calendar, detail].filter(Boolean).join(' · ');
+// The "Calendar · detail" line under an event's title in a row ("No calendar" for a No-calendar event). The detail (a
+// description, a relative day) may be empty: it is left out with its separator.
+export const formatEventCaption = (calendarName: string, detail?: string | null) =>
+  [calendarName, detail].filter(Boolean).join(' · ');
 
 // An event row's place in the day's stored order, from 1, once the day holds two or more events; null on a one-event
 // day, where a lone "1" would only repeat the "1 event" total

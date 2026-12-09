@@ -1,6 +1,4 @@
-import {mixed, object, string} from 'yup';
-
-import {CalendarsNames} from '@/types/types';
+import {object, string} from 'yup';
 
 export const validation = object().shape({
   eventTitle: string()
@@ -10,5 +8,6 @@ export const validation = object().shape({
   eventMonth: string().required(),
   eventDay: string().required(),
   eventDescription: string(),
-  eventCalendar: mixed<CalendarsNames>().oneOf(Object.values(CalendarsNames)).required('Calendar is required'),
+  // a calendar id, or NO_CALENDAR; the field only offers those
+  eventCalendar: string().required('Calendar is required'),
 });

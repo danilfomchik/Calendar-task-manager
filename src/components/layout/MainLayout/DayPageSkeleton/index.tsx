@@ -19,13 +19,13 @@ import {TDayPageSkeletonProps} from './types';
 
 // The Day page in outline while its chunk loads (first visit to a day route), as the live page lays it out: the
 // Masthead's controls row and Week strip band at their real heights, then the Day board (same container and grid) with
-// Quick add over the events board (count heading, one framed list of 62px rows, each a sunken cap and a title, in the
-// same 48rem column), the drawer's compact Hide details bar, and the drawer's blocks in order (Weather, Coming up,
-// Note), each but Note a header row over a hairline (or, when the drawer was left shut, its Show details rail alone
-// from lg); the Holiday line is left out, as most days have none and the live drawer then shows none. From md to lg the blocks follow the events in two columns. On phones the blocks are the Details sheet
-// instead: its collapsed strip and Quick add are the page's foot, below the scroller. Every box sits where the real page
-// puts it, so the page fills in place instead of shifting. Lives outside the lazy Day chunk, so it can show before that
-// chunk arrives.
+// Quick add over the events board (count heading, one framed list of 62px rows, each a cap and a title, in the same
+// 48rem column), the drawer's compact Hide details bar, and the drawer's blocks in order (Weather, Coming up, Note),
+// each but Note a header row over a hairline (or, when the drawer was left shut, its Show details rail alone from lg);
+// the Holiday line is left out, as most days have none and the live drawer then shows none. From md to lg the blocks
+// follow the events in two columns. On phones the blocks are the Details sheet instead: its collapsed strip and Quick
+// add are the page's foot, below the scroller. Every box sits where the real page puts it, so the page fills in place
+// instead of shifting. Lives outside the lazy Day chunk, so it can show before that chunk arrives.
 
 // Each drawer block's content is one bar at the loaded block's height (the Day note's "Add a note" line, three Coming
 // up rows of 65, Weather's reading); every header is 41 tall from md (room for a 32px button).

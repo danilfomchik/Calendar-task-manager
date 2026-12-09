@@ -3,7 +3,7 @@ import {createBrowserRouter} from 'react-router';
 
 import Error from '@/components/layout/Error';
 import MainLayout from '@/components/layout/MainLayout';
-import {DayPage, MainPage} from '@/pages';
+import {CalendarsPage, DayPage, MainPage} from '@/pages';
 import NotFound from '@/pages/NotFound';
 import {RouterPaths} from '@/types/types';
 
@@ -29,6 +29,7 @@ export const router = createBrowserRouter([
         },
         errorElement: <Error />,
       },
+      {path: RouterPaths.calendars, element: <CalendarsPage />, errorElement: <Error />},
     ],
   },
   {

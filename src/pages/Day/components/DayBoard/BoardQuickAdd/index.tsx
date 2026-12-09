@@ -1,7 +1,6 @@
 import CalendarDot from '@/components/common/CalendarDot';
 import EnterIcon from '@/components/ui/icons/EnterIcon';
 import {useMatchMedia} from '@/hooks/useMatchMedia';
-import {getCalendarColor} from '@/services/calendars';
 import {TEXT_FIELD_GROUP_FOCUS_CLASS} from '@/services/styles';
 import {cx} from '@/services/utils';
 
@@ -22,10 +21,22 @@ import {TBoardQuickAddProps} from './types';
 // it stays in reach while a busy day's rows scroll under it. The band's last 12px fade out, so rows soften into it
 // rather than being sliced at a hard edge; at rest that strip covers only the gap above the board, so nothing shows.
 const BoardQuickAdd = ({date}: TBoardQuickAddProps) => {
-  const {inputRef, calendarsList, calendar, title, isEmptyNudge, added, handleSubmit, changeTitle, pickCalendar} =
-    useBoardQuickAdd(date);
+  const {
+    inputRef,
+    calendarsList,
+    calendar,
+    calendarName,
+    calendarColor,
+    title,
+    isEmptyNudge,
+    added,
+    handleSubmit,
+    changeTitle,
+    pickCalendar,
+  } = useBoardQuickAdd(date);
 
-  // under 360px the calendar name no longer fits beside a readable title, so the placeholder drops it
+  // under 360px the calendar name no longer fits beside a readable title, so the placeholder drops it; it drops "No
+  // calendar" too, which the select beside it already shows
   const isNarrow = useMatchMedia('(max-width: 359px)');
 
   return (
@@ -38,14 +49,20 @@ const BoardQuickAdd = ({date}: TBoardQuickAddProps) => {
           TEXT_FIELD_GROUP_FOCUS_CLASS,
           isEmptyNudge && 'border-danger! shadow-[0_0_0_1px_var(--color-danger)]!',
         )}>
-        <CalendarDot color={getCalendarColor(calendar)} className="size-2.5" />
+        <CalendarDot color={calendarColor} className="size-2.5" />
         <input
           ref={inputRef}
           value={title}
           onChange={e => changeTitle(e.target.value)}
-          aria-label={`Event title, adds to ${calendar}`}
+          aria-label={`Event title, adds to ${calendarName}`}
           aria-invalid={isEmptyNudge || undefined}
-          placeholder={isEmptyNudge ? 'Type a title first' : isNarrow ? 'Add event' : `Add to ${calendar}…`}
+          placeholder={
+            isEmptyNudge
+              ? 'Type a title first'
+              : isNarrow || calendar === null
+                ? 'Add event'
+                : `Add to ${calendarName}…`
+          }
           enterKeyHint="done"
           className={cx(
             'h-12 min-w-0 flex-1 bg-transparent text-para-m focus-visible:outline-none! md:text-para-s',
@@ -58,7 +75,7 @@ const BoardQuickAdd = ({date}: TBoardQuickAddProps) => {
 
           <button
             type="submit"
-            aria-label={`Add event to ${calendar}`}
+            aria-label={`Add event to ${calendarName}`}
             title="Add (Enter)"
             className={cx(
               'flex min-h-12 w-12 shrink-0 cursor-pointer items-center justify-center self-stretch border-l border-line transition-colors hover:bg-surface-raised hover:text-action focus-visible:-outline-offset-2 motion-reduce:transition-none',

@@ -1,7 +1,7 @@
 import {Link} from 'react-router';
 
 import EventSquare from '@/components/common/EventSquare';
-import {getEventColor} from '@/services/calendars';
+import {useCalendarLookup} from '@/hooks/useCalendarLookup';
 import {formatDay, getDayCellLabel, getDayPath} from '@/services/dateUtils';
 
 import {TUpcomingDayRowProps} from './types';
@@ -9,6 +9,7 @@ import {TUpcomingDayRowProps} from './types';
 // One upcoming day as a row: the compact date, then its first events with their Event squares and a "+N more" for
 // the rest, as Home's After that reads; the row opens that day. Coming up's rows, and the free day's After that on the board.
 const UpcomingDayRow = ({day}: TUpcomingDayRowProps) => {
+  const {colorOf} = useCalendarLookup();
   const hiddenCount = day.count - day.events.length;
 
   return (
@@ -22,7 +23,7 @@ const UpcomingDayRow = ({day}: TUpcomingDayRowProps) => {
       <span aria-hidden className="flex min-w-0 flex-col gap-0.5">
         {day.events.map(event => (
           <span key={event.id} className="flex min-w-0 items-center gap-2 text-para-s text-text-muted">
-            <EventSquare color={getEventColor(event)} />
+            <EventSquare color={colorOf(event)} />
             <span className="truncate">{event.title}</span>
           </span>
         ))}

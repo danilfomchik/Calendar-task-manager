@@ -88,7 +88,8 @@ const Sheet = ({
   // With `isPeekAnimated` a new peek on an unchanged layer slides instead
   useLayoutEffect(() => {
     collapsedYValue.set(collapsedY);
-    const isResize = placedLayerHeightRef.current !== layerHeight;
+    // the first placement (before and as the layer is measured) is a resize too: it never tweens
+    const isResize = placedLayerHeightRef.current !== layerHeight || placedLayerHeightRef.current === 0;
     placedLayerHeightRef.current = layerHeight;
     if (settledRef.current) return;
 

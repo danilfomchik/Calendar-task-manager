@@ -22,7 +22,7 @@ const EventRowList = ({events, highlightedEventId = null, surface, className}: T
           <EventRow
             event={event}
             position={getEventPosition(i, events.length)}
-            isDimmed={isEventDimmed(activeCalendars, event.eventCalendar)}
+            isDimmed={isEventDimmed(activeCalendars, event)}
             isHighlighted={event.id === highlightedEventId}
             surface={surface}
           />

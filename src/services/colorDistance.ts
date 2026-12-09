@@ -16,13 +16,14 @@ const MIN_CALENDAR_INTERFACE_DELTA_E = 0.15;
 
 const HEX_COLOR_RE = /^#([0-9a-f]{6})$/i;
 
-const toLinear = (channel: number) => {
+// An sRGB channel (0-255) as linear light, for OKLab and for relative luminance (contrast)
+export const toLinear = (channel: number) => {
   const c = channel / 255;
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 };
 
 // `#rrggbb` → OKLab (Björn Ottosson's matrices); null for anything else
-const hexToOklab = (hex: string): TOklab | null => {
+export const hexToOklab = (hex: string): TOklab | null => {
   const match = HEX_COLOR_RE.exec(hex.trim());
   if (!match) return null;
 
@@ -63,11 +64,55 @@ const getInterfaceColorCollisions = (color: string): TInterfaceColorCollision[] 
     .map(channel => ({channel, distance: deltaEOK(color, RESERVED_INTERFACE_COLORS[channel])}))
     .filter(({distance}) => !(distance >= MIN_CALENDAR_INTERFACE_DELTA_E));
 
+const CHANNEL_ROLE = {
+  action: 'the green of actions',
+  info: 'the blue of today',
+  danger: 'the rose of delete',
+} as const;
+
+// Too dark to see on the dark surface, and too light to tell from No calendar's white ink (OKLab lightness)
+const MIN_LIGHTNESS = 0.35;
+const MAX_LIGHTNESS = 0.95;
+
+// Why a picked colour can't be a calendar's, in words for the picker; null when it can. Anything but `#rrggbb` is
+// refused, so a typed value can't slip through.
+export const getCalendarColorError = (color: string): string | null => {
+  const lab = hexToOklab(color);
+
+  if (!lab) return 'Use a colour like #8b5cf6.';
+
+  const [collision] = getInterfaceColorCollisions(color);
+
+  if (collision) return `Too close to ${CHANNEL_ROLE[collision.channel]}. Try another.`;
+  if (lab[0] < MIN_LIGHTNESS) return 'Too dark to see on the background. Try a lighter one.';
+  if (lab[0] > MAX_LIGHTNESS) return 'Too close to white, which No calendar uses. Try another.';
+
+  return null;
+};
+
+// The candidate closest to `color` (by ΔEOK), for suggesting a colour that works in place of one that was refused; null
+// when `color` isn't `#rrggbb` or there are no candidates
+export const findNearestColor = <T extends {color: string}>(color: string, candidates: readonly T[]): T | null => {
+  let nearest: T | null = null;
+  let nearestDistance = Infinity;
+
+  for (const candidate of candidates) {
+    const distance = deltaEOK(color, candidate.color);
+
+    if (distance < nearestDistance) {
+      nearest = candidate;
+      nearestDistance = distance;
+    }
+  }
+
+  return nearest;
+};
+
 export const isCalendarColorAllowed = (color: string) => getInterfaceColorCollisions(color).length === 0;
 
 // Dev-only assertion: throws when a calendar colour drifts into an interface channel, or when the mirror above no
 // longer matches the CSS tokens it copies. Both are code mistakes, so failing loudly in dev is the point.
-export const assertCalendarColorsAreDistinct = (calendars: {name: string; itemColor: string}[]) => {
+export const assertCalendarColorsAreDistinct = (calendars: {name: string; color: string}[]) => {
   const rootStyle = getComputedStyle(document.documentElement);
   const problems: string[] = [];
 
@@ -77,10 +122,10 @@ export const assertCalendarColorsAreDistinct = (calendars: {name: string; itemCo
       problems.push(`--color-${channel} is ${token} but RESERVED_INTERFACE_COLORS has ${hex}`);
   }
 
-  for (const {name, itemColor} of calendars) {
-    for (const {channel, distance} of getInterfaceColorCollisions(itemColor)) {
+  for (const {name, color} of calendars) {
+    for (const {channel, distance} of getInterfaceColorCollisions(color)) {
       problems.push(
-        `${name} (${itemColor}) is ${distance.toFixed(3)} ΔEOK from ${channel}; keep it at least ${MIN_CALENDAR_INTERFACE_DELTA_E} away`,
+        `${name} (${color}) is ${distance.toFixed(3)} ΔEOK from ${channel}; keep it at least ${MIN_CALENDAR_INTERFACE_DELTA_E} away`,
       );
     }
   }

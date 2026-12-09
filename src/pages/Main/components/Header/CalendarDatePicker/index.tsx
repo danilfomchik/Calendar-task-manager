@@ -3,10 +3,10 @@ import {KeyboardEvent, useCallback, useMemo, useState} from 'react';
 import {useSelector} from 'react-redux';
 
 import Button from '@/components/common/Button';
+import EmptyMonthNote from '@/components/common/EmptyMonthNote';
 import Dropdown from '@/components/common/inputs/Dropdown';
 import ArrowLeft from '@/components/ui/icons/ArrowLeft';
 import ArrowRight from '@/components/ui/icons/ArrowRight';
-import EmptyMonthNote from '@/pages/Main/components/EmptyMonthNote';
 import {setFullDate} from '@/redux/date/dateSlice';
 import {selectFullDate, selectMonth, selectYear} from '@/redux/date/selectors';
 import {useAppDispatch} from '@/redux/store';
@@ -14,12 +14,15 @@ import {formatDate, getMonthsOptions} from '@/services/dateUtils';
 import {gridArrowSteps} from '@/services/gridKeyboard';
 import {cx} from '@/services/utils';
 
+// Below md the month steps down to its short name ("Dec 2026"), so ‹ Today › fits beside it on a 360px phone; the
+// page's h1 still says it in full
 const renderMonthTitle = (value: string) => {
   const [monthName, yearValue] = value.split(' ');
 
   return (
     <>
-      {monthName} <span className="font-medium opacity-60">{yearValue}</span>
+      <span className="md:hidden">{monthName.substring(0, 3)}</span>
+      <span className="max-md:hidden">{monthName}</span> <span className="font-medium opacity-60">{yearValue}</span>
     </>
   );
 };
@@ -95,7 +98,8 @@ const CalendarDatePicker = () => {
     buttons[next]?.focus();
   };
 
-  // TODO: investigate how to position Dropdown with left-1/2 -translate-x-1/2 because now it is overflowing by aside (fixed)
+  // TODO: investigate how to position Dropdown with left-1/2 -translate-x-1/2 because now it is overflowing by aside
+  // (fixed)
   return (
     <div className="flex min-w-0 items-center relative">
       {/* The page's h1. The visible month is the picker's trigger button, and a heading can't hold the picker's popover,

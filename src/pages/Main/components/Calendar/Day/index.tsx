@@ -4,6 +4,7 @@ import EventSquaresList from '@/components/common/EventSquaresList';
 import {useEventsList} from '@/hooks/useEventsList';
 import {useAgendaPanelActions} from '@/pages/Main/AgendaPanelContext';
 import {DAY_LONG_FORMAT, formatDate, formatEventsCount, getDate} from '@/services/dateUtils';
+import {OUTSIDE_MONTH_HATCH_CLASS, PHONE_DAY_CELL_CLASS, phoneDayNumeralClass} from '@/services/styles';
 import {cx} from '@/services/utils';
 
 import DayEventsList from './DayEventsList';
@@ -28,13 +29,12 @@ const Day = ({date, isTabStop, isSelected, isToday, isOutsideMonth, isMobileScre
       aria-selected={isSelected}
       onClick={handleDayClick}
       className={cx(
-        'group @container flex flex-col gap-1 relative min-h-0 min-w-0 border-r border-b border-line p-1.5 transition-colors cursor-default',
+        'group @container relative flex min-h-0 min-w-0 cursor-default flex-col transition-colors',
+        // below md the shared phone day (the Calendars page's grid uses it too); from md a ruled cell
+        isMobileScreen ? PHONE_DAY_CELL_CLASS : 'gap-1 border-r border-b border-line p-1.5',
         {
-          // a neighbouring month's day: a light hairline hatch over the sunken fill (the Calendar mix's 135° hatch for
-          // "present, outside the current scope"), so its row never reads as the Visible month without two hatched
-          // rows outweighing it; the faint numeral holds 5.0:1 where a stripe crosses a glyph (5.4:1 on the fill)
-          'bg-surface-sunken bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--color-line)_45%,transparent)_0_1px,transparent_1px_7px)]':
-            isOutsideMonth,
+          // a neighbouring month's day: hatched, so its row never reads as the Visible month
+          [OUTSIDE_MONTH_HATCH_CLASS]: isOutsideMonth,
           'md:hover:bg-surface-raised': true,
           // Selection is the cell's green frame alone; today is the numeral's blue fill alone. Each mark has its own
           // element, so a selected today is frame plus fill, never two marks on the numeral (the mini calendar
@@ -44,10 +44,6 @@ const Day = ({date, isTabStop, isSelected, isToday, isOutsideMonth, isMobileScre
           // bars more width
           'md:px-1': isCompact,
         },
-        'max-md:border-none max-md:items-center max-md:justify-start max-md:min-h-11 max-md:gap-1.5 max-md:p-0 max-md:pt-1.5',
-        // a short phone (the Bottom sheet's peek capped, rows near their 44px minimum): a tighter head, so the Event
-        // squares stay inside the selection outline
-        'max-md:[@media(max-height:759px)]:gap-1 max-md:[@media(max-height:759px)]:pt-1',
       )}>
       <div className="flex items-center md:h-7 shrink-0">
         {/* The numeral carries the day's weight: bold full-strength text on a day with events, regular muted text on an
@@ -64,13 +60,10 @@ const Day = ({date, isTabStop, isSelected, isToday, isOutsideMonth, isMobileScre
             handleDayClick();
           }}
           className={cx(
-            'cursor-pointer text-h6 md:text-h4 tabular-nums px-1 min-w-8 h-8 md:min-w-7 md:h-7 max-md:[@media(max-height:759px)]:h-7 flex items-center justify-center transition-colors',
-            isOutsideMonth
-              ? 'text-text-faint font-normal'
-              : hasEvents
-                ? 'text-text font-bold'
-                : 'text-text-muted font-normal',
-            {'bg-info text-info-ink': isToday},
+            'cursor-pointer',
+            phoneDayNumeralClass({isToday, isOutsideMonth, hasEvents}),
+            // from md the numeral steps up to H4 in a 28px square
+            {'h-7 min-w-7 text-h4': !isMobileScreen},
           )}>
           <time dateTime={date}>{formatDate(getDate(date), 'D')}</time>
         </button>

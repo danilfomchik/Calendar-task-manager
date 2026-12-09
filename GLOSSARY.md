@@ -25,8 +25,21 @@ A selected day with no events, as the Agenda panel and the Bottom sheet show it:
 **First run**:
 The state with no events anywhere. The Agenda panel and Bottom sheet hold its one empty state (how adding works, and on desktop an "Add to <day>" button; on mobile it points to the + docked beside the Bottom sheet's date); Home shows no empty-month note.
 
+**Calendar**:
+A user-made group of events with its own colour. An event belongs to at most one calendar, and may belong to none. Every calendar has a unique, non-empty name and a colour, from a fixed named palette or a custom one the interface and background leave free (two calendars may share a colour). Work, Personal, Health and Holidays are made on first run and are ordinary calendars after that: any can be renamed, recoloured or deleted, and a user may have no calendars at all. Deleting a calendar deletes its events, unless the user moves them in the delete confirmation to another calendar or to No calendar; closing the confirmation deletes nothing. A deletion can be undone for a few seconds from the **Undo status** on the Calendars page, which puts the calendar and its events back exactly as they were.
+
+**Undo status**:
+The Calendars page's status line right after a calendar is deleted: what was deleted and where its events went ("Deleted “Work” · 7 events moved to No calendar."), with Undo for 10 seconds. Undo restores the calendar (name, colour, place in the order) and its events as they were. Only the latest deletion can be undone.
+
+**Calendars page**:
+The page (`/calendars`) where calendars are made, renamed, recoloured, reordered and deleted, opened from Calendars in the sidebar's navigation. It shows one month at a time (the month Home showed, changed with its own ‹ Today › in the header, or a swipe on the grid below lg). A list of calendars (below lg, the Calendars sheet docked at the foot of the screen) goes with the picked calendar's hero (name, colours, delete) above a month grid of every calendar's events; changes are saved at once, and an empty or duplicate name is refused, keeping the previous one. The order set here is the order calendars appear in everywhere. While No-calendar events exist, a read-only "No calendar" entry with their count closes the list. The only other place a calendar can be made is the full event form's calendar field.
+
+**No-calendar event**:
+An event that belongs to no calendar, labelled "No calendar" wherever a calendar name would show. Its marks (bar, Event square, Calendar mix segment) are drawn solid in the ink colour, never grey, so it is not mistaken for a Dimmed event.
+_Avoid_: uncategorised, unfiled
+
 **Calendar filter**:
-The set of Active calendars chosen in the sidebar. A user can have several Active calendars at once. Lives for the session only.
+The set of Active calendars chosen in the sidebar. While No-calendar events exist, My calendars ends with a "No calendar" entry that can be in the filter like a calendar. A user can have several Active calendars at once. Lives for the session only.
 
 **Active calendar**:
 A calendar that is currently in the Calendar filter.
@@ -44,7 +57,7 @@ The date the Day page is showing, taken from its URL (`/day/YYYY-MM-DD`). It is 
 The row at the top of the Day page showing the Viewed day's week, Monday to Sunday. The first row of the Day board: each day is a board cell with its numeral in the Headline face. The Viewed day is the lit cell, expanded, with its numeral in the info colour (blue: it says which day this is, it is not an action), weekday, month and year; the other days are compact cells showing their Calendar mix (grey on past days), and clicking one opens that day. On desktop, chevrons at either end show the previous or next week; on mobile, a swipe does the same; neither changes the Viewed day. While another week is shown, Back to {day} returns to the Viewed day's week; on phones it takes Back to month's place (one back control at a time) beside the shown week's month, or both months for a week across a month end.
 
 **Quick add**:
-The bar on the Day page that adds an event to the Viewed day from just a title and a calendar choice. Its calendar defaults to the single Active calendar when exactly one is chosen, otherwise the calendar last used with Quick add in this session, otherwise the first calendar. An empty title is not added. For anything more, the user opens the full event form.
+The bar on the Day page that adds an event to the Viewed day from just a title and a calendar choice. Its calendar defaults to the single Active calendar when exactly one is chosen, otherwise No calendar; the full event form defaults the same way. An empty title is not added. For anything more, the user opens the full event form.
 
 **Day board**:
 The body of the Day page, set as a board under the Week strip: Quick add and the events board (the day's events total over one framed list of event rows, numbered once there are two or more: the event's place in the day over its calendar's colour, then title, calendar name and description; a Dimmed event stays as a disabled row with its colour hatched), beside the **Details drawer**. On phones the drawer's blocks are the **Details sheet** instead. On phones Quick add and the collapsed Details sheet stay put at the foot of the screen while only the events board scrolls.
@@ -71,7 +84,11 @@ The city nearest the browser's time zone, used by Conditions until a saved locat
 On the Day page, the **Coming up** section of the Day board, listing the next three days after the Viewed day that have events, within 30 days. Each day is a group: its date and a few of its events, each in its calendar's colour, with a "+N more" under them for the rest; the group opens that day. The free day's After that on the Day board reads the same way. It ignores the Calendar filter.
 
 **Calendar mix**:
-The day's events split by calendar, in the Agenda panel, the Bottom sheet and the Day page: one segment per calendar, sized by its share of the day's events, so it shows which calendars dominate the day. It ignores the Calendar filter; a filtered-out calendar is shown hatched rather than removed, so the day keeps its shape. A day with no events has no Calendar mix; its place stays empty. Also shown on the Day page, in the Week strip cells and, on mobile, above the events board.
+The day's events split by calendar, in the Agenda panel, the Bottom sheet and the Day page: one segment per calendar, sized by its share of the day's events, so it shows which calendars dominate the day; No-calendar events take one segment of their own, always last. It ignores the Calendar filter; a filtered-out calendar is shown hatched rather than removed, so the day keeps its shape. A day with no events has no Calendar mix; its place stays empty. Also shown on the Day page, in the Week strip cells and, on mobile, above the events board.
+
+**Month mix**:
+The same split for a whole month's events: in the sidebar's My calendars, for the month Home shows, and in the Calendars sheet's header, for the month the Calendars page shows, where the picked calendar's segment is outlined. No-calendar events take the last segment, as in the Calendar mix. A month with no events shows an empty track in its place.
+_Avoid_: mix bar
 
 **Calendar dot**:
 The small round mark in a calendar's colour that stands for the calendar itself: beside each calendar in My calendars, in the event form's calendar field, and in Quick add (the swatch at the start of the field and its calendar choice). Round is reserved for calendars: an event is never shown as a dot.
@@ -93,6 +110,8 @@ One plain-text note per date, saved automatically as the user writes. It is writ
 - Every change of the Visible month after Home opens is announced to screen readers by its name and year, whatever caused it.
 - Today changes both: it shows today's month and selects today. When the selected date is outside the Month grid, the Agenda panel and Bottom sheet say it is not in view and offer to go to its month.
 - Clicking a calendar in the sidebar toggles it in or out of the Calendar filter; no modifier key is needed.
+- My calendars in the sidebar only lists calendars and sets the Calendar filter; calendars are managed on the Calendars page, where the filter is shown but switched off because it does nothing there.
+- Deleting a calendar removes it from the Calendar filter; renaming or recolouring it does not change the filter.
 - An empty Calendar filter means no filtering: no event is a Dimmed event.
 - The Calendar filter does not affect the per-calendar event counts shown in the sidebar.
 - On the Day page the Calendar filter only produces Dimmed events on the events board; the events count, Calendar mix and Upcoming always count every event.

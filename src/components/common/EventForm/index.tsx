@@ -4,24 +4,32 @@ import {useCallback, useId, useMemo, useState} from 'react';
 import {FormProvider, SubmitHandler, useForm} from 'react-hook-form';
 import {useSelector} from 'react-redux';
 
-import CalendarDot from '@/components/common/CalendarDot';
+import CalendarOptionLabel from '@/components/common/CalendarOptionLabel';
 import DropdownControl from '@/components/common/formInputs/DropdownControl';
 import InputControl from '@/components/common/formInputs/InputControl';
 import TextareaControl from '@/components/common/formInputs/TextareaControl';
 import CloseIcon from '@/components/ui/icons/CloseIcon';
 import DeleteIcon from '@/components/ui/icons/DeleteIcon';
+import PlusIcon from '@/components/ui/icons/PlusIcon';
 import {selectDay, selectMonth, selectYear} from '@/redux/date/selectors';
 import {addEvent, deleteEvent, editEvent} from '@/redux/events/eventsSlice';
+import {selectCalendarsList, selectNewEventCalendar} from '@/redux/myCalendars/selectors';
 import {useAppDispatch} from '@/redux/store';
-import {EVENT_FORM_TITLE_ID, defaultCalendars} from '@/services/constants';
+import {toCalendarKey, toCalendarOptions, toExistingEventCalendar} from '@/services/calendars';
+import {EVENT_FORM_TITLE_ID} from '@/services/constants';
 import {createDate, formatDate, getDays, getMonthsOptions, getYearsOptions} from '@/services/dateUtils';
 import {createEventObj, editEventObj} from '@/services/eventUtils';
-import {HAIRLINE_CONTROL_BASE_CLASS, HAIRLINE_CONTROL_CLASS, PRIMARY_ACTION_CLASS} from '@/services/styles';
+import {
+  FIELD_TRIGGER_CLASS,
+  HAIRLINE_CONTROL_BASE_CLASS,
+  HAIRLINE_CONTROL_CLASS,
+  PRIMARY_ACTION_CLASS,
+} from '@/services/styles';
 import {cx} from '@/services/utils';
 import {FormActionType} from '@/types/eventFormTypes';
-import {CalendarsNames} from '@/types/types';
 
-import {DELETE_ACTION_CLASS, FIELD_TRIGGER_CLASS} from './constants';
+import CalendarField from './CalendarField';
+import {DELETE_ACTION_CLASS, NEW_CALENDAR_OPTION} from './constants';
 import {validation} from './form';
 import {TEventFormProps, TFormValues} from './types';
 
@@ -30,6 +38,8 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
   const year = useSelector(selectYear);
   const month = useSelector(selectMonth);
   const day = useSelector(selectDay);
+  const calendarsList = useSelector(selectCalendarsList);
+  const newEventCalendar = useSelector(selectNewEventCalendar);
 
   const defaultValues = {
     eventTitle: event?.title ?? '',
@@ -37,7 +47,8 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     eventYear: formatDate(moment(event?.date || date), 'YYYY') || year || '',
     eventMonth: formatDate(moment(event?.date || date), 'MMMM') || month || '',
     eventDay: formatDate(moment(event?.date || date), 'D') || (day ? String(Number(day)) : ''),
-    eventCalendar: event?.eventCalendar ?? CalendarsNames.personal,
+    // the field holds a calendar id or NO_CALENDAR; a new event starts on the shared default (selectNewEventCalendar)
+    eventCalendar: toCalendarKey(event ? event.eventCalendar : newEventCalendar),
   };
 
   const methods = useForm<TFormValues>({
@@ -56,6 +67,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
 
   const titleId = useId();
   const descriptionId = useId();
+  const calendarLabelId = useId();
   // with no day chosen (and no event to take one from) the date pickers start open
   const [isPickingDate, setIsPickingDate] = useState(!date && !event);
 
@@ -68,7 +80,8 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     () => getDays(formYearValue || '', formMonthValue || ''),
     [formYearValue, formMonthValue],
   );
-  const calendarOptions = Object.values(CalendarsNames);
+  // "No calendar" first, then the calendars in their order, ending with "+ New calendar"
+  const calendarOptions = useMemo(() => [...toCalendarOptions(calendarsList), NEW_CALENDAR_OPTION], [calendarsList]);
 
   const handleCreateEvent = (eventData: TFormValues) => {
     const {eventTitle, eventYear, eventMonth, eventDay, eventDescription, eventCalendar} = eventData;
@@ -77,7 +90,7 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
       title: eventTitle,
       date: createDate(+eventYear, eventMonth, +eventDay),
       description: eventDescription,
-      eventCalendar,
+      eventCalendar: toExistingEventCalendar(calendarsList, eventCalendar),
     });
 
     dispatch(addEvent(newEvent));
@@ -92,15 +105,15 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
         title: eventTitle,
         date: createDate(+eventYear, eventMonth, +eventDay),
         description: eventDescription,
-        eventCalendar,
+        eventCalendar: toExistingEventCalendar(calendarsList, eventCalendar),
       },
     });
 
     dispatch(editEvent({oldEvent: event!, newEvent: editedEvent}));
   };
 
-  // Delete lives here rather than on the list rows, so it is never one stray tap away; same action, so persistence and the
-  // calendar counts follow as before
+  // Delete lives here rather than on the list rows, so it is never one stray tap away; same action, so persistence and
+  // the calendar counts follow as before
   const handleDeleteEvent = () => {
     dispatch(deleteEvent(event!));
     handleModalClose();
@@ -116,16 +129,23 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
     handleModalClose();
   };
 
-  const customEventCalendarOption = useCallback((option: string) => {
-    const currentCalendar = defaultCalendars.find(c => c.name === option);
+  // options are calendar ids or NO_CALENDAR, shown as the Calendar dot (ink for No calendar) and name, then the
+  // "+ New calendar" action
+  const customEventCalendarOption = useCallback(
+    (option: string) => {
+      if (option === NEW_CALENDAR_OPTION) {
+        return (
+          <span className="flex w-full items-center gap-2 text-text-muted">
+            <PlusIcon size="size-3" />
+            <span>New calendar</span>
+          </span>
+        );
+      }
 
-    return (
-      <span className="flex w-full items-center gap-2">
-        <CalendarDot color={currentCalendar?.itemColor} />
-        <span>{option}</span>
-      </span>
-    );
-  }, []);
+      return <CalendarOptionLabel calendars={calendarsList} option={option} />;
+    },
+    [calendarsList],
+  );
 
   const isEdit = actionType === FormActionType.edit;
   const formDay = watch('eventDay');
@@ -207,13 +227,14 @@ const EventForm = ({actionType = FormActionType.create, event, date, handleModal
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-caption text-text-muted">Calendar</span>
-            <DropdownControl
+            <span id={calendarLabelId} className="text-caption text-text-muted">
+              Calendar
+            </span>
+            <CalendarField
               control={control}
               options={calendarOptions}
-              name="eventCalendar"
               customOption={customEventCalendarOption}
-              triggerClassName={FIELD_TRIGGER_CLASS}
+              labelledBy={calendarLabelId}
             />
           </div>
 

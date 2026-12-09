@@ -29,7 +29,9 @@ const MainPage = () => {
       <Header />
       <MonthAnnouncer />
 
-      <div className="flex min-h-0 shrink-0">
+      {/* clipped sideways: the Agenda panel slides in from 24px to the right, which would otherwise widen the page's
+          scroll container for the length of the entrance and flash a horizontal scrollbar */}
+      <div className="flex min-h-0 shrink-0 overflow-x-clip">
         {/* the skip link's target: focused (not tabbable), so the next Tab lands in the Month grid */}
         <div id={MONTH_GRID_ID} tabIndex={-1} className="flex min-w-0 flex-1 flex-col focus-visible:outline-none!">
           <Calendar />

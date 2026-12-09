@@ -2,9 +2,9 @@ import {useEffect, useRef} from 'react';
 
 import EventRowCap from '@/components/common/EventRowCap';
 import EventRowText from '@/components/common/EventRowText';
+import {useCalendarLookup} from '@/hooks/useCalendarLookup';
 import {useOpenEventForm} from '@/hooks/useOpenEventForm';
 import {usePrefersReducedMotion} from '@/hooks/usePrefersReducedMotion';
-import {getEventColor} from '@/services/calendars';
 import {EVENT_ROW_CAP_STACK_CLASS, EVENT_ROW_CLASS, EVENT_ROW_CONTROL_CLASS} from '@/services/eventRowClasses';
 import {formatEventCaption} from '@/services/eventUtils';
 import {calendarBarClass, calendarColorStyle} from '@/services/styles';
@@ -12,17 +12,14 @@ import {cx} from '@/services/utils';
 
 import {TEventRowProps, TEventRowSurface} from './types';
 
-// a hovered row (and its cap) lifts one step above the surface it sits on. On the raised surface (the Bottom sheet)
-// the cap is not sunken at rest (REST_CAP_CLASS): it is as transparent as the row, so the number sits on the sheet.
-const HOVER_CLASS: Record<TEventRowSurface, {row: string; cap: string}> = {
-  base: {row: 'hover:bg-surface-raised', cap: 'group-hover:bg-surface-raised'},
-  raised: {row: 'hover:bg-surface-overlay', cap: 'group-hover:bg-surface-overlay'},
+// a hovered row lifts one step above the surface it sits on; the cap has no fill of its own, so it lifts with the row
+const HOVER_CLASS: Record<TEventRowSurface, string> = {
+  base: 'hover:bg-surface-raised',
+  raised: 'hover:bg-surface-overlay',
 };
 
-const REST_CAP_CLASS: Record<TEventRowSurface, string | undefined> = {base: undefined, raised: 'bg-transparent'};
-
 // One event row, the same in the Agenda panel, the Bottom sheet and the Day board, in the Week strip's language: a
-// sunken cap at the left holding the event's place in the day (a Headline-face figure, so the last row reads back the
+// cap at the left holding the event's place in the day (a Headline-face figure, so the last row reads back the
 // events total; none on a one-event day) over its calendar's bar (a Calendar mix segment), then the title and the
 // "Calendar · description" line. Rows are cells of one hairline list (the caller's frame), not cards. Selecting a row
 // edits the event; a Dimmed event stays as a disabled row, its bar hatched and its title faint. It is aria-disabled
@@ -32,6 +29,7 @@ const REST_CAP_CLASS: Record<TEventRowSurface, string | undefined> = {base: unde
 // it fades back once the highlight clears (cleared at once, and scrolled without smoothing, under reduced motion).
 const EventRow = ({event, position, isDimmed, isHighlighted = false, surface = 'base'}: TEventRowProps) => {
   const {openEdit} = useOpenEventForm();
+  const {colorOf, nameOf} = useCalendarLookup();
   const reduceMotion = usePrefersReducedMotion();
   const ref = useRef<HTMLButtonElement>(null);
 
@@ -48,12 +46,12 @@ const EventRow = ({event, position, isDimmed, isHighlighted = false, surface = '
       aria-disabled={isDimmed || undefined}
       title={isDimmed ? `${event.title} (filtered out)` : `Edit ${event.title}`}
       onClick={isDimmed ? undefined : () => openEdit(event)}
-      style={calendarColorStyle(getEventColor(event))}
+      style={calendarColorStyle(colorOf(event))}
       className={cx(
         EVENT_ROW_CLASS,
         EVENT_ROW_CONTROL_CLASS,
         'relative text-left',
-        isDimmed ? 'cursor-not-allowed' : cx('cursor-pointer', HOVER_CLASS[surface].row),
+        isDimmed ? 'cursor-not-allowed' : cx('cursor-pointer', HOVER_CLASS[surface]),
       )}>
       {/* the highlight: a green frame and a faint green wash that light at once and fade out slowly, so the eye finds
           the row after the click; laid over the row's hairlines so hover stays quick */}
@@ -65,12 +63,7 @@ const EventRow = ({event, position, isDimmed, isHighlighted = false, surface = '
         )}
       />
       <EventRowCap
-        className={cx(
-          EVENT_ROW_CAP_STACK_CLASS,
-          'gap-1.5 pt-2.5',
-          REST_CAP_CLASS[surface],
-          !isDimmed && HOVER_CLASS[surface].cap,
-        )}
+        className={cx(EVENT_ROW_CAP_STACK_CLASS, 'gap-1.5 pt-2.5')}
         // mt-auto: keeps the bar on the cap's floor when there is no figure above it
         barClassName={cx('mt-auto', calendarBarClass(isDimmed))}>
         {position !== null && (
@@ -85,7 +78,7 @@ const EventRow = ({event, position, isDimmed, isHighlighted = false, surface = '
       </EventRowCap>
       <EventRowText
         title={event.title}
-        caption={formatEventCaption(event.eventCalendar, event.description)}
+        caption={formatEventCaption(nameOf(event), event.description)}
         titleClassName={isDimmed ? 'text-text-faint italic' : 'text-text'}
         className="pr-4"
       />
