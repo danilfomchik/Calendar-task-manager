@@ -13,7 +13,8 @@ const reducers = {
 };
 
 const initialState: TSidebarState = {
-  // matches the desktop default so the sidebar does not slide in on page load
+  // open from lg (1024px), where it is a column rather than an overlay drawer, as SidebarScreenSync keeps it, so it
+  // does not slide in or out on page load
   isOpen: typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches,
 };
 

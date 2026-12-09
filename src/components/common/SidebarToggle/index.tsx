@@ -14,6 +14,7 @@ const SidebarToggle = ({className = ''}) => {
   return (
     <button
       type="button"
+      data-sidebar-toggle
       aria-label={label}
       aria-expanded={isOpen}
       title={label}

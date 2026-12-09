@@ -1,44 +1,52 @@
 import {PayloadAction, createAsyncThunk, createSlice} from '@reduxjs/toolkit';
 
-import {getLocalStoredValues} from '@/services/utils';
-import {StorageKeys} from '@/types/types';
-
 import {SliceNames} from '../types';
-import {roundCoordinate, toGeolocationFailure, toPersistedGeolocationStatus} from './helpers';
+import {roundCoordinate, toGeolocationFailure} from './helpers';
 import {TGeolocationFailure, TLocation, TLocationState} from './types';
 
 const GEOLOCATION_TIMEOUT_MS = 15_000;
 
-const getInitialState = (): TLocationState => {
-  try {
-    const stored = getLocalStoredValues(StorageKeys.conditionsLocation, null) as Partial<TLocationState> | null;
-
-    return {
-      location: stored?.location ?? null,
-      geolocationStatus: toPersistedGeolocationStatus(stored?.geolocationStatus),
-      geolocationFailure: null,
-      answerBeforeRequest: null,
-    };
-  } catch {
-    return {location: null, geolocationStatus: 'idle', geolocationFailure: null, answerBeforeRequest: null};
-  }
+// The saved location and answer are loaded by loadPreloadedState (redux/hydration.ts), not here
+const initialState: TLocationState = {
+  location: null,
+  geolocationStatus: 'idle',
+  geolocationFailure: null,
+  answerBeforeRequest: null,
 };
 
 type TLocationThunkState = {[SliceNames.locationSlice]: TLocationState};
 
 type TRejection = {status: 'denied' | 'unavailable'; failure: TGeolocationFailure};
 
-// Asks the browser for the device position. Without `force` it runs once: the condition skips it while a location
-// is known, a request is in flight, or the user has already answered. `force` is the user asking again
-// ("Use my location"): it runs unless a request is in flight, and its result replaces a searched city.
+const readPermissionState = async (): Promise<PermissionState | null> => {
+  try {
+    return (await navigator.permissions.query({name: 'geolocation'})).state;
+  } catch {
+    return null;
+  }
+};
+
+// Asks the browser for the device position. Without `force` it runs once per session: the condition skips it while
+// a location is known or a request is in flight, and a stored refusal only goes through if the browser now allows
+// it. `force` is the user asking again ("Use my location"): it runs unless a request is in flight, and its result
+// replaces a searched city.
 export const requestDeviceLocation = createAsyncThunk<
   TLocation,
   {force?: boolean} | void,
   {state: TLocationThunkState; rejectValue: TRejection}
 >(
   'location/requestDeviceLocation',
-  async (_, {rejectWithValue}) => {
+  async (arg, {getState, rejectWithValue}) => {
     if (!('geolocation' in navigator)) return rejectWithValue({status: 'unavailable', failure: 'unsupported'});
+
+    // A stored refusal is only re-checked, never re-prompted: the browser is asked again only once the user has
+    // allowed the site (e.g. in its settings) since then
+    // (the pending reducer has already run, so the stored answer is the one it set aside)
+    const isStoredRefusal = !arg?.force && getState()[SliceNames.locationSlice].answerBeforeRequest === 'denied';
+
+    if (isStoredRefusal && (await readPermissionState()) !== 'granted') {
+      return rejectWithValue({status: 'denied', failure: 'denied'});
+    }
 
     try {
       const {coords} = await new Promise<GeolocationPosition>((resolve, reject) =>
@@ -58,6 +66,11 @@ export const requestDeviceLocation = createAsyncThunk<
     } catch (error) {
       const failure = toGeolocationFailure((error as GeolocationPositionError).code);
 
+      // A refusal while the browser reports the site as allowed is not the user's "no": it is not stored as one
+      if (failure === 'denied' && (await readPermissionState()) === 'granted') {
+        return rejectWithValue({status: 'unavailable', failure: 'refused'});
+      }
+
       return rejectWithValue({status: failure === 'denied' ? 'denied' : 'unavailable', failure});
     }
   },
@@ -67,14 +80,14 @@ export const requestDeviceLocation = createAsyncThunk<
 
       if (arg?.force) return geolocationStatus !== 'pending';
 
-      return !location && geolocationStatus === 'idle';
+      return !location && (geolocationStatus === 'idle' || geolocationStatus === 'denied');
     },
   },
 );
 
 const locationSlice = createSlice({
   name: SliceNames.locationSlice,
-  initialState: getInitialState,
+  initialState,
   reducers: {
     // A location chosen by the user (city search, #76); replaces the device position
     setLocation: (state, action: PayloadAction<TLocation>) => {

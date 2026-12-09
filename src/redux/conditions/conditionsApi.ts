@@ -1,8 +1,9 @@
 import {createApi, fetchBaseQuery} from '@reduxjs/toolkit/query/react';
 
 import {parseConditions} from './parseConditions';
+import {parsePlaceName} from './parsePlaceName';
 import {parsePlaces} from './parsePlaces';
-import {TConditionsQueryArgs, TConditionsSource, TDayConditions, TPlace} from './types';
+import {TConditionsQueryArgs, TConditionsSource, TDayConditions, TPlace, TPlaceNameQueryArgs} from './types';
 
 // Open-Meteo: free, no API key, CORS-enabled (see docs/adr/0001-open-meteo-for-day-conditions.md)
 const ENDPOINTS: Record<TConditionsSource, string> = {
@@ -14,28 +15,23 @@ const ENDPOINTS: Record<TConditionsSource, string> = {
 const GEOCODING_ENDPOINT = 'https://geocoding-api.open-meteo.com/v1/search';
 const PLACE_RESULTS = 5;
 
-const COMMON_DAILY = [
-  'weather_code',
-  'temperature_2m_max',
-  'temperature_2m_min',
-  'precipitation_sum',
-  'wind_speed_10m_max',
-  'wind_direction_10m_dominant',
-  'sunrise',
-  'sunset',
-];
+// Name for the device position (BigDataCloud, free, no key, CORS). Only the position rounded to ~1 km is sent.
+const REVERSE_GEOCODING_ENDPOINT = 'https://api.bigdatacloud.net/data/reverse-geocode-client';
 
-// Precipitation probability only exists for forecasts
-const DAILY: Record<TConditionsSource, string> = {
-  forecast: [...COMMON_DAILY, 'precipitation_probability_max'].join(','),
-  archive: COMMON_DAILY.join(','),
+// Weather shows the sky and the day's range only
+const DAILY = 'weather_code,temperature_2m_max,temperature_2m_min';
+
+// The temperature now only exists on the forecast host; it is read only when the day is today
+const CURRENT: Record<TConditionsSource, string | undefined> = {
+  forecast: 'temperature_2m',
+  archive: undefined,
 };
 
 export const conditionsApi = createApi({
   reducerPath: 'conditionsApi',
   baseQuery: fetchBaseQuery({timeout: 20_000}),
   endpoints: builder => ({
-    // One day of weather + sunrise/sunset for a location. null data = unusable answer (render nothing)
+    // One day of weather for a location (plus the temperature now, from the forecast host). null data = unusable answer
     getDayConditions: builder.query<TDayConditions | null, TConditionsQueryArgs>({
       query: ({date, latitude, longitude, source}) => ({
         url: ENDPOINTS[source],
@@ -44,8 +40,9 @@ export const conditionsApi = createApi({
           longitude,
           start_date: date,
           end_date: date,
-          daily: DAILY[source],
-          timezone: 'auto', // sunrise/sunset and the day boundary in the location's own time zone
+          daily: DAILY,
+          current: CURRENT[source],
+          timezone: 'auto', // the day boundary in the location's own time zone
         },
       }),
       transformResponse: parseConditions,
@@ -59,7 +56,16 @@ export const conditionsApi = createApi({
       }),
       transformResponse: parsePlaces,
     }),
+    // The city a (rounded) position is in, to label the device location. null = no usable name
+    getPlaceName: builder.query<string | null, TPlaceNameQueryArgs>({
+      query: ({latitude, longitude}) => ({
+        url: REVERSE_GEOCODING_ENDPOINT,
+        params: {latitude, longitude, localityLanguage: 'en'},
+      }),
+      transformResponse: parsePlaceName,
+      keepUnusedDataFor: 86_400,
+    }),
   }),
 });
 
-export const {useGetDayConditionsQuery, useSearchPlacesQuery} = conditionsApi;
+export const {useGetDayConditionsQuery, useSearchPlacesQuery, useGetPlaceNameQuery} = conditionsApi;

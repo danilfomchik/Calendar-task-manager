@@ -1,5 +1,6 @@
 import {FormActionType} from '@/types/eventFormTypes';
-import {CalendarsNames} from '@/types/types';
+
+import type {TCalendarId} from '../myCalendars/types';
 
 export type TId = string;
 
@@ -8,7 +9,15 @@ export type TEvent = {
   title: string;
   description?: string;
   date: string;
-  eventCalendar: CalendarsNames;
+  // The calendar's id; null for a No-calendar event
+  eventCalendar: TCalendarId | null;
+};
+
+// An event as it may come back from localStorage, before loadPreloadedState converts it: `eventCalendar` may be an old
+// calendar name, and events saved before calendars existed carry their own `color` (a random hex) instead.
+export type TStoredEvent = Omit<TEvent, 'eventCalendar'> & {
+  eventCalendar?: unknown;
+  color?: unknown;
 };
 
 export type TEventsById = {

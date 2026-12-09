@@ -1,7 +1,7 @@
 export type Nullable<T> = T | null;
 export type NonNullable<T> = T extends null | undefined ? never : T;
 
-export type TScreenSizes = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '';
+export type TScreenSizes = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 
 export enum MonthParts {
   START = 'start',
@@ -13,22 +13,14 @@ export enum StorageKeys {
   eventsByDate = 'eventsByDate',
   dayNotes = 'dayNotes',
   conditionsLocation = 'conditionsLocation',
+  calendars = 'calendars',
+  dayDrawerOpen = 'dayDrawerOpen',
+  dayDrawerFolded = 'dayDrawerFolded',
 }
 
 export enum RouterPaths {
   home = '/',
   day = '/day/:date',
+  calendars = '/calendars',
   notFound = '*',
 }
-
-export enum CalendarsNames {
-  work = 'Work',
-  personal = 'Personal',
-  health = 'Health',
-  holidays = 'Holidays',
-}
-
-export type TCalendarsList = {
-  name: CalendarsNames;
-  itemColor: string;
-}[];
